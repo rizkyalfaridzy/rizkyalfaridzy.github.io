@@ -27,6 +27,8 @@ h1{font:800 clamp(32px,4.6vw,56px)/1.08 Besley,Georgia,serif;letter-spacing:-.02
 .dash{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;font-size:15px;color:#0f172a;padding-top:14px;padding-bottom:60px}
 #tab{font-size:15px;border-bottom:1px solid #d5dce6;margin-bottom:18px}
 #tab [aria-current]{color:#1f4ed8;border-color:#1f4ed8}
+#catatan{margin:-4px 0 16px;color:#475569}
+#catatan:empty{display:none}
 .baris{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px}
 .baris>*{flex:1 1 calc(var(--l)*(100% + 16px) - 16px);max-width:calc(var(--l)*(100% + 16px) - 16px)}
 .kolom{display:flex;flex-direction:column;gap:16px}
@@ -89,11 +91,12 @@ h3{font:700 15px/1.35 inherit;font-family:inherit;margin:0 26px 8px 0}
 <header class="atas"><div class="wrap">
   <div class="menu"><a href="../">Rizky Alfaridzy</a><a href="../tol/">Gerbang tol</a></div>
   <h1 id="judul">Dashboard bank</h1>
-  <p class="sub">Dashboard yang saya bangun di Apache Superset, dibuat ulang untuk ditunjukkan di sini. Semua nama dan angkanya contoh. Klik ⋮ di pojok grafik untuk melihat dari mana datanya.</p>
+  <p class="sub">Dibuat ulang dari pekerjaan saya di Apache Superset. Semua nama dan angkanya contoh. Klik ⋮ di pojok grafik untuk melihat dari mana datanya.</p>
   <nav class="geser" id="daftar" aria-label="Daftar dashboard"></nav>
 </div></header>
 <main class="wrap dash">
   <nav class="geser" id="tab" aria-label="Bagian dashboard"></nav>
+  <p id="catatan"></p>
   <div id="isi">Membuka dashboard…</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.8/dist/handlebars.min.js"></script>
@@ -555,6 +558,8 @@ function tampil() {
   $('#judul').textContent = DASH.judul;
   $('#daftar').innerHTML = DATA.dashboard.map(d => `<a href="#${d.slug}" ${tanda(d === DASH, 'page')}>${esc(d.n)}</a>`).join('');
   $('#tab').innerHTML = DASH.tab.map((t, i) => `<a href="#${DASH.slug}/${i}" ${tanda(i === ke, 'true')}>${esc(t.j)}</a>`).join('');
+  const semua = DASH.tab[ke].b.flat().flatMap(n => n.c || n), baru = semua.filter(n => n.r);
+  $('#catatan').textContent = !baru.length ? '' : baru.length === semua.length ? 'Halaman ini rancangan saya, belum dipakai di kantor.' : `Rancangan saya yang belum dipakai di kantor: ${baru.map(n => n.j).join(', ')}.`;
   $('#isi').innerHTML = susun(DASH.tab[ke].b);
   document.querySelectorAll('.petak').forEach(k => mata.observe(k));
   document.querySelectorAll('nav [aria-current]').forEach(a => { const n = a.parentElement; if (n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.offsetLeft - 24; });
