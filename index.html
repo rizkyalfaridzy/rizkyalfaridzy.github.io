@@ -4,64 +4,149 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rizky Alfaridzy, data engineer</title>
-<meta name="description" content="Portofolio Rizky Alfaridzy: dashboard kas dan arus dana bank, dan grafik kendaraan per jam di gerbang tol.">
+<meta name="description" content="Portofolio Rizky Alfaridzy: sepuluh dashboard bank dan grafik kendaraan per jam di gerbang tol.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#16242b;--soft:#566870;--line:#d5dddf;--teal:#0b5063;--gold:#c8a860;--bg:#fbfbf9}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Libre Franklin",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Libre Franklin",Arial,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(20px,4vw)}
-h1,h2{font-family:Besley,Georgia,serif;margin:0;letter-spacing:-.02em}
-h1{font-weight:800;font-size:clamp(42px,8vw,96px);line-height:1;padding-top:clamp(56px,11vw,130px)}
-.intro{font-size:clamp(20px,2.4vw,27px);line-height:1.42;max-width:29em;margin:26px 0 0;text-wrap:pretty}
-.links{display:flex;gap:28px;margin:24px 0 clamp(48px,8vw,88px);font-weight:600}
+h1,h2,h3{font-family:Besley,Georgia,serif;margin:0;letter-spacing:-.02em}
+.kepala{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 56px;align-items:end;padding-top:clamp(36px,4.6vw,60px)}
+h1{font-weight:800;font-size:clamp(46px,7.4vw,92px);line-height:.98}
+.intro{font-size:clamp(18px,1.6vw,21px);line-height:1.5;margin:0;text-wrap:pretty}
+.links{display:flex;gap:28px;margin:14px 0 6px;font-weight:600}
 a{color:var(--teal)}
-.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 56px;align-items:center;color:inherit;text-decoration:none;border-top:2px solid var(--line);padding:38px 0}
-.work h2{font-weight:600;font-size:clamp(25px,3vw,36px);line-height:1.15;color:var(--teal);text-wrap:balance}
-.work:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-.work p{margin:12px 0 0}
-.soft{color:var(--soft);font-size:16px}
-.pic{display:block;width:100%;height:auto}
-.dark{background:#0c2733;padding:26px 28px 20px;color:#f1f5f4}
-.dark strong{display:block;font:800 clamp(28px,3.6vw,44px)/1.15 Besley,Georgia,serif;margin-bottom:14px}
-.dark span{color:#a3bbc3;font-size:15px}
-footer{border-top:2px solid var(--line);color:var(--soft);font-size:16px;padding:24px 0 72px}
+
+/* cincin dashboard */
+.panggung{--w:clamp(236px,31vw,440px);--h:calc(var(--w)*.625);--r:calc(var(--w)*1.92);--tebal:calc(var(--w)*.022);
+  position:relative;height:calc(var(--h)*1.84);margin-top:clamp(20px,2.6vw,38px);perspective:calc(var(--w)*4.6);perspective-origin:50% 42%;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.panggung.tarik{cursor:grabbing}
+.kamera,.roda,.roda li,.roda a{transform-style:preserve-3d}
+.kamera{position:absolute;left:50%;top:35%;transform:translateZ(calc(var(--r)*-1)) rotateX(-9deg)}
+.roda{list-style:none;margin:0;padding:0;transform:rotateY(var(--putar,0deg))}
+.roda li{position:absolute;width:var(--w);height:var(--h);left:calc(var(--w)/-2);top:calc(var(--h)/-2);transform:rotateY(calc(var(--i)*32.7273deg)) translateZ(var(--r))}
+.roda a{display:block;width:100%;height:100%;color:#fff;text-decoration:none;outline-offset:6px}
+.roda img,.balik{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.roda img{display:block;object-fit:cover;background:#eef2f7;box-shadow:0 0 0 1px rgba(22,36,43,.16);pointer-events:none}
+.balik{display:grid;place-content:center;text-align:center;padding:0 8%;background:var(--teal);transform:rotateY(180deg) translateZ(var(--tebal));font:600 calc(var(--w)*.095)/1.12 Besley,Georgia,serif;border:calc(var(--w)*.016) solid #0b5063;box-shadow:inset 0 0 0 2px var(--gold)}
+.sisi{position:absolute;background:#083e4d}
+.sisi.kiri,.sisi.kanan{top:0;height:100%;width:var(--tebal)}
+.sisi.kiri{left:0;transform-origin:left;transform:rotateY(90deg)}
+.sisi.kanan{right:0;transform-origin:right;transform:rotateY(-90deg)}
+.sisi.atas{left:0;top:0;width:100%;height:var(--tebal);transform-origin:top;transform:rotateX(-90deg);background:#12657b}
+.meja{position:absolute;left:0;top:calc(var(--h)/2 + 2px);width:calc(var(--r)*2.22);height:calc(var(--r)*2.22);margin:calc(var(--r)*-1.11) 0 0 calc(var(--r)*-1.11);transform:rotateX(90deg)}
+.meja circle{fill:#eef1ed;stroke:var(--line);stroke-width:1.2}
+.meja .garis{fill:none;stroke:#c9d2d0;stroke-width:.8}
+.meja .bayang{fill:none;stroke:#c3cdcb;stroke-width:7;stroke-dasharray:36 10.12;opacity:.75}
+.depan{display:grid;grid-template-columns:52px minmax(0,34rem) 52px;justify-content:center;align-items:center;gap:22px;text-align:center;min-height:9.2em}
+.depan h2{font-weight:600;font-size:clamp(25px,3vw,36px);line-height:1.15;color:var(--teal)}
+.depan p{margin:8px 0 0;text-wrap:balance}
+.depan a{font-weight:600}
+.depan button{width:52px;height:52px;border:2px solid var(--teal);background:none;color:var(--teal);border-radius:50%;font:600 26px/1 Besley,Georgia,serif;cursor:pointer}
+.depan button:hover{background:var(--teal);color:#fff}
+
+.daftar{list-style:none;margin:clamp(28px,5vw,56px) 0 0;padding:0;columns:2;column-gap:56px}
+.daftar li{break-inside:avoid;border-top:1px solid var(--line);padding:14px 0 16px}
+.daftar a{font:600 21px/1.25 Besley,Georgia,serif;text-decoration:none}
+.daftar a:hover{text-decoration:underline;text-underline-offset:4px}
+.daftar span{display:block;margin-top:3px;font-size:16px;color:var(--soft)}
+footer{border-top:2px solid var(--line);color:var(--soft);font-size:16px;padding:22px 0 64px;margin-top:34px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:4px}
-@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.daftar{columns:1}.depan{grid-template-columns:44px minmax(0,1fr) 44px;gap:10px}.depan button{width:44px;height:44px}.kepala{grid-template-columns:minmax(0,1fr);gap:16px}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap kepala">
   <h1>Rizky Alfaridzy</h1>
-  <p class="intro">Data engineer di Jakarta. Saya menggabungkan data dari banyak sistem menjadi satu tabel yang bisa dipercaya, lalu membuat dashboard yang gampang dibaca.</p>
-  <div class="links"><a href="https://www.linkedin.com/in/rizky-alfaridzy">LinkedIn</a><a href="https://github.com/rizkyalfaridzy">GitHub</a></div>
-
-  <a class="work" href="bank/">
-    <div class="dark"><span>Total kas, 68 kantor</span><strong>Rp226,0 miliar</strong><svg class="pic" id="cash" viewBox="0 0 480 96" aria-hidden="true"></svg></div>
-    <div><h2>Kas dan arus dana di sebuah bank</h2><p>Berapa uang tunai yang ada, di mana letaknya, dan kantor mana yang menyimpan terlalu banyak. Juga uang masuk dan keluar tiap hari.</p><p class="soft">Airflow, SQL, Apache Superset</p></div>
-  </a>
-  <a class="work" href="tol/">
-    <svg class="pic" id="toll" viewBox="0 0 480 160" aria-hidden="true"></svg>
-    <div><h2>Kendaraan per jam di 12 gerbang tol</h2><p>Satu grafik batang untuk tiap gerbang: berapa yang masuk, berapa yang keluar, dan jam berapa paling ramai.</p><p class="soft">Kafka, Flink, Power BI</p></div>
-  </a>
-
-  <footer>Dashboard di sini dibuat ulang untuk portofolio. Semua nama kantor, gerbang, dan angkanya karangan.</footer>
+  <div><p class="intro">Data engineer di Jakarta. Saya menggabungkan data dari banyak sistem menjadi satu tabel yang bisa dipercaya, lalu membuat dashboard yang gampang dibaca.</p>
+  <div class="links"><a href="https://www.linkedin.com/in/rizky-alfaridzy">LinkedIn</a><a href="https://github.com/rizkyalfaridzy">GitHub</a></div></div>
 </div>
+
+<div class="panggung" id="panggung" role="group" aria-label="Sebelas dashboard, geser untuk memutar">
+  <div class="kamera"><ul class="roda" id="roda"></ul></div>
+</div>
+<div class="wrap">
+  <div class="depan">
+    <button type="button" id="mundur" aria-label="Dashboard sebelumnya">‹</button>
+    <div aria-live="polite"><h2 id="nama"></h2><p id="isi"></p><p><a id="buka" href="bank/">Buka dashboard</a></p></div>
+    <button type="button" id="maju" aria-label="Dashboard berikutnya">›</button>
+  </div>
+  <ul class="daftar" id="daftar"></ul>
+  <footer>Semua dashboard di sini dibuat ulang untuk portofolio. Nama kantor, gerbang, dan angkanya contoh.</footer>
+</div>
+
 <script>
-const bars = (id, columns, max, height, colors) => {
-  const step = 480 / columns.length, width = (step * .82) / columns[0].length;
-  document.getElementById(id).innerHTML = columns.map((values, i) => values.map((v, k) => {
-    const h = v / max * height;
-    return `<rect x="${(i * step + k * width).toFixed(1)}" y="${(height - h).toFixed(1)}" width="${(width - .6).toFixed(1)}" height="${h.toFixed(1)}" fill="${colors(i, k)}"/>`;
-  }).join('')).join('');
-};
-const cash = [204, 205.9, 208.4, 210.4, 213.3, 212.4, 210.1, 198.1, 200.8, 208, 208.4, 211.7, 204, 200.1, 195.2, 200.1, 203.2, 198.2, 197.8, 198.4, 202.3, 202.7, 199.6, 211, 209.4, 214.2, 211, 198.3, 216.1, 226];
-bars('cash', cash.map(v => [v]), 226, 96, i => i === 29 ? '#f0cf86' : '#3f7f95');
-const vehiclesIn = [310, 240, 190, 170, 260, 520, 910, 1240, 1180, 960, 840, 800, 820, 850, 880, 960, 1090, 1210, 1130, 900, 720, 590, 470, 380];
-const vehiclesOut = [290, 230, 200, 180, 230, 410, 700, 930, 980, 900, 860, 830, 840, 870, 930, 1080, 1290, 1420, 1310, 1040, 810, 640, 500, 390];
-bars('toll', vehiclesIn.map((v, i) => [v, vehiclesOut[i]]), 1420, 160, (i, k) => k ? '#c8a860' : '#0b5063');
+const KARYA = [
+  ['posisi-kas', 'Posisi Kas', 'Berapa uang tunai yang ada, di mana letaknya, dan kantor mana yang menyimpan terlalu banyak.', 'bank/#posisi-kas'],
+  ['arus-dana', 'Arus Dana', 'Uang masuk dan keluar tiap hari: lewat apa, dari bank mana, dan ke bank mana.', 'bank/#arus-dana-bank'],
+  ['ikhtisar', 'Ikhtisar Eksekutif', 'Kondisi seluruh bank dalam satu halaman, untuk direksi.', 'bank/#ikhtisar-eksekutif'],
+  ['kanal-digital', 'Kanal Digital', 'Transaksi lewat mobile banking, internet banking, QRIS, dan ATM, beserta gangguannya.', 'bank/#kanal-digital'],
+  ['nasabah', 'Profil Nasabah', 'Siapa nasabahnya, punya produk apa saja, dan berapa lama mereka bertahan.', 'bank/#profil-produk-nasabah'],
+  ['tol', 'Gerbang Tol', 'Kendaraan masuk dan keluar tiap jam di 12 gerbang tol.', 'tol/'],
+  ['pembiayaan', 'Portofolio Pembiayaan', 'Uang bank disalurkan ke mana: wilayah, bidang usaha, dan jangka waktunya.', 'bank/#pembiayaan-portofolio'],
+  ['kualitas', 'Kualitas Pembiayaan', 'Pembiayaan mana yang lancar, mana yang mulai menunggak, dan hasil penagihannya.', 'bank/#kualitas-pembiayaan'],
+  ['keuangan', 'Keuangan', 'Laba, neraca, dan anggaran dibanding kenyataannya.', 'bank/#keuangan-profitabilitas'],
+  ['kinerja', 'Kinerja Cabang', 'Wilayah dan kantor mana yang paling baik, dan mana yang perlu dibantu.', 'bank/#kinerja-cabang-region'],
+  ['treasury', 'Treasury', 'Cadangan uang, mata uang asing, dan surat berharga milik bank.', 'bank/#treasury-likuiditas']
+];
+const N = KARYA.length, LANGKAH = 360 / N, $ = s => document.querySelector(s);
+const panggung = $('#panggung'), roda = $('#roda');
+
+roda.innerHTML = KARYA.map(([foto, nama, , alamat], i) => `<li style="--i:${i}"><a href="${alamat}" draggable="false"><img src="gambar/${foto}.webp" width="880" height="550" alt="Dashboard ${nama}" draggable="false"><i class="sisi kiri"></i><i class="sisi kanan"></i><i class="sisi atas"></i><span class="balik" aria-hidden="true">${nama}</span></a></li>`).join('')
+  + '<li role="presentation" style="all:unset;position:absolute;transform-style:preserve-3d"><svg class="meja" viewBox="-111 -111 222 222" aria-hidden="true"><circle r="110"/><circle class="garis" r="84"/><circle class="bayang" r="100"/></svg></li>';
+$('#daftar').innerHTML = KARYA.map(([, nama, isi, alamat]) => `<li><a href="${alamat}">${nama}</a><span>${isi}</span></li>`).join('');
+
+let sudut = 0, tujuan = null, laju = 0, tarik = null, geser = 0, muka = -1, lalu = 0, jalan = false, tampak = true, sendiri = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const diam = !sendiri;
+
+function gambar() {
+  roda.style.setProperty('--putar', sudut.toFixed(3) + 'deg');
+  const i = ((Math.round(-sudut / LANGKAH) % N) + N) % N;
+  if (i === muka) return;
+  muka = i;
+  const [, nama, isi, alamat] = KARYA[i];
+  $('#nama').textContent = nama; $('#isi').textContent = isi; $('#buka').href = alamat;
+}
+function langkah(t) {
+  const dt = Math.min(.05, (t - lalu) / 1000 || 0); lalu = t;
+  if (tarik) laju *= .9;
+  else if (tujuan !== null) {
+    const sisa = tujuan - sudut;
+    sudut += sisa * Math.min(1, dt * 7);
+    if (Math.abs(sisa) < .03) { sudut = tujuan; tujuan = null; }
+  } else if (Math.abs(laju) > 2) { sudut += laju * dt; laju *= Math.exp(-dt * 2.4); if (Math.abs(laju) <= 2) keMuka(); }
+  else if (sendiri) sudut -= 5 * dt;
+  gambar();
+  if (tampak && (tarik || tujuan !== null || Math.abs(laju) > 2 || sendiri)) requestAnimationFrame(langkah); else jalan = false;
+}
+function mulai() { if (!jalan && tampak) { jalan = true; lalu = performance.now(); requestAnimationFrame(langkah); } }
+function ke(derajat) { sendiri = false; laju = 0; if (diam) { sudut = derajat; tujuan = null; gambar(); } else { tujuan = derajat; mulai(); } }
+const keMuka = () => ke(Math.round(sudut / LANGKAH) * LANGKAH);
+const pindah = n => ke((Math.round((tujuan ?? sudut) / LANGKAH) - n) * LANGKAH);
+function hadapkan(i) { const s = -i * LANGKAH; ke(s + Math.round((sudut - s) / 360) * 360); }
+
+panggung.addEventListener('pointerdown', e => { if (e.button) return; tarik = { x: e.clientX, id: e.pointerId, t: e.timeStamp }; geser = 0; laju = 0; tujuan = null; sendiri = false; mulai(); });
+addEventListener('pointermove', e => {
+  if (!tarik || e.pointerId !== tarik.id) return;
+  const dx = e.clientX - tarik.x, dt = Math.max(1, e.timeStamp - tarik.t), putar = dx * 62 / panggung.querySelector('li').offsetWidth * .5;
+  geser += Math.abs(dx); sudut += putar; laju = laju * .6 + putar / dt * 1000 * .4; tarik.x = e.clientX; tarik.t = e.timeStamp;
+  if (geser > 6) panggung.classList.add('tarik');
+});
+const lepas = e => { if (!tarik || e.pointerId !== tarik.id) return; tarik = null; panggung.classList.remove('tarik'); if (geser > 6 && Math.abs(laju) <= 2) keMuka(); else mulai(); };
+addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas);
+roda.addEventListener('click', e => {
+  const li = e.target.closest('li[style*="--i"]'); if (!li) return;
+  const i = [...roda.children].indexOf(li);
+  if (geser > 6) e.preventDefault(); else if (i !== muka) { e.preventDefault(); hadapkan(i); }
+});
+roda.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) hadapkan([...roda.children].indexOf(e.target.closest('li'))); });
+$('#mundur').onclick = () => pindah(-1);
+$('#maju').onclick = () => pindah(1);
+new IntersectionObserver(([e]) => { tampak = e.isIntersecting; mulai(); }).observe(panggung);
+gambar(); mulai();
 </script>
 </body>
 </html>
