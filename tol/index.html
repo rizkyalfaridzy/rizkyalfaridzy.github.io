@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kendaraan per jam di 12 gerbang tol | Rizky Alfaridzy</title>
+<meta name="description" content="Grafik batang kendaraan masuk dan keluar per jam untuk tiap gerbang tol. Nama gerbang dan angkanya karangan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16242b;--soft:#566870;--line:#d5dddf;--in:#0b5063;--out:#c8a860;--out-text:#7d5f1a;--bg:#fbfbf9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Libre Franklin",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,4vw)}
+a{color:var(--in)}
+h1,h2,.big{font-family:Besley,Georgia,serif;margin:0}
+nav{display:flex;gap:26px;padding:22px 0;font-weight:600}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-weight:800;font-size:clamp(32px,4.8vw,58px);line-height:1.08;letter-spacing:-.02em;max-width:17em;margin-top:clamp(18px,4vw,48px);text-wrap:balance}
+.sub{color:var(--soft);max-width:44em;margin:16px 0 0}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 32px;margin-top:34px;border-bottom:2px solid var(--line)}
+.days{display:flex;flex-wrap:wrap;gap:4px 26px}
+.days button{font:inherit;font-weight:600;color:var(--soft);background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;padding:10px 0;min-height:44px;cursor:pointer}
+.days button:hover{color:var(--ink)}
+.days button[aria-pressed=true]{color:var(--in);border-color:var(--in)}
+.key{display:flex;gap:22px;padding-bottom:12px;font-weight:600}
+.key i{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-1px}
+.sum{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:18px 32px;margin:26px 0 44px}
+.sum span{display:block;color:var(--soft);font-size:15px}
+.sum .big{font-weight:800;font-size:clamp(24px,2.9vw,38px);line-height:1.15;font-variant-numeric:lining-nums}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 44px}
+figure{margin:0}
+figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:30px}
+h2{font-weight:600;font-size:21px}
+.read{font-size:14.5px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.read b{color:var(--in)}.read em{font-style:normal;font-weight:700;color:var(--out-text)}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}
+svg text{font:600 11px "Libre Franklin",Arial,sans-serif;fill:var(--soft)}
+.note{color:var(--soft);font-size:15px;margin:30px 0 0}
+.story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 44px;border-top:2px solid var(--line);margin-top:64px;padding:26px 0 72px}
+.story h2{font-size:18px;margin-bottom:6px}
+.story p{margin:0}
+:focus-visible{outline:3px solid var(--out);outline-offset:3px}
+@media(max-width:960px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.gates,.story{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{align-items:start}svg text{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="../">Rizky Alfaridzy</a><a href="../bank/">Dashboard bank</a></nav>
+  <h1>Kendaraan masuk dan keluar di 12 gerbang tol</h1>
+  <p class="sub">Satu grafik untuk tiap gerbang, dihitung per jam. Nama gerbang dan semua angkanya karangan.</p>
+  <div class="bar">
+    <div class="days" id="days"></div>
+    <div class="key"><span><i style="background:var(--in)"></i>Masuk</span><span><i style="background:var(--out)"></i>Keluar</span></div>
+  </div>
+  <div class="sum" id="sum" aria-live="polite"></div>
+  <div class="gates" id="gates"></div>
+  <p class="note">Sentuh atau arahkan ke satu jam, semua gerbang ikut menampilkan jam yang sama. Skala semua grafik sama, jadi tingginya bisa dibandingkan.</p>
+  <section class="story">
+    <div><h2>Masalahnya</h2><p>Tim operasional perlu tahu berapa kendaraan yang lewat di tiap gerbang, jam demi jam.</p></div>
+    <div><h2>Yang saya kerjakan</h2><p>Alur datanya dengan Kafka dan Flink, laporan per jam untuk tiap gerbang, dan grafik batang seperti di atas.</p></div>
+    <div><h2>Hasilnya</h2><p>Jumlah kendaraan terlihat hampir real-time. Grafiknya sengaja polos, supaya jam sibuknya langsung kelihatan.</p></div>
+  </section>
+</div>
+<script>
+// Pola satu hari: kendaraan masuk dan keluar, pukul 00 sampai 23.
+const PATTERN = {
+  'Hari biasa': [
+    [310,240,190,170,260,520,910,1240,1180,960,840,800,820,850,880,960,1090,1210,1130,900,720,590,470,380],
+    [290,230,200,180,230,410,700,930,980,900,860,830,840,870,930,1080,1290,1420,1310,1040,810,640,500,390]],
+  'Akhir pekan': [
+    [380,290,220,190,220,340,520,740,960,1120,1180,1150,1090,1060,1050,1080,1110,1090,1010,900,780,660,540,450],
+    [400,310,240,200,210,300,450,630,830,990,1080,1100,1080,1070,1090,1150,1220,1240,1170,1030,880,730,590,480]],
+  'H−3 Lebaran': [
+    [980,860,790,760,900,1180,1420,1560,1600,1540,1450,1380,1330,1300,1310,1370,1460,1550,1610,1620,1570,1450,1290,1130],
+    [620,540,480,460,520,680,840,960,1010,1000,960,930,910,900,920,980,1060,1130,1150,1110,1030,920,800,700]]
+};
+// Tiap gerbang: ukuran, arah (0 = arah kantor, 1 = arah rumah), dan seberapa ramai paginya.
+const GATES = [[1,0,0],[.82,1,.34],[.7,.1,0],[.6,.9,.3],[.76,.3,.05],[.5,.6,0],[.44,.15,.36],[.38,1,.28],[.56,.45,0],[.35,.2,.3],[.32,.75,0],[.28,.5,.25]];
+const MAX = 1700, W = 480, H = 168, L = 50, STEP = (W - L) / 24;
+const nf = new Intl.NumberFormat('id-ID');
+const hh = h => String(h).padStart(2, '0') + '.00';
+const $ = s => document.querySelector(s);
+let day = 'Hari biasa', hour = null, data;
+
+// Bilangan acak yang selalu sama setiap halaman dibuka.
+function random(seed) {
+  return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+}
+
+function build() {
+  const [a, b] = PATTERN[day];
+  data = GATES.map(([size, flip, early], g) => {
+    const r = random(97 + g * 131 + day.length * 7);
+    const wobble = () => g ? 1 + (r() - .5) * .14 : 1;
+    const lean = h => h > 4 && h < 10 ? 1 + early : h > 14 && h < 20 ? 1 - early * .4 : 1;
+    const mix = (x, y) => x.map((v, h) => Math.round((v * (1 - flip) + y[h] * flip) * size * lean(h) * wobble()));
+    return { name: 'Gerbang ' + 'ABCDEFGHIJKL'[g], in: mix(a, b), out: mix(b, a) };
+  });
+}
+
+function chart(g) {
+  const y = v => H - v / MAX * (H - 14);
+  let s = '';
+  for (const v of [500, 1000, 1500]) s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e4e9ea"/><text x="${L - 7}" y="${y(v) + 4}" text-anchor="end">${nf.format(v)}</text>`;
+  s += `<rect class="mark" x="0" y="0" width="${STEP}" height="${H}" fill="#e9eef0" opacity="0"/>`;
+  g.in.forEach((v, h) => {
+    const x = L + h * STEP + 1;
+    s += `<rect x="${x.toFixed(1)}" y="${y(v).toFixed(1)}" width="7.4" height="${(H - y(v)).toFixed(1)}" fill="#0b5063"/>`;
+    s += `<rect x="${(x + 8).toFixed(1)}" y="${y(g.out[h]).toFixed(1)}" width="7.4" height="${(H - y(g.out[h])).toFixed(1)}" fill="#c8a860"/>`;
+  });
+  s += `<line x1="${L}" x2="${W}" y1="${H}" y2="${H}" stroke="#8d999e" stroke-width="1.5"/>`;
+  for (const h of [0, 6, 12, 18]) s += `<text x="${L + h * STEP}" y="${H + 17}">${hh(h)}</text>`;
+  const p = peak(g);
+  return `<svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="${g.name}, paling ramai pukul ${hh(p)}: masuk ${nf.format(g.in[p])}, keluar ${nf.format(g.out[p])} kendaraan">${s}</svg>`;
+}
+
+const peak = g => g.in.reduce((m, v, h) => v + g.out[h] > g.in[m] + g.out[m] ? h : m, 0);
+const total = a => a.reduce((s, v) => s + v, 0);
+
+function readout() {
+  document.querySelectorAll('figure').forEach((f, i) => {
+    const g = data[i], h = hour ?? peak(g);
+    f.querySelector('.read').innerHTML = `${hour == null ? 'Tersibuk ' : ''}${hh(h)} &nbsp;<b>${nf.format(g.in[h])}</b> &nbsp;<em>${nf.format(g.out[h])}</em>`;
+    const m = f.querySelector('.mark');
+    m.setAttribute('opacity', hour == null ? 0 : 1);
+    m.setAttribute('x', L + h * STEP);
+  });
+}
+
+function draw() {
+  build();
+  $('#days').innerHTML = Object.keys(PATTERN).map(d => `<button type="button" aria-pressed="${d === day}">${d}</button>`).join('');
+  const all = { in: [], out: [] };
+  for (let h = 0; h < 24; h++) for (const k of ['in', 'out']) all[k][h] = total(data.map(g => g[k][h]));
+  const p = peak(all), top = data.reduce((m, g) => total(g.in) + total(g.out) > total(m.in) + total(m.out) ? g : m);
+  $('#sum').innerHTML = [['Masuk sehari', nf.format(total(all.in))], ['Keluar sehari', nf.format(total(all.out))], ['Jam tersibuk', `${hh(p)}–${hh((p + 1) % 24)}`], ['Gerbang tersibuk', top.name]]
+    .map(([l, v]) => `<div><span>${l}</span><div class="big">${v}</div></div>`).join('');
+  $('#gates').innerHTML = data.map(g => `<figure><figcaption><h2>${g.name}</h2><span class="read"></span></figcaption>${chart(g)}</figure>`).join('');
+  readout();
+}
+
+$('#days').addEventListener('click', e => { if (e.target.tagName === 'BUTTON') { day = e.target.textContent; hour = null; draw(); } });
+function point(e) {
+  const svg = e.target.closest('svg');
+  let h = null;
+  if (svg) { const b = svg.getBoundingClientRect(); h = Math.floor(((e.clientX - b.left) / b.width * W - L) / STEP); if (h < 0 || h > 23) h = null; }
+  if (h !== hour) { hour = h; readout(); }
+}
+$('#gates').addEventListener('pointermove', point);
+$('#gates').addEventListener('pointerdown', point);
+$('#gates').addEventListener('pointerleave', () => { hour = null; readout(); });
+draw();
+</script>
+</body>
+</html>
