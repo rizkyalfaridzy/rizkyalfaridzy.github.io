@@ -33,18 +33,18 @@ h1{font-weight:800;font-size:clamp(32px,4.8vw,58px);line-height:1.08;letter-spac
 .gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 44px}
 figure{margin:0}
 figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:30px}
-h2{font-weight:600;font-size:21px}
-.read{font-size:14.5px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
-.read b{color:var(--in)}.read em{font-style:normal;font-weight:700;color:var(--out-text)}
+h2{font-weight:600;font-size:21px;white-space:nowrap}
+.read{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.read b{color:var(--in);margin:0 4px}.read em{font-style:normal;font-weight:700;color:var(--out-text)}
 svg{display:block;width:100%;height:auto;touch-action:pan-y}
-svg text{font:600 11px "Libre Franklin",Arial,sans-serif;fill:var(--soft)}
+svg text{font:600 14px "Libre Franklin",Arial,sans-serif;fill:var(--soft)}
 .note{color:var(--soft);font-size:15px;margin:30px 0 0}
 .story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 44px;border-top:2px solid var(--line);margin-top:64px;padding:26px 0 72px}
 .story h2{font-size:18px;margin-bottom:6px}
 .story p{margin:0}
 :focus-visible{outline:3px solid var(--out);outline-offset:3px}
 @media(max-width:960px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:660px){.gates,.story{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{align-items:start}svg text{font-size:14px}}
+@media(max-width:660px){.gates,.story{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{align-items:start}svg text{font-size:15px}}
 </style>
 </head>
 <body>
@@ -105,7 +105,7 @@ function build() {
 function chart(g) {
   const y = v => H - v / MAX * (H - 14);
   let s = '';
-  for (const v of [500, 1000, 1500]) s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e4e9ea"/><text x="${L - 7}" y="${y(v) + 4}" text-anchor="end">${nf.format(v)}</text>`;
+  for (const v of [500, 1000, 1500]) s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#e4e9ea"/><text x="${L - 7}" y="${y(v) + 5}" text-anchor="end">${nf.format(v)}</text>`;
   s += `<rect class="mark" x="0" y="0" width="${STEP}" height="${H}" fill="#e9eef0" opacity="0"/>`;
   g.in.forEach((v, h) => {
     const x = L + h * STEP + 1;
@@ -113,9 +113,9 @@ function chart(g) {
     s += `<rect x="${(x + 8).toFixed(1)}" y="${y(g.out[h]).toFixed(1)}" width="7.4" height="${(H - y(g.out[h])).toFixed(1)}" fill="#c8a860"/>`;
   });
   s += `<line x1="${L}" x2="${W}" y1="${H}" y2="${H}" stroke="#8d999e" stroke-width="1.5"/>`;
-  for (const h of [0, 6, 12, 18]) s += `<text x="${L + h * STEP}" y="${H + 17}">${hh(h)}</text>`;
+  for (const h of [0, 6, 12, 18]) s += `<text x="${L + h * STEP}" y="${H + 19}">${hh(h)}</text>`;
   const p = peak(g);
-  return `<svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="${g.name}, paling ramai pukul ${hh(p)}: masuk ${nf.format(g.in[p])}, keluar ${nf.format(g.out[p])} kendaraan">${s}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H + 25}" role="img" aria-label="${g.name}, paling ramai pukul ${hh(p)}: masuk ${nf.format(g.in[p])}, keluar ${nf.format(g.out[p])} kendaraan">${s}</svg>`;
 }
 
 const peak = g => g.in.reduce((m, v, h) => v + g.out[h] > g.in[m] + g.out[m] ? h : m, 0);
@@ -124,7 +124,7 @@ const total = a => a.reduce((s, v) => s + v, 0);
 function readout() {
   document.querySelectorAll('figure').forEach((f, i) => {
     const g = data[i], h = hour ?? peak(g);
-    f.querySelector('.read').innerHTML = `${hour == null ? 'Tersibuk ' : ''}${hh(h)} &nbsp;<b>${nf.format(g.in[h])}</b> &nbsp;<em>${nf.format(g.out[h])}</em>`;
+    f.querySelector('.read').innerHTML = `${hour == null ? 'Tersibuk ' : ''}${hh(h)} <b>${nf.format(g.in[h])}</b> <em>${nf.format(g.out[h])}</em>`;
     const m = f.querySelector('.mark');
     m.setAttribute('opacity', hour == null ? 0 : 1);
     m.setAttribute('x', L + h * STEP);
