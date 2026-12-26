@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rizky Alfaridzy, data engineer</title>
+<meta name="description" content="Portofolio Rizky Alfaridzy: dashboard kas dan arus dana bank, dan grafik kendaraan per jam di gerbang tol.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16242b;--soft:#566870;--line:#d5dddf;--teal:#0b5063;--gold:#c8a860;--bg:#fbfbf9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "Libre Franklin",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(20px,4vw)}
+h1,h2{font-family:Besley,Georgia,serif;margin:0;letter-spacing:-.02em}
+h1{font-weight:800;font-size:clamp(42px,8vw,96px);line-height:1;padding-top:clamp(56px,11vw,130px)}
+.intro{font-size:clamp(20px,2.4vw,27px);line-height:1.42;max-width:29em;margin:26px 0 0;text-wrap:pretty}
+.links{display:flex;gap:28px;margin:24px 0 clamp(48px,8vw,88px);font-weight:600}
+a{color:var(--teal)}
+.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 56px;align-items:center;color:inherit;text-decoration:none;border-top:2px solid var(--line);padding:38px 0}
+.work h2{font-weight:600;font-size:clamp(25px,3vw,36px);line-height:1.15;color:var(--teal);text-wrap:balance}
+.work:hover h2{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.work p{margin:12px 0 0}
+.soft{color:var(--soft);font-size:16px}
+.pic{display:block;width:100%;height:auto}
+.dark{background:#0c2733;padding:26px 28px 20px;color:#f1f5f4}
+.dark strong{display:block;font:800 clamp(28px,3.6vw,44px)/1.15 Besley,Georgia,serif;margin-bottom:14px}
+.dark span{color:#a3bbc3;font-size:15px}
+footer{border-top:2px solid var(--line);color:var(--soft);font-size:16px;padding:24px 0 72px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Rizky Alfaridzy</h1>
+  <p class="intro">Data engineer di Jakarta. Saya menggabungkan data dari banyak sistem menjadi satu tabel yang bisa dipercaya, lalu membuat dashboard yang gampang dibaca.</p>
+  <div class="links"><a href="https://www.linkedin.com/in/rizky-alfaridzy">LinkedIn</a><a href="https://github.com/rizkyalfaridzy">GitHub</a></div>
+
+  <a class="work" href="bank/">
+    <div class="dark"><span>Total kas, 68 kantor</span><strong>Rp226,0 miliar</strong><svg class="pic" id="cash" viewBox="0 0 480 96" aria-hidden="true"></svg></div>
+    <div><h2>Kas dan arus dana di sebuah bank</h2><p>Berapa uang tunai yang ada, di mana letaknya, dan kantor mana yang menyimpan terlalu banyak. Juga uang masuk dan keluar tiap hari.</p><p class="soft">Airflow, SQL, Apache Superset</p></div>
+  </a>
+  <a class="work" href="tol/">
+    <svg class="pic" id="toll" viewBox="0 0 480 160" aria-hidden="true"></svg>
+    <div><h2>Kendaraan per jam di 12 gerbang tol</h2><p>Satu grafik batang untuk tiap gerbang: berapa yang masuk, berapa yang keluar, dan jam berapa paling ramai.</p><p class="soft">Kafka, Flink, Power BI</p></div>
+  </a>
+
+  <footer>Dashboard di sini dibuat ulang untuk portofolio. Semua nama kantor, gerbang, dan angkanya karangan.</footer>
+</div>
+<script>
+const bars = (id, columns, max, height, colors) => {
+  const step = 480 / columns.length, width = (step * .82) / columns[0].length;
+  document.getElementById(id).innerHTML = columns.map((values, i) => values.map((v, k) => {
+    const h = v / max * height;
+    return `<rect x="${(i * step + k * width).toFixed(1)}" y="${(height - h).toFixed(1)}" width="${(width - .6).toFixed(1)}" height="${h.toFixed(1)}" fill="${colors(i, k)}"/>`;
+  }).join('')).join('');
+};
+const cash = [204, 205.9, 208.4, 210.4, 213.3, 212.4, 210.1, 198.1, 200.8, 208, 208.4, 211.7, 204, 200.1, 195.2, 200.1, 203.2, 198.2, 197.8, 198.4, 202.3, 202.7, 199.6, 211, 209.4, 214.2, 211, 198.3, 216.1, 226];
+bars('cash', cash.map(v => [v]), 226, 96, i => i === 29 ? '#f0cf86' : '#3f7f95');
+const vehiclesIn = [310, 240, 190, 170, 260, 520, 910, 1240, 1180, 960, 840, 800, 820, 850, 880, 960, 1090, 1210, 1130, 900, 720, 590, 470, 380];
+const vehiclesOut = [290, 230, 200, 180, 230, 410, 700, 930, 980, 900, 860, 830, 840, 870, 930, 1080, 1290, 1420, 1310, 1040, 810, 640, 500, 390];
+bars('toll', vehiclesIn.map((v, i) => [v, vehiclesOut[i]]), 1420, 160, (i, k) => k ? '#c8a860' : '#0b5063');
+</script>
+</body>
+</html>
