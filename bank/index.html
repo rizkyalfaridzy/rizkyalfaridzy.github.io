@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kas dan arus dana di sebuah bank | Rizky Alfaridzy</title>
+<meta name="description" content="Dashboard posisi kas dan arus dana, dibuat ulang dengan nama kantor dan angka karangan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16242b;--soft:#566870;--line:#d5dddf;--teal:#0b5063;--gold:#c8a860;--gold-text:#7d5f1a;--bg:#fbfbf9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Libre Franklin",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,4vw)}
+a{color:var(--teal)}
+h1,h2,h3,.big{font-family:Besley,Georgia,serif;margin:0;font-variant-numeric:lining-nums}
+nav{display:flex;gap:26px;padding:22px 0;font-weight:600}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+h1{font-weight:800;font-size:clamp(32px,4.8vw,58px);line-height:1.08;letter-spacing:-.02em;max-width:15em;margin-top:clamp(18px,4vw,48px);text-wrap:balance}
+.sub{color:var(--soft);max-width:44em;margin:16px 0 0}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 32px;margin-top:34px}
+.tabs{display:flex;gap:4px 26px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.tabs button{font-weight:600;color:var(--soft);border-bottom:4px solid transparent;padding:10px 0;min-height:44px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+label{font-weight:600;padding-bottom:8px}
+select{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:6px;padding:7px 10px;margin-left:10px}
+[hidden]{display:none!important}
+.soft{color:var(--soft);font-size:15px}
+h2{font-weight:600;font-size:24px;line-height:1.25;text-wrap:balance}
+svg{display:block;width:100%;height:auto}
+svg text{font:600 12px "Libre Franklin",Arial,sans-serif;fill:currentColor}
+.month text{font-size:16px;fill:#a3bbc3}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* posisi kas */
+.kas{background:#0c2733;color:#f1f5f4;padding:46px 0 56px;border-top:4px solid var(--teal)}
+.kas .soft{color:#a3bbc3}
+.top{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,4fr);gap:36px 52px;align-items:center}
+.kas .big{font-weight:800;line-height:1.05}
+.total .big{font-size:clamp(44px,5vw,68px);letter-spacing:-.02em;margin:6px 0 12px}
+.up{color:#f0cf86;font-weight:600}
+.parts{display:grid;grid-template-columns:150px minmax(0,1fr);gap:26px;align-items:center}
+.parts dt,.parts dd{white-space:nowrap}
+.parts dl{margin:0;display:grid;gap:12px}
+.parts dt{font-size:15px;color:#a3bbc3}
+.parts dt i{display:inline-block;width:12px;height:12px;margin-right:8px}
+.parts dd{margin:0;font-weight:700;font-size:18px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 52px;margin-top:44px;padding-top:30px;border-top:1px solid #2b4a57}
+.three .big{font-size:clamp(28px,3.4vw,42px);margin:4px 0}
+.sec{margin-top:50px;padding-top:30px;border-top:1px solid #2b4a57}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:50px 60px}
+.row{display:grid;grid-template-columns:11.5em minmax(0,1fr) 4em 8.5em;gap:4px 18px;align-items:center;width:100%;padding:9px 0;border-bottom:1px solid #1d3b48}
+button.row:hover{background:#12333f}
+.row b{font-weight:600}
+.row .n{text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;height:16px;background:#1b3a47}
+.track i{position:absolute;inset:0 auto 0 0;background:#7cc3d8}
+.track i.hot{background:#ff8d76}
+.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#f1f5f4}
+.two .row{grid-template-columns:10em minmax(0,1fr) 7em}
+.hot-text{color:#ffa48f}
+
+/* arus dana */
+.arus{padding:46px 0 40px;border-top:2px solid var(--line)}
+.lead{font-size:clamp(24px,3vw,36px);line-height:1.25;max-width:27em}
+.sumline{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 26px;margin:34px 0 10px}
+.sumline .big{font-weight:800;font-size:clamp(28px,3.9vw,50px);line-height:1.1}
+.sumline .op{font-weight:600;color:var(--soft)}
+.in{color:var(--teal)}.out{color:var(--gold-text)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin:48px 0 12px}
+.arus .row{border-color:var(--line);grid-template-columns:10em minmax(0,1fr) 5.4em}
+.arus button.row:hover{background:#f0f4f4}
+.arus .row[aria-pressed=true]{background:#e7eff0}
+#daily text{font-size:15px;fill:var(--soft)}
+.pair{display:grid;gap:3px}
+.pair i{display:block;height:11px}
+.net{position:relative;height:18px}
+.net::before{content:"";position:absolute;left:78%;top:-6px;bottom:-6px;width:2px;background:#8d999e}
+.net i{position:absolute;top:0;bottom:0}
+.key{white-space:nowrap;margin-right:12px}
+.key i{display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-1px}
+.story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 44px;border-top:2px solid var(--line);margin-top:44px;padding:26px 0 72px}
+.story h3{font-weight:600;font-size:18px;margin-bottom:6px}
+.story p{margin:0}
+@media(max-width:960px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.month{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:660px){.top,.three,.story{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 4em 6.6em}.row .track{grid-column:1/-1;grid-row:2}.two .row{grid-template-columns:minmax(0,1fr) 7.4em}.arus .row{grid-template-columns:minmax(0,1fr) 5.4em}.arus .row>:nth-child(2){grid-column:1/-1;grid-row:2}.month text{font-size:20px}#daily text{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a href="../">Rizky Alfaridzy</a><a href="../tol/">Gerbang tol</a></nav>
+  <h1>Kas dan arus dana di sebuah bank</h1>
+  <p class="sub">Dua dashboard yang saya bangun dengan Airflow dan Apache Superset, dibuat ulang untuk halaman ini. Nama kantor dan semua angkanya karangan.</p>
+  <div class="bar">
+    <div class="tabs" id="tabs"><button type="button" data-tab="kas">Posisi kas</button><button type="button" data-tab="arus">Arus dana</button></div>
+    <label>Region<select id="region"></select></label>
+  </div>
+</div>
+
+<main id="kas" class="kas"><div class="wrap">
+  <div class="top">
+    <div class="total"><div class="soft">Total kas, 30 November 2026</div><div class="big" id="total"></div><div id="change"></div></div>
+    <div class="parts"><div id="donut"></div><dl id="parts"></dl></div>
+    <div class="month"><div class="soft">30 hari terakhir</div><div id="month"></div></div>
+  </div>
+  <div class="three" id="three"></div>
+  <section class="sec"><h2 id="limit-title"></h2><p class="soft" id="limit-hint"></p><div id="limit"></div></section>
+  <div class="sec two">
+    <section><h2 id="over-title"></h2><p class="soft">Kas dibagi limit, diurutkan dari yang tertinggi.</p><div id="over"></div></section>
+    <section><h2>ATM yang perlu segera diisi</h2><p class="soft">Sisa uang di mesin dibagi rata-rata penarikan per hari.</p><div id="atm"></div></section>
+  </div>
+</div></main>
+
+<main id="arus" class="arus" hidden><div class="wrap">
+  <p class="lead big" id="lead"></p>
+  <div class="sumline" id="sumline"></div>
+  <p class="soft">Rp miliar. Kalau hitungan ini tidak cocok, prosesnya berhenti dan laporannya tidak terbit.</p>
+  <div class="head"><h2 id="daily-title"></h2><span class="soft" id="daily-read"></span></div>
+  <div id="daily"></div>
+  <div class="two" style="margin-top:56px">
+    <section><h2>Lewat mana uangnya bergerak?</h2><p class="soft">Klik satu kanal untuk melihat hariannya. <span class="key"><i style="background:var(--teal)"></i>Masuk</span> <span class="key"><i style="background:var(--gold)"></i>Keluar</span></p><div id="channels"></div></section>
+    <section><h2>Region mana yang bertambah?</h2><p class="soft">Uang masuk dikurangi uang keluar, Rp miliar.</p><div id="regions"></div></section>
+  </div>
+</div></main>
+
+<div class="wrap"><section class="story">
+  <div><h3>Masalahnya</h3><p>Catatan uang tersebar di banyak sistem: khazanah (brankas), teller, ATM, vendor, dan kanal digital. Masing-masing memakai kodenya sendiri.</p></div>
+  <div><h3>Yang saya kerjakan</h3><p>Menerjemahkan kodenya, menggabungkan semuanya menjadi satu tabel dengan Airflow, lalu merancang dashboard-nya di Superset.</p></div>
+  <div><h3>Hasilnya</h3><p>Satu halaman menunjukkan berapa uangnya, ada di mana, bergerak lewat mana, dan kantor mana yang menyimpan terlalu banyak.</p></div>
+</section></div>
+
+<script>
+const REGIONS = ['Jabodetabek', 'Jawa Barat', 'Jawa Tengah & DIY', 'Jawa Timur & Bali', 'Sumatera', 'Kalimantan & Sulawesi'];
+
+// kantor, region, khazanah, teller, titipan di vendor, limit, jumlah ATM, kas di ATM (Rp juta)
+const OFFICES = `Jakarta Pusat,0,5850,1710,2420,12320,9,4320
+Jakarta Selatan,0,3690,1090,1480,6730,7,3440
+Jakarta Timur,0,3310,800,1560,7270,5,2540
+Jakarta Barat,0,3050,880,2040,8610,5,2030
+Jakarta Utara,0,1070,450,530,3020,2,810
+Bekasi,0,2860,690,1110,2760,5,2560
+Depok,0,780,320,700,2580,1,390
+Tangerang,0,2760,800,1700,7910,5,2620
+Tangerang Selatan,0,1130,510,730,2490,3,1520
+Bogor,0,1440,460,1120,3490,2,750
+Cibubur,0,740,320,410,1840,1,390
+Cikarang,0,930,460,670,2120,1,480
+Serpong,0,990,400,360,2340,1,400
+Cibinong,0,1680,570,820,3370,2,730
+Bandung,1,3560,1240,2760,8540,6,2970
+Cimahi,1,910,330,600,2990,1,420
+Sumedang,1,1470,500,1250,5240,3,1460
+Garut,1,1580,470,860,4240,3,1120
+Tasikmalaya,1,1550,400,830,3100,2,840
+Ciamis,1,1400,570,650,2780,3,1410
+Cirebon,1,1780,770,860,2010,3,1060
+Kuningan,1,910,370,440,2640,1,380
+Sukabumi,1,1100,370,910,2600,2,940
+Cianjur,1,720,340,590,2200,1,510
+Karawang,1,1020,360,620,2670,2,1040
+Semarang,2,3130,1120,2630,10310,5,1850
+Solo,2,2290,750,1180,6080,5,2190
+Yogyakarta,2,2170,1010,1110,8220,5,2410
+Magelang,2,970,360,640,3200,2,880
+Purwokerto,2,1580,560,720,4860,2,940
+Tegal,2,1100,500,550,2730,1,380
+Pekalongan,2,1400,570,720,2770,2,720
+Kudus,2,1150,500,770,2490,2,740
+Salatiga,2,1340,540,780,3840,3,1070
+Klaten,2,1390,500,580,4630,2,890
+Cilacap,2,1000,460,740,3220,1,440
+Surabaya,3,4610,1220,3570,13500,7,3150
+Sidoarjo,3,1920,630,930,2580,3,1130
+Gresik,3,1340,640,580,2640,3,1150
+Malang,3,2140,930,900,4570,3,1160
+Kediri,3,1210,390,780,3300,2,990
+Madiun,3,1080,420,350,2030,1,520
+Jember,3,910,450,680,2360,1,510
+Probolinggo,3,710,340,490,2490,1,370
+Mojokerto,3,1600,550,710,3850,3,1080
+Banyuwangi,3,1320,410,790,3250,2,1030
+Denpasar,3,2190,840,880,4850,4,1720
+Singaraja,3,1310,440,450,2690,2,970
+Medan,4,4300,930,2070,10240,5,2040
+Binjai,4,1600,580,550,3530,3,1290
+Banda Aceh,4,720,370,540,2380,1,440
+Padang,4,1890,860,1020,5810,4,1700
+Pekanbaru,4,2030,880,1020,4250,4,1820
+Batam,4,1400,430,430,2850,1,350
+Jambi,4,1490,640,1050,3960,3,1420
+Palembang,4,2830,870,1440,9040,4,1990
+Bengkulu,4,740,320,520,2160,1,380
+Bandar Lampung,4,2390,810,1370,5400,3,1290
+Pangkalpinang,4,1530,440,1060,5020,2,960
+Pontianak,5,920,430,780,2550,1,420
+Banjarmasin,5,1950,600,1480,6060,3,1150
+Balikpapan,5,2710,840,1090,6140,4,1510
+Samarinda,5,1360,580,930,4130,3,1320
+Makassar,5,3000,920,1440,7290,5,1760
+Manado,5,880,370,300,1830,2,1010
+Palu,5,1110,380,550,3070,2,980
+Kendari,5,880,360,570,2030,2,950
+Gorontalo,5,730,380,340,2340,1,500`.split('\n').map(l => {
+  const [name, ...n] = l.split(','), [region, vault, teller, vendor, limit, atm, atmCash] = n.map(Number);
+  return { name, region, vault, teller, vendor, limit, atm, atmCash, cash: vault + teller + vendor };
+});
+
+// total kas 30 hari terakhir (Rp miliar)
+const MONTH = [204, 205.9, 208.4, 210.4, 213.3, 212.4, 210.1, 198.1, 200.8, 208, 208.4, 211.7, 204, 200.1, 195.2, 200.1, 203.2, 198.2, 197.8, 198.4, 202.3, 202.7, 199.6, 211, 209.4, 214.2, 211, 198.3, 216.1, 226];
+
+// lokasi ATM, region, sisa uang, rata-rata ditarik per hari (Rp juta)
+const ATMS = [['Stasiun Bandung', 1, 58, 141], ['Kampus Depok', 0, 77, 112], ['Rumah sakit Medan', 4, 84, 96], ['Pasar Solo', 2, 132, 118], ['Mal Surabaya', 3, 190, 135], ['Bandara Makassar', 5, 214, 122], ['SPBU Bekasi', 0, 176, 87], ['Terminal Malang', 3, 205, 92], ['Kampus Padang', 4, 168, 71], ['Pasar Cirebon', 1, 214, 84], ['Stasiun Yogyakarta', 2, 251, 92], ['Mal Balikpapan', 5, 236, 80]];
+
+// kanal, total masuk dan keluar sebulan (Rp miliar), ramainya tiap hari dari Minggu sampai Sabtu
+const CHANNELS = [
+  ['Internet banking', 450, 380, [.25, 1.3, 1.1, 1.05, 1.1, 1.25, .35]],
+  ['Mobile banking', 320, 410, [.85, 1.1, 1, 1, 1, 1.15, .95]],
+  ['Teller', 280, 240, [0, 1.35, 1.1, 1, 1.05, 1.15, 0]],
+  ['ATM', 60, 150, [1.05, .95, .85, .85, .9, 1.2, 1.25]]
+];
+const SHARE_IN = [.29, .16, .13, .17, .15, .1], SHARE_OUT = [.33, .145, .125, .165, .14, .095];
+const OPENING = [742, 371, 318, 402, 356, 249];
+
+const $ = s => document.querySelector(s);
+const sum = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
+const fmt = (v, d = 1) => new Intl.NumberFormat('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+const rp = v => v >= 1000 ? `Rp${fmt(v / 1000)} miliar` : `Rp${fmt(v, 0)} juta`;
+const signed = v => (v < 0 ? '−' : '+') + fmt(Math.abs(v));
+let region = -1, channel = -1, tab = location.hash === '#arus' ? 'arus' : 'kas';
+
+// Bilangan acak yang selalu sama setiap halaman dibuka.
+function random(seed) { return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
+
+// Arus dana per kanal, region, dan tanggal. Jumlahnya dipaskan ke total bulanan di atas.
+const FLOW = CHANNELS.map(([, totalIn, totalOut, week], c) => {
+  const r = random(41 + c * 17), cube = REGIONS.map((_, g) => Array.from({ length: 30 }, (_, d) => {
+    const payday = d > 23 && d < 28, w = week[d % 7]; // 1 November 2026 hari Minggu
+    return [w * SHARE_IN[g] * (payday && c < 2 ? 1.7 : 1) * (.8 + r() * .4), w * SHARE_OUT[g] * (payday && c > 0 ? 1.5 : 1) * (.8 + r() * .4)];
+  }));
+  return cube.map((days, g) => {
+    const k = [totalIn * SHARE_IN[g] / sum(days, x => x[0]), totalOut * SHARE_OUT[g] / sum(days, x => x[1])];
+    return days.map(x => [x[0] * k[0], x[1] * k[1]]);
+  });
+});
+const flow = (c, g, d, k) => sum(FLOW.filter((_, i) => c < 0 || i === c), x => sum(x.filter((_, i) => g < 0 || i === g), days => d < 0 ? sum(days, v => v[k]) : days[d][k]));
+
+function donut(parts) {
+  const all = sum(parts, p => p[1]), R = 60, len = 2 * Math.PI * R; let at = 0;
+  return `<svg viewBox="0 0 160 160" role="img" aria-label="${parts.map(p => `${p[0]} ${fmt(p[1] / all * 100)}%`).join(', ')}">` + parts.map(([, v, col]) => {
+    const l = v / all * len, s = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${col}" stroke-width="30" stroke-dasharray="${l - 2} ${len - l + 2}" stroke-dashoffset="${-at}" transform="rotate(-90 80 80)"/>`;
+    at += l; return s;
+  }).join('') + '</svg>';
+}
+
+function drawKas() {
+  const list = OFFICES.filter(o => region < 0 || o.region === region), get = k => sum(list, o => o[k]);
+  const cash = get('cash'), limit = get('limit'), share = cash / sum(OFFICES, o => o.cash);
+  const r = random(7 + region + 1), days = MONTH.map((v, i) => i === 29 ? cash / 1000 : v * share * (region < 0 ? 1 : .96 + r() * .08));
+  const parts = [['Khazanah (brankas)', get('vault'), '#7cc3d8'], ['Titipan di vendor', get('vendor'), '#f0cf86'], ['Laci teller', get('teller'), '#f3ecdc']];
+  const up = (days[29] / days[28] - 1) * 100;
+  $('#total').textContent = rp(cash);
+  $('#change').innerHTML = `<span class="up">${up < 0 ? 'Turun' : 'Naik'} ${fmt(Math.abs(up))}%</span> dari kemarin, di ${list.length} kantor`;
+  $('#donut').innerHTML = donut(parts);
+  $('#parts').innerHTML = parts.map(([n, v, c]) => `<div><dt><i style="background:${c}"></i>${n}</dt><dd>${rp(v)} <span class="soft">${fmt(v / cash * 100)}%</span></dd></div>`).join('');
+  const hi = Math.max(...days);
+  $('#month').innerHTML = `<svg viewBox="0 0 480 150" role="img" aria-label="Total kas harian selama November">${days.map((v, i) => `<rect x="${i * 16}" y="${120 - v / hi * 112}" width="12" height="${v / hi * 112}" fill="${i === 29 ? '#f0cf86' : '#3f7f95'}"><title>${i + 1} November: Rp${fmt(v)} miliar</title></rect>`).join('')}<text x="0" y="143">1 Nov</text><text x="476" y="143" text-anchor="end">30 Nov</text></svg>`;
+
+  const over = list.filter(o => o.cash > o.limit), pct = cash / limit * 100;
+  $('#three').innerHTML = [
+    ['Kas dibanding limit', `${fmt(pct)}%`, `limitnya ${rp(limit)}`],
+    ['Kas di atas limit', over.length ? rp(sum(over, o => o.cash - o.limit)) : 'Tidak ada', over.length ? `di ${over.length} kantor, sebaiknya disetor` : 'semua kantor di bawah limit'],
+    ['Kas di mesin ATM', rp(get('atmCash')), `${fmt(get('atm'), 0)} mesin, di luar total kas`]
+  ].map(([l, v, s], i) => `<div><div class="soft">${l}</div><div class="big ${i === 1 && over.length ? 'hot-text' : ''}">${v}</div><div class="soft">${s}</div></div>`).join('');
+
+  const groups = region < 0 ? REGIONS.map((name, i) => { const o = OFFICES.filter(x => x.region === i); return { name, i, cash: sum(o, x => x.cash), limit: sum(o, x => x.limit) }; }) : list.map(o => ({ ...o, i: -1 }));
+  groups.sort((a, b) => b.cash / b.limit - a.cash / a.limit);
+  const wide = Math.max(...groups.map(g => Math.max(g.cash, g.limit))) * 1.02;
+  $('#limit-title').textContent = region < 0 ? `${groups[0].name} paling dekat ke limit` : `${list.length} kantor di ${REGIONS[region]}`;
+  $('#limit-hint').textContent = 'Garis putih adalah limit, yaitu batas uang tunai yang boleh disimpan. ' + (region < 0 ? 'Klik region untuk melihat kantornya.' : 'Klik salah satu baris untuk kembali ke semua region.');
+  $('#limit').innerHTML = groups.map(g => `<button type="button" class="row" data-region="${g.i}"><b>${g.name}</b><span class="track"><i class="${g.cash > g.limit ? 'hot' : ''}" style="width:${g.cash / wide * 100}%"></i><u style="left:${g.limit / wide * 100}%"></u></span><span class="n ${g.cash > g.limit ? 'hot-text' : ''}">${fmt(g.cash / g.limit * 100, 0)}%</span><span class="n soft">${rp(g.cash)}</span></button>`).join('');
+
+  const near = [...list].sort((a, b) => b.cash / b.limit - a.cash / a.limit).slice(0, 8);
+  $('#over-title').textContent = over.length ? `${over.length} kantor melewati limit` : 'Kantor yang paling dekat ke limit';
+  $('#over').innerHTML = near.map(o => `<div class="row"><b>${o.name}</b><span class="track"><i class="${o.cash > o.limit ? 'hot' : ''}" style="width:${o.cash / o.limit / 1.8 * 100}%"></i><u style="left:${100 / 1.8}%"></u></span><span class="n ${o.cash > o.limit ? 'hot-text' : 'soft'}">${o.cash > o.limit ? '+' + rp(o.cash - o.limit) : fmt(o.cash / o.limit * 100, 0) + '%'}</span></div>`).join('');
+  const low = ATMS.filter(a => region < 0 || a[1] === region).map(a => [a[0], a[2] / a[3]]).sort((a, b) => a[1] - b[1]).slice(0, 8);
+  $('#atm').innerHTML = low.map(([n, d]) => `<div class="row"><b>${n}</b><span class="track"><i class="${d < 1 ? 'hot' : ''}" style="width:${d / 3.2 * 100}%"></i></span><span class="n ${d < 1 ? 'hot-text' : 'soft'}">${fmt(d)} hari lagi</span></div>`).join('');
+}
+
+function drawArus() {
+  const open = region < 0 ? sum(OPENING) : OPENING[region], a = flow(-1, region, -1, 0), b = flow(-1, region, -1, 1), net = a - b;
+  const nets = REGIONS.map((_, g) => flow(channel, g, -1, 0) - flow(channel, g, -1, 1)), all = REGIONS.map((_, g) => flow(-1, g, -1, 0) - flow(-1, g, -1, 1));
+  const worst = all.indexOf(Math.min(...all)), where = region < 0 ? '' : ` di ${REGIONS[region]}`;
+  $('#lead').textContent = `Sepanjang November, uang ${net < 0 ? 'keluar' : 'masuk'}${where} Rp${fmt(Math.abs(net))} miliar lebih besar daripada uang ${net < 0 ? 'masuk' : 'keluar'}.` + (region < 0 ? ` Hampir semuanya terjadi di ${REGIONS[worst]}.` : '');
+  $('#sumline').innerHTML = [['Saldo awal', open, ''], ['+', 0, 'op'], ['Masuk', a, 'in'], ['−', 0, 'op'], ['Keluar', b, 'out'], ['=', 0, 'op'], ['Saldo akhir', open + net, '']].map(([l, v, c]) => c === 'op' ? `<span class="big op">${l}</span>` : `<div><div class="soft">${l}</div><div class="big ${c}">${fmt(v)}</div></div>`).join('');
+
+  const days = Array.from({ length: 30 }, (_, d) => [flow(channel, region, d, 0), flow(channel, region, d, 1)]), hi = Math.max(...days.flat()), W = innerWidth < 660 ? 600 : 1120, H = 230, S = W / 30, B = S * .37;
+  $('#daily-title').textContent = channel < 0 ? 'Masuk dan keluar per hari' : `Per hari, lewat ${CHANNELS[channel][0]}`;
+  $('#daily-read').textContent = 'Bagian abu-abu adalah akhir pekan';
+  $('#daily').innerHTML = `<svg viewBox="0 0 ${W} ${H + 34}" role="img" aria-label="Uang masuk dan keluar tiap hari selama November">` + days.map(([x, y], d) => {
+    const X = d * S, bar = (v, k, c) => `<rect x="${(X + S * .1 + k * (B + 1)).toFixed(1)}" y="${(H - v / hi * (H - 10)).toFixed(1)}" width="${B.toFixed(1)}" height="${(v / hi * (H - 10)).toFixed(1)}" fill="${c}"/>`;
+    return `<g data-day="${d}"><rect x="${X}" y="0" width="${S}" height="${H}" fill="${d % 7 === 0 || d % 7 === 6 ? '#eceff0' : 'transparent'}"/>${bar(x, 0, '#0b5063')}${bar(y, 1, '#c8a860')}</g>`;
+  }).join('') + `<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#8d999e" stroke-width="2"/>` + [0, 7, 14, 21].map(d => `<text x="${d * S + 4}" y="${H + 28}">${d + 1} Nov</text>`).join('') + '</svg>';
+
+  const ch = CHANNELS.map((c, i) => [c[0], flow(i, region, -1, 0), flow(i, region, -1, 1)]), m = Math.max(...ch.flatMap(c => [c[1], c[2]]));
+  $('#channels').innerHTML = ch.map(([n, x, y], i) => `<button type="button" class="row" data-channel="${i}" aria-pressed="${i === channel}"><b>${n}</b><span class="pair"><i style="width:${x / m * 100}%;background:var(--teal)"></i><i style="width:${y / m * 100}%;background:var(--gold)"></i></span><span class="n soft"><span class="in">${fmt(x, 0)}</span> / <span class="out">${fmt(y, 0)}</span></span></button>`).join('');
+  const span = Math.max(...nets.map(Math.abs), 1);
+  $('#regions').innerHTML = REGIONS.map((n, g) => { const w = Math.abs(nets[g]) / span * (nets[g] < 0 ? 76 : 20); return `<button type="button" class="row" data-region="${g}" aria-pressed="${g === region}"><b>${n}</b><span class="net"><i style="${nets[g] < 0 ? `right:22%;width:${w}%;background:var(--gold)` : `left:calc(78% + 2px);width:${w}%;background:var(--teal)`}"></i></span><span class="n ${nets[g] < 0 ? 'out' : 'in'}">${signed(nets[g])}</span></button>`; }).join('');
+}
+
+function draw() {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
+  $('#kas').hidden = tab !== 'kas'; $('#arus').hidden = tab !== 'arus';
+  $('#region').value = region;
+  tab === 'kas' ? drawKas() : drawArus();
+}
+$('#region').innerHTML = '<option value="-1">Semua region</option>' + REGIONS.map((r, i) => `<option value="${i}">${r}</option>`).join('');
+$('#region').onchange = e => { region = +e.target.value; draw(); };
+$('#tabs').onclick = e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; history.replaceState(null, '', '#' + tab); draw(); } };
+document.addEventListener('click', e => {
+  const b = e.target.closest('.row[data-region], .row[data-channel]'); if (!b) return;
+  if (b.dataset.channel) channel = +b.dataset.channel === channel ? -1 : +b.dataset.channel;
+  else region = +b.dataset.region === region ? -1 : +b.dataset.region;
+  draw();
+});
+$('#daily').addEventListener('pointermove', e => {
+  const g = e.target.closest('[data-day]'); if (!g) return;
+  const d = +g.dataset.day;
+  $('#daily-read').textContent = `${d + 1} November: masuk ${fmt(flow(channel, region, d, 0))}, keluar ${fmt(flow(channel, region, d, 1))}`;
+});
+addEventListener('resize', () => tab === 'arus' && drawArus());
+draw();
+</script>
+</body>
+</html>
