@@ -3,336 +3,578 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kas dan arus dana di sebuah bank | Rizky Alfaridzy</title>
-<meta name="description" content="Dashboard posisi kas dan arus dana, dibuat ulang dengan nama kantor dan angka karangan.">
+<title>Dashboard bank | Rizky Alfaridzy</title>
+<meta name="description" content="Sepuluh dashboard bank yang dibuat ulang dengan nama dan angka contoh.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Libre+Franklin:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@600;800&family=Libre+Franklin:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#16242b;--soft:#566870;--line:#d5dddf;--teal:#0b5063;--gold:#c8a860;--gold-text:#7d5f1a;--bg:#fbfbf9}
+:root{--ink:#16242b;--soft:#566870;--line:#d5dddf;--teal:#0b5063;--gold:#c8a860;--bg:#fbfbf9}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Libre Franklin",Arial,sans-serif;-webkit-text-size-adjust:100%}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(20px,4vw)}
-a{color:var(--teal)}
-h1,h2,h3,.big{font-family:Besley,Georgia,serif;margin:0;font-variant-numeric:lining-nums}
-nav{display:flex;gap:26px;padding:22px 0;font-weight:600}
-nav a{text-decoration:none}
-nav a:hover{text-decoration:underline}
-h1{font-weight:800;font-size:clamp(32px,4.8vw,58px);line-height:1.08;letter-spacing:-.02em;max-width:15em;margin-top:clamp(18px,4vw,48px);text-wrap:balance}
-.sub{color:var(--soft);max-width:44em;margin:16px 0 0}
-.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 32px;margin-top:34px}
-.tabs{display:flex;gap:4px 26px}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
-.tabs button{font-weight:600;color:var(--soft);border-bottom:4px solid transparent;padding:10px 0;min-height:44px}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
-label{font-weight:600;padding-bottom:8px}
-select{font:inherit;font-weight:600;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:6px;padding:7px 10px;margin-left:10px}
-[hidden]{display:none!important}
-.soft{color:var(--soft);font-size:15px}
-h2{font-weight:600;font-size:24px;line-height:1.25;text-wrap:balance}
-svg{display:block;width:100%;height:auto}
-svg text{font:600 12px "Libre Franklin",Arial,sans-serif;fill:currentColor}
-.month text{font-size:16px;fill:#a3bbc3}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-
-/* posisi kas */
-.kas{background:#0c2733;color:#f1f5f4;padding:46px 0 56px;border-top:4px solid var(--teal)}
-.kas .soft{color:#a3bbc3}
-.top{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,4fr);gap:36px 52px;align-items:center}
-.kas .big{font-weight:800;line-height:1.05}
-.total .big{font-size:clamp(44px,5vw,68px);letter-spacing:-.02em;margin:6px 0 12px}
-.up{color:#f0cf86;font-weight:600}
-.parts{display:grid;grid-template-columns:150px minmax(0,1fr);gap:26px;align-items:center}
-.parts dt,.parts dd{white-space:nowrap}
-.parts dl{margin:0;display:grid;gap:12px}
-.parts dt{font-size:15px;color:#a3bbc3}
-.parts dt i{display:inline-block;width:12px;height:12px;margin-right:8px}
-.parts dd{margin:0;font-weight:700;font-size:18px}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 52px;margin-top:44px;padding-top:30px;border-top:1px solid #2b4a57}
-.three .big{font-size:clamp(28px,3.4vw,42px);margin:4px 0}
-.sec{margin-top:50px;padding-top:30px;border-top:1px solid #2b4a57}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:50px 60px}
-.row{display:grid;grid-template-columns:11.5em minmax(0,1fr) 4em 8.5em;gap:4px 18px;align-items:center;width:100%;padding:9px 0;border-bottom:1px solid #1d3b48}
-button.row:hover{background:#12333f}
-.row b{font-weight:600}
-.row .n{text-align:right;font-variant-numeric:tabular-nums}
-.track{position:relative;height:16px;background:#1b3a47}
-.track i{position:absolute;inset:0 auto 0 0;background:#7cc3d8}
-.track i.hot{background:#ff8d76}
-.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#f1f5f4}
-.two .row{grid-template-columns:10em minmax(0,1fr) 7em}
-.hot-text{color:#ffa48f}
-
-/* arus dana */
-.arus{padding:46px 0 40px;border-top:2px solid var(--line)}
-.lead{font-size:clamp(24px,3vw,36px);line-height:1.25;max-width:27em}
-.sumline{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 26px;margin:34px 0 10px}
-.sumline .big{font-weight:800;font-size:clamp(28px,3.9vw,50px);line-height:1.1}
-.sumline .op{font-weight:600;color:var(--soft)}
-.in{color:var(--teal)}.out{color:var(--gold-text)}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin:48px 0 12px}
-.arus .row{border-color:var(--line);grid-template-columns:10em minmax(0,1fr) 5.4em}
-.arus button.row:hover{background:#f0f4f4}
-.arus .row[aria-pressed=true]{background:#e7eff0}
-#daily text{font-size:15px;fill:var(--soft)}
-.pair{display:grid;gap:3px}
-.pair i{display:block;height:11px}
-.net{position:relative;height:18px}
-.net::before{content:"";position:absolute;left:78%;top:-6px;bottom:-6px;width:2px;background:#8d999e}
-.net i{position:absolute;top:0;bottom:0}
-.key{white-space:nowrap;margin-right:12px}
-.key i{display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-1px}
-.story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 44px;border-top:2px solid var(--line);margin-top:44px;padding:26px 0 72px}
-.story h3{font-weight:600;font-size:18px;margin-bottom:6px}
-.story p{margin:0}
-@media(max-width:960px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.month{grid-column:1/-1}.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:660px){.top,.three,.story{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) 4em 6.6em}.row .track{grid-column:1/-1;grid-row:2}.two .row{grid-template-columns:minmax(0,1fr) 7.4em}.arus .row{grid-template-columns:minmax(0,1fr) 5.4em}.arus .row>:nth-child(2){grid-column:1/-1;grid-row:2}.month text{font-size:20px}#daily text{font-size:20px}}
+body{margin:0;background:#eef2f7;color:var(--ink);font:17px/1.5 "Libre Franklin",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1440px;margin:0 auto;padding:0 max(18px,3vw)}
+.atas{background:var(--bg)}
+a{color:var(--teal);text-decoration:none}
+h1{font:800 clamp(32px,4.6vw,56px)/1.08 Besley,Georgia,serif;letter-spacing:-.02em;margin:clamp(14px,3vw,34px) 0 0}
+.sub{color:var(--soft);max-width:46em;margin:12px 0 0}
+.menu{display:flex;gap:26px;padding:22px 0;font-weight:600}
+.geser{display:flex;gap:4px 24px;overflow-x:auto;scrollbar-width:none;font-weight:600}
+.geser::-webkit-scrollbar{display:none}
+.geser a{flex:none;padding:11px 0;color:var(--soft);border-bottom:4px solid transparent}
+.geser a:hover{color:var(--ink)}
+.geser [aria-current]{color:var(--teal);border-color:var(--teal)}
+#daftar{margin-top:26px}
+.dash{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;font-size:15px;color:#0f172a;padding-top:14px;padding-bottom:60px}
+#tab{font-size:15px;border-bottom:1px solid #d5dce6;margin-bottom:18px}
+#tab [aria-current]{color:#1f4ed8;border-color:#1f4ed8}
+.baris{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px}
+.baris>*{flex:1 1 calc(var(--l)*(100% + 16px) - 16px);max-width:calc(var(--l)*(100% + 16px) - 16px)}
+.kolom{display:flex;flex-direction:column;gap:16px}
+.kolom>*{flex:1 1 auto}
+.petak{position:relative;min-width:0;display:flex;flex-direction:column;background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 10px 30px rgba(15,23,42,.07)}
+.kartu{background:none;box-shadow:none;padding:0;border-radius:0}
+h3{font:700 15px/1.35 inherit;font-family:inherit;margin:0 26px 8px 0}
+.badan{position:relative;flex:1;min-height:0;min-width:0}
+.kartu .badan,.kartu .handlebars{display:flex;flex-direction:column;min-width:0}
+.kartu .badan>*,.kartu .handlebars>:not(style){flex:1 0 auto}
+.kartu .adk{height:auto!important;min-height:158px}
+.kartu .adk-in{position:absolute!important;inset:0}
+.kartu table{width:100%}
+.kartu .nas-g4{grid-auto-rows:minmax(164px,auto)}
+.gulung .badan{overflow:auto;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 10px 30px rgba(15,23,42,.07)}
+.ec{position:absolute;inset:0}
+.titik{position:absolute;z-index:5;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:8px;background:none;color:#64748b;font-size:18px;cursor:pointer}
+.kartu .titik{opacity:0}
+.petak:hover .titik,.titik:focus-visible,.titik[aria-expanded=true]{opacity:1;background:rgba(241,245,249,.9)}
+.sumber{position:absolute;z-index:20;top:42px;right:8px;width:min(330px,calc(100% - 16px));background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px 16px;font-size:13px;box-shadow:0 14px 34px rgba(15,23,42,.35)}
+.sumber span{display:block;color:#94a3b8;margin-top:8px}
+.sumber code{display:inline-block;background:#1e293b;border-radius:5px;padding:1px 7px;margin:3px 4px 0 0;font:inherit;overflow-wrap:anywhere}
+.err{color:#b91c1c;font-size:13px}
+.sst{display:flex;flex-direction:column;height:100%;font-size:13px}
+.sst-top{display:flex;justify-content:flex-end;margin-bottom:6px}
+.sst-top input{font:inherit;padding:5px 9px;border:1px solid #d0d7e2;border-radius:6px;width:min(220px,100%)}
+.sst-wrap{flex:1;overflow:auto}
+.sst table{border-collapse:collapse;width:100%}
+.sst th{position:sticky;top:0;background:#fff;z-index:2;text-align:left;font-weight:700;padding:6px 8px;border-bottom:1px solid #cbd5e1;white-space:nowrap;cursor:pointer}
+.sst td{padding:6px 8px;border-bottom:1px solid #eef2f7;white-space:nowrap;position:relative}
+.sst td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sst td .cb{position:absolute;top:3px;bottom:3px;background:#e2e8f0;border-radius:2px}
+.sst td .cb.pos{background:#b7e4c7}.sst td .cb.neg{background:#f5c2c7}
+.sst td span{position:relative;z-index:1}
+.sst-pg{display:flex;gap:4px;justify-content:flex-end;padding-top:6px}
+.sst-pg button{font:inherit;min-width:28px;padding:3px 7px;border:1px solid #d0d7e2;background:#fff;border-radius:5px;cursor:pointer}
+.sst-pg button[aria-current=true]{background:#1f4ed8;color:#fff}
+.bn{display:flex;flex-direction:column;height:100%;justify-content:center}
+.bn .v{font-weight:700;line-height:1.05;letter-spacing:-.01em}
+.bn .s{color:#64748b;margin-top:4px}
+.bn .tr{flex:1;min-height:40px;position:relative}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:900px){.baris>*{flex-basis:100%;max-width:100%}.kartu .badan{overflow-x:auto}}
+@media(max-width:700px){
+.kartu table{min-width:540px}
+.kartu td,.kartu th{word-break:normal!important;overflow-wrap:normal!important}
+.kartu .rd-kpi,.kartu [style*="minmax(0,1.6fr)"]{grid-template-columns:minmax(0,1fr)!important}
+.kartu .qd span{max-width:46%;font-size:9px!important}
+.kartu .mon-r{grid-template-columns:104px minmax(0,1fr) auto!important;gap:8px!important}
+.kartu .mon-r .lb{font-size:12px!important;white-space:normal!important}
+.kartu .mon-t .v{font-size:20px!important}
+.kartu .nas-grid{grid-auto-rows:auto}
+.kartu .nf{min-height:196px}
+.kartu .nf.besar{grid-row:auto;min-height:500px}
+}
+@media(hover:none){.kartu .titik{opacity:.6}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav><a href="../">Rizky Alfaridzy</a><a href="../tol/">Gerbang tol</a></nav>
-  <h1>Kas dan arus dana di sebuah bank</h1>
-  <p class="sub">Dua dashboard yang saya bangun dengan Airflow dan Apache Superset, dibuat ulang untuk halaman ini. Nama kantor dan semua angkanya karangan.</p>
-  <div class="bar">
-    <div class="tabs" id="tabs"><button type="button" data-tab="kas">Posisi kas</button><button type="button" data-tab="arus">Arus dana</button></div>
-    <label>Region<select id="region"></select></label>
-  </div>
-</div>
-
-<main id="kas" class="kas"><div class="wrap">
-  <div class="top">
-    <div class="total"><div class="soft">Total kas, 30 November 2026</div><div class="big" id="total"></div><div id="change"></div></div>
-    <div class="parts"><div id="donut"></div><dl id="parts"></dl></div>
-    <div class="month"><div class="soft">30 hari terakhir</div><div id="month"></div></div>
-  </div>
-  <div class="three" id="three"></div>
-  <section class="sec"><h2 id="limit-title"></h2><p class="soft" id="limit-hint"></p><div id="limit"></div></section>
-  <div class="sec two">
-    <section><h2 id="over-title"></h2><p class="soft">Kas dibagi limit, diurutkan dari yang tertinggi.</p><div id="over"></div></section>
-    <section><h2>ATM yang perlu segera diisi</h2><p class="soft">Sisa uang di mesin dibagi rata-rata penarikan per hari.</p><div id="atm"></div></section>
-  </div>
-</div></main>
-
-<main id="arus" class="arus" hidden><div class="wrap">
-  <p class="lead big" id="lead"></p>
-  <div class="sumline" id="sumline"></div>
-  <p class="soft">Rp miliar. Kalau hitungan ini tidak cocok, prosesnya berhenti dan laporannya tidak terbit.</p>
-  <div class="head"><h2 id="daily-title"></h2><span class="soft" id="daily-read"></span></div>
-  <div id="daily"></div>
-  <div class="two" style="margin-top:56px">
-    <section><h2>Lewat mana uangnya bergerak?</h2><p class="soft">Klik satu kanal untuk melihat hariannya. <span class="key"><i style="background:var(--teal)"></i>Masuk</span> <span class="key"><i style="background:var(--gold)"></i>Keluar</span></p><div id="channels"></div></section>
-    <section><h2>Region mana yang bertambah?</h2><p class="soft">Uang masuk dikurangi uang keluar, Rp miliar.</p><div id="regions"></div></section>
-  </div>
-</div></main>
-
-<div class="wrap"><section class="story">
-  <div><h3>Masalahnya</h3><p>Catatan uang tersebar di banyak sistem: khazanah (brankas), teller, ATM, vendor, dan kanal digital. Masing-masing memakai kodenya sendiri.</p></div>
-  <div><h3>Yang saya kerjakan</h3><p>Menerjemahkan kodenya, menggabungkan semuanya menjadi satu tabel dengan Airflow, lalu merancang dashboard-nya di Superset.</p></div>
-  <div><h3>Hasilnya</h3><p>Satu halaman menunjukkan berapa uangnya, ada di mana, bergerak lewat mana, dan kantor mana yang menyimpan terlalu banyak.</p></div>
-</section></div>
-
+<header class="atas"><div class="wrap">
+  <div class="menu"><a href="../">Rizky Alfaridzy</a><a href="../tol/">Gerbang tol</a></div>
+  <h1 id="judul">Dashboard bank</h1>
+  <p class="sub">Dashboard yang saya bangun di Apache Superset, dibuat ulang untuk ditunjukkan di sini. Semua nama dan angkanya contoh. Klik ⋮ di pojok grafik untuk melihat dari mana datanya.</p>
+  <nav class="geser" id="daftar" aria-label="Daftar dashboard"></nav>
+</div></header>
+<main class="wrap dash">
+  <nav class="geser" id="tab" aria-label="Bagian dashboard"></nav>
+  <div id="isi">Membuka dashboard…</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/handlebars@4.7.8/dist/handlebars.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"></script>
 <script>
-const REGIONS = ['Jabodetabek', 'Jawa Barat', 'Jawa Tengah & DIY', 'Jawa Timur & Bali', 'Sumatera', 'Kalimantan & Sulawesi'];
-
-// kantor, region, khazanah, teller, titipan di vendor, limit, jumlah ATM, kas di ATM (Rp juta)
-const OFFICES = `Jakarta Pusat,0,5850,1710,2420,12320,9,4320
-Jakarta Selatan,0,3690,1090,1480,6730,7,3440
-Jakarta Timur,0,3310,800,1560,7270,5,2540
-Jakarta Barat,0,3050,880,2040,8610,5,2030
-Jakarta Utara,0,1070,450,530,3020,2,810
-Bekasi,0,2860,690,1110,2760,5,2560
-Depok,0,780,320,700,2580,1,390
-Tangerang,0,2760,800,1700,7910,5,2620
-Tangerang Selatan,0,1130,510,730,2490,3,1520
-Bogor,0,1440,460,1120,3490,2,750
-Cibubur,0,740,320,410,1840,1,390
-Cikarang,0,930,460,670,2120,1,480
-Serpong,0,990,400,360,2340,1,400
-Cibinong,0,1680,570,820,3370,2,730
-Bandung,1,3560,1240,2760,8540,6,2970
-Cimahi,1,910,330,600,2990,1,420
-Sumedang,1,1470,500,1250,5240,3,1460
-Garut,1,1580,470,860,4240,3,1120
-Tasikmalaya,1,1550,400,830,3100,2,840
-Ciamis,1,1400,570,650,2780,3,1410
-Cirebon,1,1780,770,860,2010,3,1060
-Kuningan,1,910,370,440,2640,1,380
-Sukabumi,1,1100,370,910,2600,2,940
-Cianjur,1,720,340,590,2200,1,510
-Karawang,1,1020,360,620,2670,2,1040
-Semarang,2,3130,1120,2630,10310,5,1850
-Solo,2,2290,750,1180,6080,5,2190
-Yogyakarta,2,2170,1010,1110,8220,5,2410
-Magelang,2,970,360,640,3200,2,880
-Purwokerto,2,1580,560,720,4860,2,940
-Tegal,2,1100,500,550,2730,1,380
-Pekalongan,2,1400,570,720,2770,2,720
-Kudus,2,1150,500,770,2490,2,740
-Salatiga,2,1340,540,780,3840,3,1070
-Klaten,2,1390,500,580,4630,2,890
-Cilacap,2,1000,460,740,3220,1,440
-Surabaya,3,4610,1220,3570,13500,7,3150
-Sidoarjo,3,1920,630,930,2580,3,1130
-Gresik,3,1340,640,580,2640,3,1150
-Malang,3,2140,930,900,4570,3,1160
-Kediri,3,1210,390,780,3300,2,990
-Madiun,3,1080,420,350,2030,1,520
-Jember,3,910,450,680,2360,1,510
-Probolinggo,3,710,340,490,2490,1,370
-Mojokerto,3,1600,550,710,3850,3,1080
-Banyuwangi,3,1320,410,790,3250,2,1030
-Denpasar,3,2190,840,880,4850,4,1720
-Singaraja,3,1310,440,450,2690,2,970
-Medan,4,4300,930,2070,10240,5,2040
-Binjai,4,1600,580,550,3530,3,1290
-Banda Aceh,4,720,370,540,2380,1,440
-Padang,4,1890,860,1020,5810,4,1700
-Pekanbaru,4,2030,880,1020,4250,4,1820
-Batam,4,1400,430,430,2850,1,350
-Jambi,4,1490,640,1050,3960,3,1420
-Palembang,4,2830,870,1440,9040,4,1990
-Bengkulu,4,740,320,520,2160,1,380
-Bandar Lampung,4,2390,810,1370,5400,3,1290
-Pangkalpinang,4,1530,440,1060,5020,2,960
-Pontianak,5,920,430,780,2550,1,420
-Banjarmasin,5,1950,600,1480,6060,3,1150
-Balikpapan,5,2710,840,1090,6140,4,1510
-Samarinda,5,1360,580,930,4130,3,1320
-Makassar,5,3000,920,1440,7290,5,1760
-Manado,5,880,370,300,1830,2,1010
-Palu,5,1110,380,550,3070,2,980
-Kendari,5,880,360,570,2030,2,950
-Gorontalo,5,730,380,340,2340,1,500`.split('\n').map(l => {
-  const [name, ...n] = l.split(','), [region, vault, teller, vendor, limit, atm, atmCash] = n.map(Number);
-  return { name, region, vault, teller, vendor, limit, atm, atmCash, cash: vault + teller + vendor };
-});
-
-// total kas 30 hari terakhir (Rp miliar)
-const MONTH = [204, 205.9, 208.4, 210.4, 213.3, 212.4, 210.1, 198.1, 200.8, 208, 208.4, 211.7, 204, 200.1, 195.2, 200.1, 203.2, 198.2, 197.8, 198.4, 202.3, 202.7, 199.6, 211, 209.4, 214.2, 211, 198.3, 216.1, 226];
-
-// lokasi ATM, region, sisa uang, rata-rata ditarik per hari (Rp juta)
-const ATMS = [['Stasiun Bandung', 1, 58, 141], ['Kampus Depok', 0, 77, 112], ['Rumah sakit Medan', 4, 84, 96], ['Pasar Solo', 2, 132, 118], ['Mal Surabaya', 3, 190, 135], ['Bandara Makassar', 5, 214, 122], ['SPBU Bekasi', 0, 176, 87], ['Terminal Malang', 3, 205, 92], ['Kampus Padang', 4, 168, 71], ['Pasar Cirebon', 1, 214, 84], ['Stasiun Yogyakarta', 2, 251, 92], ['Mal Balikpapan', 5, 236, 80]];
-
-// kanal, total masuk dan keluar sebulan (Rp miliar), ramainya tiap hari dari Minggu sampai Sabtu
-const CHANNELS = [
-  ['Internet banking', 450, 380, [.25, 1.3, 1.1, 1.05, 1.1, 1.25, .35]],
-  ['Mobile banking', 320, 410, [.85, 1.1, 1, 1, 1, 1.15, .95]],
-  ['Teller', 280, 240, [0, 1.35, 1.1, 1, 1.05, 1.15, 0]],
-  ['ATM', 60, 150, [1.05, .95, .85, .85, .9, 1.2, 1.25]]
-];
-const SHARE_IN = [.29, .16, .13, .17, .15, .1], SHARE_OUT = [.33, .145, .125, .165, .14, .095];
-const OPENING = [742, 371, 318, 402, 356, 249];
-
 const $ = s => document.querySelector(s);
-const sum = (a, f = x => x) => a.reduce((s, x) => s + f(x), 0);
-const fmt = (v, d = 1) => new Intl.NumberFormat('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
-const rp = v => v >= 1000 ? `Rp${fmt(v / 1000)} miliar` : `Rp${fmt(v, 0)} juta`;
-const signed = v => (v < 0 ? '−' : '+') + fmt(Math.abs(v));
-let region = -1, channel = -1, tab = location.hash === '#arus' ? 'arus' : 'kas';
+const PALET = ['#1FA8C9','#454E7C','#5AC189','#FF7F44','#666666','#E04355','#FCC700','#A868B7','#3CCCCB','#A38F79','#8FD3E4','#A1A6BD','#ACE1C4','#FEC0A1','#B2B2B2','#EFA1AA','#FDE380','#D3B3DA','#9EE5E5','#D1C6BC'];
+const FONT = "'Plus Jakarta Sans', Inter, system-ui, sans-serif";
+let DATA = null, DASH = null, charts = [];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// Bilangan acak yang selalu sama setiap halaman dibuka.
-function random(seed) { return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
+/* ---------- format angka dan tanggal ---------- */
+const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+d3.formatDefaultLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['Rp', ''] });
+d3.timeFormatDefaultLocale({ dateTime: '%d %b %Y %H.%M', date: '%d/%m/%Y', time: '%H.%M', periods: ['', ''], days: HARI, shortDays: HARI.map(h => h.slice(0, 3)), months: BLN, shortMonths: BLN });
+const angka = (v, d = 2) => Number(v).toLocaleString('id-ID', { maximumFractionDigits: d });
+const d3f = {};
+function smart(v) {
+  if (v == null || isNaN(v)) return '';
+  const a = Math.abs(v), [bagi, satuan] = a >= 1e12 ? [1e12, ' T'] : a >= 1e9 ? [1e9, ' M'] : a >= 1e6 ? [1e6, ' jt'] : a >= 1e4 ? [1e3, ' rb'] : [1, ''];
+  const x = Math.abs(v / bagi);
+  return angka(v / bagi, x >= 100 ? 0 : x >= 10 ? 1 : 2) + satuan;
+}
+function fmtNum(f, v) {
+  if (v == null || v === '' || isNaN(Number(v))) return v == null ? '' : String(v);
+  v = Number(v);
+  if (!f || f === 'SMART_NUMBER' || f === 'SMART_NUMBER_SIGNED') return (f === 'SMART_NUMBER_SIGNED' && v > 0 ? '+' : '') + smart(v);
+  try { return (d3f[f] ||= d3.format(f))(v); } catch (e) { return smart(v); }
+}
+function fmtTime(f, ms) {
+  if (ms == null) return '';
+  const d = new Date(ms);
+  if (!f || f === 'smart_date') return d3.utcFormat(d.getUTCDate() === 1 ? '%b %Y' : '%-d %b')(d);
+  try { return d3.utcFormat(f)(d); } catch (e) { return d.toISOString().slice(0, 10); }
+}
 
-// Arus dana per kanal, region, dan tanggal. Jumlahnya dipaskan ke total bulanan di atas.
-const FLOW = CHANNELS.map(([, totalIn, totalOut, week], c) => {
-  const r = random(41 + c * 17), cube = REGIONS.map((_, g) => Array.from({ length: 30 }, (_, d) => {
-    const payday = d > 23 && d < 28, w = week[d % 7]; // 1 November 2026 hari Minggu
-    return [w * SHARE_IN[g] * (payday && c < 2 ? 1.7 : 1) * (.8 + r() * .4), w * SHARE_OUT[g] * (payday && c > 0 ? 1.5 : 1) * (.8 + r() * .4)];
-  }));
-  return cube.map((days, g) => {
-    const k = [totalIn * SHARE_IN[g] / sum(days, x => x[0]), totalOut * SHARE_OUT[g] / sum(days, x => x[1])];
-    return days.map(x => [x[0] * k[0], x[1] * k[1]]);
+/* ---------- templat kartu ---------- */
+const H = Handlebars.create();
+H.registerHelper('formatNumber', (n, loc) => {
+  if (n == null || n === '') return '';
+  const x = Number(n); if (isNaN(x)) return n;
+  return x.toLocaleString(typeof loc === 'string' ? loc : 'en-US');
+});
+H.registerHelper('dateFormat', function (v, opt) {
+  const f = (opt && opt.hash && opt.hash.format) || 'YYYY-MM-DD';
+  const d = typeof v === 'number' ? new Date(v) : new Date(v);
+  if (isNaN(d)) return v;
+  const p = n => String(n).padStart(2, '0');
+  return f.replace('YYYY', d.getUTCFullYear()).replace('MMMM', BLN[d.getUTCMonth()]).replace('MMM', BLN[d.getUTCMonth()])
+    .replace('MM', p(d.getUTCMonth() + 1)).replace('DD', p(d.getUTCDate())).replace('HH', p(d.getUTCHours())).replace('mm', p(d.getUTCMinutes()));
+});
+H.registerHelper('stringify', v => JSON.stringify(v));
+const cmp = { eq: (a, b) => a == b, ne: (a, b) => a != b, neq: (a, b) => a != b, lt: (a, b) => a < b, gt: (a, b) => a > b,
+  lte: (a, b) => a <= b, gte: (a, b) => a >= b };
+for (const [k, f] of Object.entries(cmp)) H.registerHelper(k, (a, b) => f(a, b));
+H.registerHelper('and', (...a) => a.slice(0, -1).every(Boolean));
+H.registerHelper('or', (...a) => a.slice(0, -1).some(Boolean));
+H.registerHelper('not', a => !a);
+H.registerHelper('sum', (a, b) => Number(a) + Number(b));
+H.registerHelper('ifx', (c, a, b) => c ? a : b);
+const tplCache = {};
+
+/* ---------- utilitas data ---------- */
+function rekaman(q) { return q.rows.map(r => Object.fromEntries(q.cols.map((c, i) => [c, r[i]]))); }
+function label(g, k) { return (g.lbl || {})[k] || k; }
+function warnaSeri(name, i) { return (DASH.warna || {})[name] || PALET[i % PALET.length]; }
+function isTemporalCol(g, c) { return (g.tmp || []).includes(c); }
+function metLabel(m) { return typeof m === 'string' ? m : (m && (m.label || (m.column && `${m.aggregate}(${m.column.column_name})`))) || ''; }
+function colLabel(c) { return typeof c === 'string' ? c : (c && (c.label || c.sqlExpression)) || ''; }
+
+/* ---------- renderer per jenis grafik ---------- */
+function renderHandlebars(g, el) {
+  const fn = tplCache[g.id] ||= H.compile(g.tpl || '', { noEscape: false });
+  let html = '';
+  try { html = fn({ data: rekaman(g.q) }); } catch (e) { html = `<div class="err">${esc(e.message)}</div>`; }
+  el.innerHTML = `<div class="handlebars" ><style>${DATA.sty[g.s] || ''}</style>${html}</div>`;
+  el.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+}
+
+function renderTable(g, el) {
+  const p = g.p, q = g.q, raw = p.query_mode === 'raw';
+  const metrik = raw ? [] : (p.metrics || []).map(metLabel);
+  const pct = raw ? [] : (p.percent_metrics || []).map(metLabel);
+  const cfg = p.column_config || {};
+  const cols = q.cols.map((c, i) => ({ c, i, met: metrik.includes(c) || pct.includes(c) && !metrik.includes(c),
+    pct: pct.includes(c) && !metrik.includes(c), tmp: isTemporalCol(g, c) }));
+  let rows = q.rows.slice();
+  const extra = [];
+  for (const m of pct) {
+    const i = q.cols.indexOf(m); if (i < 0) continue;
+    const tot = rows.reduce((s, r) => s + (Number(r[i]) || 0), 0);
+    extra.push({ c: '%' + label(g, m), i: -1, src: i, tot, met: true, isPct: true });
+  }
+  const allCols = cols.filter(c => !c.pct).concat(extra);
+  const fmtFor = c => (cfg[c.c] && cfg[c.c].d3NumberFormat) || (g.fmt || {})[c.c] || (c.isPct ? '.1%' : null);
+  const nilaiCel = (r, c) => c.isPct ? (c.tot ? (Number(r[c.src]) || 0) / c.tot : 0) : r[c.i];
+  const ext = {};
+  for (const c of allCols) if (c.met) { const v = rows.map(r => Number(nilaiCel(r, c)) || 0); ext[c.c] = [Math.min(0, ...v), Math.max(0, ...v)]; }
+  const pageLen = Number(p.page_length || p.server_page_length) || 0;
+  let page = 0, cari = '', sortI = null, sortAsc = false;
+  const bars = p.show_cell_bars !== false;
+  el.innerHTML = `<div class="sst">${p.include_search ? '<div class="sst-top"><input type="search" placeholder="Cari…" aria-label="Cari di tabel"></div>' : ''}<div class="sst-wrap"><table><thead><tr>${allCols.map((c, k) => `<th data-k="${k}">${esc(c.isPct ? c.c : label(g, c.c))}</th>`).join('')}</tr></thead><tbody></tbody></table></div><div class="sst-pg"></div></div>`;
+  const tb = el.querySelector('tbody'), pg = el.querySelector('.sst-pg');
+  function sel(c, r) {
+    const v = nilaiCel(r, c);
+    if (c.tmp && typeof v === 'number') return `<td>${esc(fmtTime(p.table_timestamp_format === 'smart_date' ? '%Y-%m-%d' : p.table_timestamp_format, v))}</td>`;
+    if (typeof v === 'number') {
+      const txt = c.met && fmtFor(c) ? fmtNum(fmtFor(c), v) : angka(v);
+      let bar = '';
+      if (c.met && bars && (!cfg[c.c] || cfg[c.c].showCellBars !== false)) {
+        const [lo, hi] = ext[c.c], span = hi - lo || 1;
+        const l = (Math.min(v, 0) - lo) / span * 100, w = Math.abs(v) / span * 100;
+        bar = `<i class="cb ${p.color_pn ? (v < 0 ? 'neg' : 'pos') : ''}" style="left:${l}%;width:${w}%"></i>`;
+      }
+      return `<td class="n">${bar}<span>${esc(txt)}</span></td>`;
+    }
+    if (v == null) return '<td><span style="color:#94A3B8">N/A</span></td>';
+    return `<td>${p.allow_render_html ? String(v) : esc(v)}</td>`;
+  }
+  function gambar() {
+    let rs = rows;
+    if (cari) { const q2 = cari.toLowerCase(); rs = rs.filter(r => r.some(v => String(v ?? '').toLowerCase().includes(q2))); }
+    if (sortI != null) { const c = allCols[sortI]; rs = rs.slice().sort((a, b) => { const x = nilaiCel(a, c), y = nilaiCel(b, c); return (x > y ? 1 : x < y ? -1 : 0) * (sortAsc ? 1 : -1); }); }
+    const n = pageLen ? Math.ceil(rs.length / pageLen) : 1;
+    page = Math.min(page, Math.max(0, n - 1));
+    const vis = pageLen ? rs.slice(page * pageLen, (page + 1) * pageLen) : rs;
+    tb.innerHTML = vis.map(r => `<tr>${allCols.map(c => sel(c, r)).join('')}</tr>`).join('');
+    pg.innerHTML = n > 1 ? Array.from({ length: Math.min(n, 8) }, (_, i) => `<button type="button" data-p="${i}" aria-current="${i === page}">${i + 1}</button>`).join('') : '';
+  }
+  pg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { page = +b.dataset.p; gambar(); } });
+  el.querySelector('thead').addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; const k = +th.dataset.k; sortAsc = sortI === k ? !sortAsc : false; sortI = k; gambar(); });
+  const inp = el.querySelector('input'); if (inp) inp.addEventListener('input', () => { cari = inp.value; page = 0; gambar(); });
+  gambar();
+}
+
+function axisBase(extra) {
+  return Object.assign({ axisLabel: { color: '#475569', fontFamily: FONT, fontSize: 11 }, axisLine: { lineStyle: { color: '#CBD5E1' } },
+    splitLine: { lineStyle: { color: '#EEF2F7' } } }, extra || {});
+}
+function legendOpt(p, show) {
+  return { show: show !== false && p.show_legend !== false, type: 'scroll', top: 0,
+    textStyle: { fontFamily: FONT, color: '#334155', fontSize: 11.5 }, icon: 'roundRect', itemWidth: 12, itemHeight: 8 };
+}
+function seriesFrom(g, q, p, metrics, gbs, xName, temporal) {
+  const xi = q.cols.indexOf(xName);
+  const gi = gbs.map(c => q.cols.indexOf(c)).filter(i => i >= 0);
+  const ser = new Map();
+  for (const r of q.rows) {
+    const key = gi.map(i => r[i]).join(', ');
+    for (const m of metrics) {
+      const mi = q.cols.indexOf(m); if (mi < 0) continue;
+      const name = gi.length ? (metrics.length > 1 ? `${label(g, m)}, ${key}` : key) : label(g, m);
+      if (!ser.has(name)) ser.set(name, []);
+      ser.get(name).push([r[xi], r[mi]]);
+    }
+  }
+  return ser;
+}
+function tooltipVal(p, f) { return v => Array.isArray(v) ? fmtNum(f, v[1]) : fmtNum(f, v); }
+
+function optTimeseries(g, q, p, el, vt) {
+  const x = colLabel(p.x_axis);
+  const temporalAsli = isTemporalCol(g, x);
+  const temporal = temporalAsli && vt !== 'echarts_timeseries_bar';
+  const metrics = (p.metrics || []).map(metLabel);
+  const gbs = (p.groupby || []).map(colLabel);
+  const ser = seriesFrom(g, q, p, metrics, gbs, x, temporal);
+  const horiz = p.orientation === 'horizontal';
+  const bar = vt === 'echarts_timeseries_bar';
+  const area = vt === 'echarts_area' || p.area;
+  const f = p.y_axis_format;
+  let cats = null;
+  if (!temporal) {
+    const xi = q.cols.indexOf(x);
+    cats = [...new Set(q.rows.map(r => r[xi]))];
+    if (temporalAsli) cats.sort((a, b) => a - b);
+    if (p.x_axis_sort) {
+      const tot = new Map(cats.map(c => [c, 0]));
+      const mi = q.cols.indexOf(p.x_axis_sort);
+      if (mi >= 0) for (const r of q.rows) tot.set(r[xi], tot.get(r[xi]) + (Number(r[mi]) || 0));
+      cats.sort((a, b) => mi >= 0 ? (tot.get(a) - tot.get(b)) * (p.x_axis_sort_asc ? 1 : -1) : String(a).localeCompare(String(b)));
+    }
+  }
+  const series = [...ser.entries()].map(([name, pts], i) => {
+    const data = temporal ? pts : cats.map(c => { const hit = pts.find(z => z[0] === c); return hit ? hit[1] : null; });
+    const s = { name, type: bar ? 'bar' : 'line', data, itemStyle: { color: warnaSeri(name, i) }, emphasis: { focus: 'series' },
+      showSymbol: !!p.markerEnabled, symbolSize: p.markerSize || 6, smooth: false };
+    if (horiz && temporal) s.data = pts.map(z => [z[1], z[0]]);
+    if (p.stack) s.stack = 'total';
+    if (area) { s.areaStyle = { opacity: p.opacity ?? 0.25 }; if (vt === 'echarts_area' && p.stack !== false) s.stack = s.stack || 'total'; }
+    if (bar && p.show_value) s.label = { show: true, position: horiz ? 'right' : 'top', formatter: o => fmtNum(f, Array.isArray(o.value) ? o.value[horiz ? 0 : 1] : o.value), fontSize: 10, fontFamily: FONT };
+    s.lineStyle = { width: 2 };
+    return s;
   });
-});
-const flow = (c, g, d, k) => sum(FLOW.filter((_, i) => c < 0 || i === c), x => sum(x.filter((_, i) => g < 0 || i === g), days => d < 0 ? sum(days, v => v[k]) : days[d][k]));
-
-function donut(parts) {
-  const all = sum(parts, p => p[1]), R = 60, len = 2 * Math.PI * R; let at = 0;
-  return `<svg viewBox="0 0 160 160" role="img" aria-label="${parts.map(p => `${p[0]} ${fmt(p[1] / all * 100)}%`).join(', ')}">` + parts.map(([, v, col]) => {
-    const l = v / all * len, s = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${col}" stroke-width="30" stroke-dasharray="${l - 2} ${len - l + 2}" stroke-dashoffset="${-at}" transform="rotate(-90 80 80)"/>`;
-    at += l; return s;
-  }).join('') + '</svg>';
+  const valAxis = axisBase({ type: 'value', axisLabel: { color: '#475569', fontFamily: FONT, fontSize: 11, formatter: v => fmtNum(f, v) },
+    name: horiz || p.y_axis_title_position === 'Top' ? '' : p.y_axis_title || '', nameLocation: p.y_axis_title_position === 'Top' ? 'end' : 'middle', nameGap: p.y_axis_title_position === 'Top' ? 10 : 45,
+    nameTextStyle: { fontFamily: FONT, color: '#334155', align: p.y_axis_title_position === 'Top' ? 'left' : 'center' } });
+  if (p.y_axis_bounds && p.y_axis_bounds.some(v => v != null)) { valAxis.min = p.y_axis_bounds[0] ?? undefined; valAxis.max = p.y_axis_bounds[1] ?? undefined; }
+  else if (!bar && !p.stack && vt !== 'echarts_area' && p.truncateYAxis !== false) valAxis.scale = true;
+  if ((p.stack || vt === 'echarts_area') && /%$/.test(f || '')) valAxis.max = 1;
+  const catAxis = axisBase(temporal ? { type: 'time', axisLabel: { color: '#475569', fontFamily: FONT, fontSize: 11, hideOverlap: true,
+    formatter: v => fmtTime(p.x_axis_time_format, v), rotate: p.xAxisLabelRotation || 0 } } :
+    { type: 'category', data: cats, axisLabel: { color: '#475569', fontFamily: FONT, fontSize: 11, hideOverlap: true, rotate: p.xAxisLabelRotation || 0,
+      formatter: v => temporalAsli ? fmtTime(p.x_axis_time_format, Number(v)) : (String(v).length > 22 ? String(v).slice(0, 21) + '…' : v) } });
+  return {
+    color: PALET, textStyle: { fontFamily: FONT }, legend: legendOpt(p, series.length > 1 || p.show_legend),
+    grid: { left: 12, right: 18, top: series.length > 1 && p.show_legend !== false ? 36 : 24, bottom: p.zoomable && temporal ? 44 : 10, containLabel: true },
+    tooltip: { trigger: horiz && !temporal ? 'axis' : 'axis', axisPointer: { type: bar ? 'shadow' : 'line' }, valueFormatter: tooltipVal(p, f),
+      textStyle: { fontFamily: FONT, fontSize: 12 } },
+    xAxis: horiz ? valAxis : catAxis, yAxis: horiz ? (temporal ? Object.assign(catAxis, {}) : catAxis) : valAxis,
+    dataZoom: p.zoomable && temporal ? [{ type: 'slider', height: 18, bottom: 8 }, { type: 'inside' }] : [], series
+  };
+}
+function optMixed(g, p) {
+  const x = colLabel(p.x_axis);
+  const mk = (q, mets, gbs, type, yi, mark) => [...seriesFrom(g, q, p, mets, gbs, x, true).entries()].map(([name, pts], i) => ({
+    name, type: type === 'bar' ? 'bar' : 'line', yAxisIndex: yi || 0, data: pts, itemStyle: { color: warnaSeri(name, i + (yi ? 3 : 0)) },
+    showSymbol: !!mark, areaStyle: type === 'area' ? { opacity: .25 } : undefined, smooth: type === 'smooth' }));
+  const s = mk(g.q, (p.metrics || []).map(metLabel), (p.groupby || []).map(colLabel), p.seriesType, p.yAxisIndex, p.markerEnabled)
+    .concat(g.q2 ? mk(g.q2, (p.metrics_b || []).map(metLabel), (p.groupby_b || []).map(colLabel), p.seriesTypeB, p.yAxisIndexB, p.markerEnabledB).map(z => g.lblb ? { ...z, name: g.lblb, itemStyle: { color: '#FF7F44' } } : z) : []);
+  const ya = i => axisBase({ type: 'value', scale: i > 0 || p.seriesType !== 'bar', axisLabel: { color: '#475569', fontFamily: FONT, fontSize: 11, formatter: v => fmtNum(i ? p.y_axis_format_secondary || p.y_axis_format : p.y_axis_format, v) }, splitLine: { show: !i, lineStyle: { color: '#EEF2F7' } } });
+  return { textStyle: { fontFamily: FONT }, legend: legendOpt(p), grid: { left: 12, right: 12, top: 36, bottom: 10, containLabel: true },
+    tooltip: { trigger: 'axis', valueFormatter: v => fmtNum(p.y_axis_format, v) },
+    xAxis: axisBase({ type: 'time', boundaryGap: ['2%', '2%'], axisLabel: { color: '#475569', fontFamily: FONT, fontSize: 11, hideOverlap: true, formatter: v => fmtTime(p.x_axis_time_format, v) } }),
+    yAxis: [ya(0), ya(1)], series: s };
+}
+function optPie(g, p) {
+  const q = g.q, m = metLabel(p.metric), mi = q.cols.indexOf(m), gi = (p.groupby || []).map(c => q.cols.indexOf(colLabel(c)));
+  const data = q.rows.map((r, i) => ({ name: gi.map(j => r[j]).join(', '), value: r[mi] })).filter(d => d.value > 0);
+  data.forEach((d, i) => d.itemStyle = { color: warnaSeri(d.name, i) });
+  return { textStyle: { fontFamily: FONT }, tooltip: { trigger: 'item', valueFormatter: v => fmtNum(p.number_format, v) },
+    legend: { show: false },
+    series: [{ type: 'pie', radius: [p.donut ? (p.innerRadius || 30) + '%' : 0, (p.outerRadius || 70) + '%'], center: ['50%', '50%'],
+      data, minAngle: 3, label: { show: true, position: 'outside', formatter: o => `${o.name}\n${angka(o.percent, 1)}%`, fontFamily: FONT, fontSize: 12, lineHeight: 16, color: '#334155' },
+      labelLine: { show: true, length: 10, length2: 8 } }] };
+}
+function pohon(g, cols, m) {
+  const q = g.q, mi = q.cols.indexOf(m), idx = cols.map(c => q.cols.indexOf(c));
+  const root = { children: [], map: new Map() };
+  for (const r of q.rows) {
+    let node = root;
+    idx.forEach((i, lv) => {
+      const k = r[i] ?? '-';
+      if (!node.map.has(k)) { const n = { name: String(k), value: 0, children: [], map: new Map() }; node.map.set(k, n); node.children.push(n); }
+      node = node.map.get(k); node.value += Number(r[mi]) || 0;
+    });
+  }
+  const clean = n => ({ name: n.name, value: n.value, children: n.children.length ? n.children.map(clean) : undefined });
+  return root.children.map(clean);
+}
+function optTreemap(g, p) {
+  const m = metLabel(p.metric), cols = (p.groupby || []).map(colLabel);
+  return { textStyle: { fontFamily: FONT }, color: PALET, tooltip: { valueFormatter: v => fmtNum(p.number_format, v) },
+    series: [{ type: 'treemap', data: pohon(g, cols, m), roam: false, nodeClick: false, breadcrumb: { show: false }, top: 4, left: 4, right: 4, bottom: 4,
+      label: { show: p.show_labels !== false, fontFamily: FONT, formatter: o => { const nama = o.name.replace(/^K(CP|C|K) /, ''); return p.label_type === 'key_value' ? `${nama}\n${fmtNum(p.number_format, o.value)}` : nama; } },
+      levels: [{ itemStyle: { gapWidth: 3, borderWidth: 0 } }, cols.length > 1 ? { colorSaturation: [.35, .6], upperLabel: { show: true, height: 24, fontWeight: 600, fontSize: 12, color: '#fff', fontFamily: FONT }, itemStyle: { gapWidth: 1, borderColorSaturation: .5, borderWidth: 2 } } : {}] }] };
+}
+function optSunburst(g, p) {
+  const m = metLabel(p.metric), cols = (p.columns || p.groupby || []).map(colLabel);
+  const data = pohon(g, cols, m); data.forEach((d, i) => d.itemStyle = { color: PALET[i % PALET.length] });
+  return { textStyle: { fontFamily: FONT }, tooltip: { valueFormatter: v => fmtNum(p.number_format, v) },
+    series: [{ type: 'sunburst', data, radius: ['0%', '96%'], label: { fontSize: 10.5, fontFamily: FONT, minAngle: 11, overflow: 'truncate' }, itemStyle: { borderColor: '#fff', borderWidth: 1 },
+      levels: cols.length > 2 ? [{}, { r0: '8%', r: '32%', label: { rotate: 0, width: 60 } }, { r0: '32%', r: '63%', label: { width: 48 } }, { r0: '63%', r: '96%', label: { width: 52 } }] : [{}, { r0: '8%', r: '50%', label: { width: 66 } }, { r0: '50%', r: '96%', label: { width: 70 } }] }] };
+}
+const SKEMA_LINIER = { blue_white_yellow: ['#00d1c1', '#fff', '#ffb400'], fire: ['#fff', '#ffb400', '#d62728'], white_black: ['#fff', '#000'],
+  black_white: ['#000', '#fff'], dark_blue: ['#EBF5F8', '#6BB1CC', '#357E9B', '#1B4150', '#092935'], pink_grey: ['#E70B81', '#FAFAFA', '#666666'],
+  greens: ['#ffffcc', '#78c679', '#006837'], purples: ['#f2f0f7', '#9e9ac8', '#54278f'], oranges: ['#fff5eb', '#fd8d3c', '#7f2704'],
+  red_yellow_blue: ['#d7191c', '#fdae61', '#ffffbf', '#abd9e9', '#2c7bb6'], blues: ['#f7fbff', '#6baed6', '#08306b'], schemeRdYlGn: ['#d73027', '#ffffbf', '#1a9850'],
+  schemePuBuGn: ['#fff7fb', '#67a9cf', '#016c59'], superset_seq_1: ['#ecf7f2', '#5ac189', '#1a5c38'], superset_seq_2: ['#fff6ed', '#ff7f44', '#7a2a07'] };
+function skema(n) { return SKEMA_LINIER[n] || ['#F1F5F9', '#5AC189', '#1F6E43']; }
+function optHeatmap(g, p) {
+  const q = g.q, x = colLabel(p.x_axis), y = colLabel((p.groupby || [])[0]), m = metLabel(p.metric);
+  const xi = q.cols.indexOf(x), yi = q.cols.indexOf(y), mi = q.cols.indexOf(m), tmp = isTemporalCol(g, x);
+  const xs = [...new Set(q.rows.map(r => r[xi]))], ys = [...new Set(q.rows.map(r => r[yi]))];
+  if (!tmp) xs.sort((a, b) => String(a).localeCompare(String(b), 'id', { numeric: true }));
+  ys.sort((a, b) => String(a).localeCompare(String(b), 'id', { numeric: true }));
+  const data = q.rows.map(r => [xs.indexOf(r[xi]), ys.indexOf(r[yi]), r[mi]]);
+  const vals = data.map(d => Number(d[2]) || 0);
+  return { textStyle: { fontFamily: FONT }, tooltip: { formatter: o => `${esc(ys[o.value[1]])} · ${esc(tmp ? fmtTime(p.x_axis_time_format, xs[o.value[0]]) : xs[o.value[0]])}<br><b>${fmtNum(p.y_axis_format, o.value[2])}</b>` },
+    grid: { left: 8, right: 8, top: 8, bottom: p.show_legend ? 46 : 8, containLabel: true },
+    xAxis: { type: 'category', data: xs.map(v => tmp ? fmtTime(p.x_axis_time_format || '%d %b', v) : v), axisLabel: { fontFamily: FONT, fontSize: 10.5, color: '#475569' }, splitArea: { show: false } },
+    yAxis: { type: 'category', data: ys, axisLabel: { fontFamily: FONT, fontSize: 10.5, color: '#475569' } },
+    visualMap: { min: Math.min(...vals), max: Math.max(...vals), calculable: false, orient: 'horizontal', left: 'center', bottom: 0, show: !!p.show_legend,
+      inRange: { color: skema(p.linear_color_scheme) }, textStyle: { fontFamily: FONT, fontSize: 10 }, formatter: v => fmtNum(p.y_axis_format, v) },
+    series: [{ type: 'heatmap', data, label: { show: !!p.show_values, fontSize: 10, formatter: o => fmtNum(p.y_axis_format, o.value[2]) },
+      itemStyle: { borderColor: '#fff', borderWidth: p.border_width ?? 1 } }] };
+}
+function optSankey(g, p, graph) {
+  const q = g.q, s = q.cols.indexOf(colLabel(p.source)), t = q.cols.indexOf(colLabel(p.target)), mi = q.cols.indexOf(metLabel(p.metric));
+  const srcSet = new Set(q.rows.map(r => String(r[s])));
+  const links = q.rows.filter(r => r[mi] > 0).map(r => ({ source: String(r[s]), target: String(r[t]) + (!graph && srcSet.has(String(r[t])) ? ' ' : ''), value: r[mi] }));
+  const names = [...new Set(links.flatMap(l => [l.source, l.target]))];
+  if (graph) {
+    const deg = new Map(); links.forEach(l => { deg.set(l.source, (deg.get(l.source) || 0) + l.value); deg.set(l.target, (deg.get(l.target) || 0) + l.value); });
+    const mx = Math.max(...deg.values());
+    return { textStyle: { fontFamily: FONT }, tooltip: {}, series: [{ type: 'graph', layout: 'force', roam: true, draggable: true, force: { repulsion: p.repulsion || 600, edgeLength: p.edgeLength || 160, gravity: p.gravity || .2 },
+      data: names.map((n, i) => ({ name: n, symbolSize: 10 + 30 * Math.sqrt((deg.get(n) || 0) / mx), itemStyle: { color: PALET[i % PALET.length] } })),
+      links: links.map(l => ({ ...l, lineStyle: { width: 1 + 4 * l.value / Math.max(...links.map(z => z.value)), opacity: .5, curveness: .15 } })),
+      label: { show: true, position: 'right', fontSize: 10.5, fontFamily: FONT }, edgeSymbol: ['none', 'arrow'], edgeSymbolSize: 6 }] };
+  }
+  return { textStyle: { fontFamily: FONT }, tooltip: { trigger: 'item', valueFormatter: v => smart(v) },
+    series: [{ type: 'sankey', data: names.map((n, i) => ({ name: n, itemStyle: { color: warnaSeri(n.trim(), i) } })), links, left: 4, right: 110, top: 6, bottom: 6,
+      emphasis: { focus: 'adjacency' }, lineStyle: { color: 'gradient', opacity: .35 }, label: { fontFamily: FONT, fontSize: 11, color: '#0F172A' }, nodeGap: 10 }] };
+}
+function optBubble(g, p) {
+  const q = g.q, e = q.cols.indexOf(colLabel(p.entity)), xm = q.cols.indexOf(metLabel(p.x)), ym = q.cols.indexOf(metLabel(p.y)), sm = q.cols.indexOf(metLabel(p.size));
+  const mx = Math.max(...q.rows.map(r => Number(r[sm]) || 0)) || 1;
+  return { textStyle: { fontFamily: FONT }, legend: legendOpt(p, false),
+    grid: { left: 14, right: 24, top: 34, bottom: 30, containLabel: true },
+    tooltip: { formatter: o => `<b>${esc(o.data.n)}</b><br>${esc(label(g, metLabel(p.x)))}: ${fmtNum(p.xAxisFormat, o.data.value[0])}<br>${esc(label(g, metLabel(p.y)))}: ${fmtNum(p.y_axis_format, o.data.value[1])}<br>${esc(label(g, metLabel(p.size)))}: ${smart(o.data.value[2])}` },
+    xAxis: axisBase({ type: 'value', scale: true, boundaryGap: ['6%', '6%'], name: p.x_axis_label || '', nameLocation: 'middle', nameGap: 26, nameTextStyle: { color: '#334155', fontFamily: FONT }, axisLabel: { fontFamily: FONT, fontSize: 11, color: '#475569', formatter: v => fmtNum(p.xAxisFormat, v) } }),
+    yAxis: axisBase({ type: 'value', scale: true, boundaryGap: ['8%', '10%'], name: p.y_axis_label || '', nameTextStyle: { color: '#334155', fontFamily: FONT, align: 'left' }, axisLabel: { fontFamily: FONT, fontSize: 11, color: '#475569', formatter: v => fmtNum(p.y_axis_format, v) } }),
+    series: [{ type: 'scatter', data: q.rows.map((r, i) => ({ n: r[e], value: [r[xm], r[ym], r[sm]], itemStyle: { color: PALET[i % PALET.length], opacity: p.opacity ?? .6 } })),
+      symbolSize: d => 6 + (p.max_bubble_size || 25) * 1.4 * Math.sqrt((Number(d[2]) || 0) / mx) }] };
+}
+function optWaterfall(g, p) {
+  const q = g.q, x = colLabel(p.x_axis), xi = q.cols.indexOf(x), mi = q.cols.indexOf(metLabel(p.metric)), tmp = isTemporalCol(g, x);
+  const rgb = (c, lain) => c ? `rgb(${c.r},${c.g},${c.b})` : lain, naik = rgb(p.increase_color, '#5AC189'), turun = rgb(p.decrease_color, '#FF7F44');
+  let run = 0;
+  const data = q.rows.map((r, i) => { const v = Number(r[mi]) || 0, d = { value: [i, run, run + v, v], itemStyle: { color: v < 0 ? turun : naik } }; run += v; return d; });
+  data.push({ value: [data.length, 0, run, run], itemStyle: { color: '#475569' } });
+  const lab = q.rows.map(r => tmp ? fmtTime(p.x_axis_time_format, r[xi]) : String(r[xi]).replace(/^\d /, '')).concat([p.total_label || 'Total']);
+  return { textStyle: { fontFamily: FONT }, grid: { left: 10, right: 10, top: 24, bottom: 10, containLabel: true },
+    tooltip: { formatter: o => `${esc(lab[o.value[0]])}<br><b>${fmtNum(p.y_axis_format, o.value[3])}</b>` },
+    xAxis: axisBase({ type: 'category', data: lab, axisLabel: { fontFamily: FONT, fontSize: 11, color: '#475569', interval: 0, width: 96, overflow: 'break', rotate: lab.length > 9 ? 35 : 0 } }),
+    yAxis: axisBase({ type: 'value', axisLabel: { fontFamily: FONT, fontSize: 11, color: '#475569', formatter: v => fmtNum(p.y_axis_format, v) } }),
+    series: [{ type: 'custom', encode: { x: 0, y: [1, 2] }, data, renderItem: (_, api) => {
+      const a = api.coord([api.value(0), api.value(1)]), b = api.coord([api.value(0), api.value(2)]), w = api.size([1, 0])[0] * .62, atas = Math.min(a[1], b[1]);
+      return { type: 'group', children: [{ type: 'rect', shape: { x: a[0] - w / 2, y: atas, width: w, height: Math.max(2, Math.abs(a[1] - b[1])) }, style: { fill: api.visual('color') } },
+        { type: 'text', style: { x: a[0], y: atas - 4, text: fmtNum(p.y_axis_format, api.value(3)), textAlign: 'center', textVerticalAlign: 'bottom', fill: '#334155', font: `11px ${FONT}` } }] };
+    } }] };
+}
+function optCal(g, p) {
+  const q = g.q, mi = q.cols.indexOf(metLabel((p.metrics || [])[0]));
+  const data = q.rows.map(r => [new Date(r[0]).toISOString().slice(0, 10), r[mi]]);
+  const ds = data.map(d => d[0]).sort(); const vals = data.map(d => Number(d[1]) || 0);
+  const lo = Math.min(...vals), hi = Math.max(...vals), m = Math.max(Math.abs(lo), Math.abs(hi)), pos = lo >= 0;
+  return { textStyle: { fontFamily: FONT }, tooltip: { formatter: o => `${o.value[0]}<br><b>${fmtNum(p.y_axis_format, o.value[1])}</b>` },
+    visualMap: { min: pos ? lo : -m, max: pos ? hi : m, show: !!p.show_legend, orient: 'horizontal', left: 'center', bottom: 0, inRange: { color: skema(p.linear_color_scheme) }, formatter: v => fmtNum(p.y_axis_format, v), textStyle: { fontSize: 10 } },
+    calendar: { range: [ds[0], ds[ds.length - 1]], top: 26, left: 40, right: 16, bottom: 46, cellSize: ['auto', 'auto'], dayLabel: { firstDay: 1, nameMap: ['M', 'S', 'S', 'R', 'K', 'J', 'S'], fontSize: 10 },
+      monthLabel: { nameMap: BLN, fontSize: 11 }, yearLabel: { show: false }, splitLine: { lineStyle: { color: '#94A3B8' } }, itemStyle: { borderColor: '#fff', borderWidth: p.cell_padding || 2 } },
+    series: [{ type: 'heatmap', coordinateSystem: 'calendar', data }] };
 }
 
-function drawKas() {
-  const list = OFFICES.filter(o => region < 0 || o.region === region), get = k => sum(list, o => o[k]);
-  const cash = get('cash'), limit = get('limit'), share = cash / sum(OFFICES, o => o.cash);
-  const r = random(7 + region + 1), days = MONTH.map((v, i) => i === 29 ? cash / 1000 : v * share * (region < 0 ? 1 : .96 + r() * .08));
-  const parts = [['Khazanah (brankas)', get('vault'), '#7cc3d8'], ['Titipan di vendor', get('vendor'), '#f0cf86'], ['Laci teller', get('teller'), '#f3ecdc']];
-  const up = (days[29] / days[28] - 1) * 100;
-  $('#total').textContent = rp(cash);
-  $('#change').innerHTML = `<span class="up">${up < 0 ? 'Turun' : 'Naik'} ${fmt(Math.abs(up))}%</span> dari kemarin, di ${list.length} kantor`;
-  $('#donut').innerHTML = donut(parts);
-  $('#parts').innerHTML = parts.map(([n, v, c]) => `<div><dt><i style="background:${c}"></i>${n}</dt><dd>${rp(v)} <span class="soft">${fmt(v / cash * 100)}%</span></dd></div>`).join('');
-  const hi = Math.max(...days);
-  $('#month').innerHTML = `<svg viewBox="0 0 480 150" role="img" aria-label="Total kas harian selama November">${days.map((v, i) => `<rect x="${i * 16}" y="${120 - v / hi * 112}" width="12" height="${v / hi * 112}" fill="${i === 29 ? '#f0cf86' : '#3f7f95'}"><title>${i + 1} November: Rp${fmt(v)} miliar</title></rect>`).join('')}<text x="0" y="143">1 Nov</text><text x="476" y="143" text-anchor="end">30 Nov</text></svg>`;
-
-  const over = list.filter(o => o.cash > o.limit), pct = cash / limit * 100;
-  $('#three').innerHTML = [
-    ['Kas dibanding limit', `${fmt(pct)}%`, `limitnya ${rp(limit)}`],
-    ['Kas di atas limit', over.length ? rp(sum(over, o => o.cash - o.limit)) : 'Tidak ada', over.length ? `di ${over.length} kantor, sebaiknya disetor` : 'semua kantor di bawah limit'],
-    ['Kas di mesin ATM', rp(get('atmCash')), `${fmt(get('atm'), 0)} mesin, di luar total kas`]
-  ].map(([l, v, s], i) => `<div><div class="soft">${l}</div><div class="big ${i === 1 && over.length ? 'hot-text' : ''}">${v}</div><div class="soft">${s}</div></div>`).join('');
-
-  const groups = region < 0 ? REGIONS.map((name, i) => { const o = OFFICES.filter(x => x.region === i); return { name, i, cash: sum(o, x => x.cash), limit: sum(o, x => x.limit) }; }) : list.map(o => ({ ...o, i: -1 }));
-  groups.sort((a, b) => b.cash / b.limit - a.cash / a.limit);
-  const wide = Math.max(...groups.map(g => Math.max(g.cash, g.limit))) * 1.02;
-  $('#limit-title').textContent = region < 0 ? `${groups[0].name} paling dekat ke limit` : `${list.length} kantor di ${REGIONS[region]}`;
-  $('#limit-hint').textContent = 'Garis putih adalah limit, yaitu batas uang tunai yang boleh disimpan. ' + (region < 0 ? 'Klik region untuk melihat kantornya.' : 'Klik salah satu baris untuk kembali ke semua region.');
-  $('#limit').innerHTML = groups.map(g => `<button type="button" class="row" data-region="${g.i}"><b>${g.name}</b><span class="track"><i class="${g.cash > g.limit ? 'hot' : ''}" style="width:${g.cash / wide * 100}%"></i><u style="left:${g.limit / wide * 100}%"></u></span><span class="n ${g.cash > g.limit ? 'hot-text' : ''}">${fmt(g.cash / g.limit * 100, 0)}%</span><span class="n soft">${rp(g.cash)}</span></button>`).join('');
-
-  const near = [...list].sort((a, b) => b.cash / b.limit - a.cash / a.limit).slice(0, 8);
-  $('#over-title').textContent = over.length ? `${over.length} kantor melewati limit` : 'Kantor yang paling dekat ke limit';
-  $('#over').innerHTML = near.map(o => `<div class="row"><b>${o.name}</b><span class="track"><i class="${o.cash > o.limit ? 'hot' : ''}" style="width:${o.cash / o.limit / 1.8 * 100}%"></i><u style="left:${100 / 1.8}%"></u></span><span class="n ${o.cash > o.limit ? 'hot-text' : 'soft'}">${o.cash > o.limit ? '+' + rp(o.cash - o.limit) : fmt(o.cash / o.limit * 100, 0) + '%'}</span></div>`).join('');
-  const low = ATMS.filter(a => region < 0 || a[1] === region).map(a => [a[0], a[2] / a[3]]).sort((a, b) => a[1] - b[1]).slice(0, 8);
-  $('#atm').innerHTML = low.map(([n, d]) => `<div class="row"><b>${n}</b><span class="track"><i class="${d < 1 ? 'hot' : ''}" style="width:${d / 3.2 * 100}%"></i></span><span class="n ${d < 1 ? 'hot-text' : 'soft'}">${fmt(d)} hari lagi</span></div>`).join('');
+function renderBigNumber(g, el) {
+  const p = g.p, q = g.q, m = metLabel(p.metric), mi = q.cols.indexOf(m), f = p.y_axis_format;
+  const h = el.clientHeight;
+  if (g.vt === 'big_number_total') {
+    const v = q.rows[0] ? q.rows[0][mi] : null;
+    el.innerHTML = `<div class="bn" style="align-items:flex-start"><div class="v" style="font-size:${Math.max(26, Math.min(64, h * (p.header_font_size || .4) * .9))}px">${esc(fmtNum(f, v))}</div>${p.subheader ? `<div class="s" style="font-size:${Math.max(12, h * (p.subheader_font_size || .15) * .6)}px">${esc(p.subheader)}</div>` : ''}</div>`;
+    return;
+  }
+  const pts = q.rows.map(r => [r[0], r[mi]]).filter(z => z[1] != null);
+  const last = p.jumlah ? [null, pts.reduce((s, z) => s + z[1], 0)] : pts[pts.length - 1] || [null, null];
+  let sub = p.subtitle || '';
+  const lag = Number(p.compare_lag) || 0;
+  if (lag && pts.length > lag) { const prev = pts[pts.length - 1 - lag][1]; if (prev) sub = `${d3.format('+.1%')((last[1] - prev) / Math.abs(prev))} ${p.compare_suffix || ''}`; }
+  el.innerHTML = `<div class="bn"><div class="v" style="font-size:${Math.max(24, Math.min(54, h * (p.header_font_size || .4) * .55))}px">${esc(fmtNum(f, last[1]))}</div><div class="s" style="font-size:13px">${esc(sub)}</div>${p.show_trend_line !== false ? '<div class="tr"></div>' : ''}</div>`;
+  const tr = el.querySelector('.tr');
+  if (tr) {
+    const c = p.color_picker ? `rgb(${p.color_picker.r},${p.color_picker.g},${p.color_picker.b})` : '#1FA8C9';
+    const ch = echarts.init(tr, null, { renderer: 'canvas' }); charts.push(ch);
+    ch.setOption({ grid: { left: 0, right: 0, top: 6, bottom: 0 }, xAxis: { type: 'time', show: false }, yAxis: { type: 'value', show: false, scale: !p.start_y_axis_at_zero },
+      tooltip: { trigger: 'axis', valueFormatter: v => fmtNum(f, v) },
+      series: [{ type: 'line', data: pts, showSymbol: false, lineStyle: { color: c, width: 2 }, areaStyle: { color: c, opacity: .12 } }] });
+  }
+}
+function spark(vals, w, h) {
+  const v = vals.filter(x => x != null); if (v.length < 2) return '';
+  const lo = Math.min(...v), hi = Math.max(...v), sp = hi - lo || 1;
+  const pts = vals.map((x, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${(h - 2 - ((x ?? lo) - lo) / sp * (h - 4)).toFixed(1)}`).join(' ');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="#1FA8C9" stroke-width="1.6"/></svg>`;
+}
+function renderTimeTable(g, el) {
+  const p = g.p, q = g.q, gb = colLabel((p.groupby || [])[0]), gi = q.cols.indexOf(gb);
+  const mets = (p.metrics || []).map(metLabel);
+  const keys = gb ? [...new Set(q.rows.map(r => r[gi]))] : mets;
+  const times = [...new Set(q.rows.map(r => r[0]))].sort((a, b) => a - b);
+  const seri = k => {
+    if (gb) { const mi = q.cols.indexOf(mets[0]); return times.map(t => { const r = q.rows.find(z => z[0] === t && z[gi] === k); return r ? r[mi] : null; }); }
+    const mi = q.cols.indexOf(k); return times.map(t => { const rs = q.rows.filter(z => z[0] === t); return rs.length ? rs.reduce((s, z) => s + (Number(z[mi]) || 0), 0) : null; });
+  };
+  const cols = (p.column_collection || []).length ? p.column_collection : [{ colType: 'spark', label: 'Tren' }, { colType: 'time', label: 'Terakhir', timeLag: 0 }];
+  const rows = keys.map(k => {
+    const s = seri(k), last = s[s.length - 1];
+    const cells = cols.map(c => {
+      if (c.colType === 'spark') return `<td>${spark(s, Number(c.width) || 140, Number(c.height) || 26)}</td>`;
+      if (c.colType === 'time') { const lag = Number(c.timeLag) || 0; const prev = s[s.length - 1 - lag];
+        let v = lag ? (c.comparisonType === 'diff' ? last - prev : c.comparisonType === 'perc_change' ? (last / prev - 1) : last / prev) : last;
+        const f = c.d3format || (c.comparisonType === 'perc_change' ? '.1%' : (g.fmt || {})[mets[0]]);
+        return `<td class="n" style="color:${c.comparisonType && v < 0 ? '#B91C1C' : 'inherit'}">${esc(fmtNum(f, v))}</td>`; }
+      if (c.colType === 'avg') { const v = s.filter(x => x != null); return `<td class="n">${esc(fmtNum(c.d3format, v.reduce((a, b) => a + b, 0) / (v.length || 1)))}</td>`; }
+      return `<td class="n">${esc(fmtNum(c.d3format, last))}</td>`;
+    }).join('');
+    return `<tr><td>${esc(gb ? k : label(g, k))}</td>${cells}</tr>`;
+  }).join('');
+  el.innerHTML = `<div class="sst tt"><div class="sst-wrap"><table><thead><tr><th>${esc(gb ? label(g, gb) : 'Metrik')}</th>${cols.map(c => `<th>${esc(c.label || '')}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function renderPivot(g, el) {
+  const p = g.p, q = g.q, rs = (p.groupbyRows || []).map(colLabel), cs = (p.groupbyColumns || []).map(colLabel), mets = (p.metrics || []).map(metLabel);
+  const ri = rs.map(c => q.cols.indexOf(c)), ci = cs.map(c => q.cols.indexOf(c));
+  const rk = r => ri.map(i => r[i]).join(' · '), ck = r => ci.map(i => r[i]).join(' · ');
+  const rows = [...new Set(q.rows.map(rk))], colsK = [...new Set(q.rows.map(ck))];
+  const cell = new Map(); for (const r of q.rows) for (const m of mets) cell.set(rk(r) + '|' + ck(r) + '|' + m, r[q.cols.indexOf(m)]);
+  const f = p.valueFormat;
+  const head = colsK.flatMap(c => mets.map(m => `<th>${esc([c, mets.length > 1 ? label(g, m) : ''].filter(Boolean).join(' · ') || label(g, m))}</th>`)).join('');
+  const body = rows.map(r => `<tr><td>${esc(r)}</td>${colsK.flatMap(c => mets.map(m => `<td class="n">${esc(fmtNum(f, cell.get(r + '|' + c + '|' + m)))}</td>`)).join('')}${p.rowTotals ? `<td class="n"><b>${esc(fmtNum(f, colsK.reduce((s, c) => s + (Number(cell.get(r + '|' + c + '|' + mets[0])) || 0), 0)))}</b></td>` : ''}</tr>`).join('');
+  el.innerHTML = `<div class="sst"><div class="sst-wrap"><table><thead><tr><th>${esc(rs.map(c => label(g, c)).join(' · '))}</th>${head}${p.rowTotals ? '<th>Total</th>' : ''}</tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 
-function drawArus() {
-  const open = region < 0 ? sum(OPENING) : OPENING[region], a = flow(-1, region, -1, 0), b = flow(-1, region, -1, 1), net = a - b;
-  const nets = REGIONS.map((_, g) => flow(channel, g, -1, 0) - flow(channel, g, -1, 1)), all = REGIONS.map((_, g) => flow(-1, g, -1, 0) - flow(-1, g, -1, 1));
-  const worst = all.indexOf(Math.min(...all)), where = region < 0 ? '' : ` di ${REGIONS[region]}`;
-  $('#lead').textContent = `Sepanjang November, uang ${net < 0 ? 'keluar' : 'masuk'}${where} Rp${fmt(Math.abs(net))} miliar lebih besar daripada uang ${net < 0 ? 'masuk' : 'keluar'}.` + (region < 0 ? ` Hampir semuanya terjadi di ${REGIONS[worst]}.` : '');
-  $('#sumline').innerHTML = [['Saldo awal', open, ''], ['+', 0, 'op'], ['Masuk', a, 'in'], ['−', 0, 'op'], ['Keluar', b, 'out'], ['=', 0, 'op'], ['Saldo akhir', open + net, '']].map(([l, v, c]) => c === 'op' ? `<span class="big op">${l}</span>` : `<div><div class="soft">${l}</div><div class="big ${c}">${fmt(v)}</div></div>`).join('');
-
-  const days = Array.from({ length: 30 }, (_, d) => [flow(channel, region, d, 0), flow(channel, region, d, 1)]), hi = Math.max(...days.flat()), W = innerWidth < 660 ? 600 : 1120, H = 230, S = W / 30, B = S * .37;
-  $('#daily-title').textContent = channel < 0 ? 'Masuk dan keluar per hari' : `Per hari, lewat ${CHANNELS[channel][0]}`;
-  $('#daily-read').textContent = 'Bagian abu-abu adalah akhir pekan';
-  $('#daily').innerHTML = `<svg viewBox="0 0 ${W} ${H + 34}" role="img" aria-label="Uang masuk dan keluar tiap hari selama November">` + days.map(([x, y], d) => {
-    const X = d * S, bar = (v, k, c) => `<rect x="${(X + S * .1 + k * (B + 1)).toFixed(1)}" y="${(H - v / hi * (H - 10)).toFixed(1)}" width="${B.toFixed(1)}" height="${(v / hi * (H - 10)).toFixed(1)}" fill="${c}"/>`;
-    return `<g data-day="${d}"><rect x="${X}" y="0" width="${S}" height="${H}" fill="${d % 7 === 0 || d % 7 === 6 ? '#eceff0' : 'transparent'}"/>${bar(x, 0, '#0b5063')}${bar(y, 1, '#c8a860')}</g>`;
-  }).join('') + `<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#8d999e" stroke-width="2"/>` + [0, 7, 14, 21].map(d => `<text x="${d * S + 4}" y="${H + 28}">${d + 1} Nov</text>`).join('') + '</svg>';
-
-  const ch = CHANNELS.map((c, i) => [c[0], flow(i, region, -1, 0), flow(i, region, -1, 1)]), m = Math.max(...ch.flatMap(c => [c[1], c[2]]));
-  $('#channels').innerHTML = ch.map(([n, x, y], i) => `<button type="button" class="row" data-channel="${i}" aria-pressed="${i === channel}"><b>${n}</b><span class="pair"><i style="width:${x / m * 100}%;background:var(--teal)"></i><i style="width:${y / m * 100}%;background:var(--gold)"></i></span><span class="n soft"><span class="in">${fmt(x, 0)}</span> / <span class="out">${fmt(y, 0)}</span></span></button>`).join('');
-  const span = Math.max(...nets.map(Math.abs), 1);
-  $('#regions').innerHTML = REGIONS.map((n, g) => { const w = Math.abs(nets[g]) / span * (nets[g] < 0 ? 76 : 20); return `<button type="button" class="row" data-region="${g}" aria-pressed="${g === region}"><b>${n}</b><span class="net"><i style="${nets[g] < 0 ? `right:22%;width:${w}%;background:var(--gold)` : `left:calc(78% + 2px);width:${w}%;background:var(--teal)`}"></i></span><span class="n ${nets[g] < 0 ? 'out' : 'in'}">${signed(nets[g])}</span></button>`; }).join('');
+const EC = { echarts_timeseries_bar: optTimeseries, echarts_timeseries_line: optTimeseries, echarts_area: optTimeseries };
+function renderChart(g, el) {
+  const vt = g.vt;
+  try {
+    if (vt === 'handlebars') return renderHandlebars(g, el);
+    if (vt === 'table') return renderTable(g, el);
+    if (vt === 'big_number' || vt === 'big_number_total') return renderBigNumber(g, el);
+    if (vt === 'time_table') return renderTimeTable(g, el);
+    if (vt === 'pivot_table_v2') return renderPivot(g, el);
+    let opt;
+    if (EC[vt]) opt = EC[vt](g, g.q, g.p, el, vt);
+    else if (vt === 'mixed_timeseries') opt = optMixed(g, g.p);
+    else if (vt === 'pie') opt = optPie(g, g.p);
+    else if (vt === 'treemap_v2') opt = optTreemap(g, g.p);
+    else if (vt === 'sunburst_v2') opt = optSunburst(g, g.p);
+    else if (vt === 'heatmap_v2') opt = optHeatmap(g, g.p);
+    else if (vt === 'sankey_v2') opt = optSankey(g, g.p, false);
+    else if (vt === 'graph_chart') opt = optSankey(g, g.p, true);
+    else if (vt === 'bubble_v2') opt = optBubble(g, g.p);
+    else if (vt === 'waterfall') opt = optWaterfall(g, g.p);
+    else if (vt === 'cal_heatmap') opt = optCal(g, g.p);
+    else { el.innerHTML = `<div class="err">Jenis grafik ${esc(vt)}</div>`; return; }
+    el.innerHTML = '<div class="ec"></div>';
+    const ch = echarts.init(el.firstChild, null, { renderer: 'canvas' });
+    ch.setOption(opt); charts.push(ch);
+  } catch (e) { el.innerHTML = `<div class="err">Gagal menggambar: ${esc(e.message)}</div>`; console.error(g.id, e); }
 }
 
-function draw() {
-  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
-  $('#kas').hidden = tab !== 'kas'; $('#arus').hidden = tab !== 'arus';
-  $('#region').value = region;
-  tab === 'kas' ? drawKas() : drawArus();
+
+/* ---------- tata letak: 12 kolom, seperti di Superset ---------- */
+const lebar = (w, dari) => `--l:${w / dari}`;
+function kotak(n, dari) {
+  const g = DATA.grafik[n.id], kartu = g.vt === 'handlebars', tabel = g.vt === 'table', kecil = g.vt.startsWith('big_number');
+  const tinggi = kartu ? '' : tabel ? Math.min(430, 110 + g.q.rows.length * 34) : kecil ? 150 : g.vt === 'time_table' ? 190 : n.h || 330;
+  return `<div class="petak ${kartu ? 'kartu' : ''} ${n.s ? 'gulung' : ''}" data-id="${n.id}" style="${lebar(n.w, dari)}${tinggi ? `;min-height:${tinggi}px` : ''}${tabel && g.q.rows.length > 9 ? `;height:${tinggi}px` : ''}${n.s ? `;height:${n.s}px` : ''}">${kartu ? '' : `<h3>${esc(n.j)}</h3>`}<div class="badan"></div>
+    <button type="button" class="titik" aria-expanded="false" aria-label="Sumber data ${esc(n.j)}">⋮</button></div>`;
 }
-$('#region').innerHTML = '<option value="-1">Semua region</option>' + REGIONS.map((r, i) => `<option value="${i}">${r}</option>`).join('');
-$('#region').onchange = e => { region = +e.target.value; draw(); };
-$('#tabs').onclick = e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; history.replaceState(null, '', '#' + tab); draw(); } };
+const susun = baris => baris.map(b => `<div class="baris">${b.map(n => n.t === 'K' ? `<div class="kolom" style="${lebar(n.w, 12)}">${n.c.map(c => kotak(c, n.w)).join('')}</div>` : kotak(n, 12)).join('')}</div>`).join('');
+
+const mata = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { mata.unobserve(e.target); renderChart(DATA.grafik[e.target.dataset.id], e.target.querySelector('.badan')); } }), { rootMargin: '500px 0px' });
+function tampil() {
+  const [slug, tabKe] = location.hash.slice(1).split('/');
+  DASH = DATA.dashboard.find(d => d.slug === slug) || DATA.dashboard[0];
+  const ke = Math.min(+tabKe || 0, DASH.tab.length - 1), tanda = (ya, nilai) => ya ? `aria-current="${nilai}"` : '';
+  charts.forEach(c => c.dispose()); charts = [];
+  document.title = `${DASH.judul} | Rizky Alfaridzy`;
+  $('#judul').textContent = DASH.judul;
+  $('#daftar').innerHTML = DATA.dashboard.map(d => `<a href="#${d.slug}" ${tanda(d === DASH, 'page')}>${esc(d.n)}</a>`).join('');
+  $('#tab').innerHTML = DASH.tab.map((t, i) => `<a href="#${DASH.slug}/${i}" ${tanda(i === ke, 'true')}>${esc(t.j)}</a>`).join('');
+  $('#isi').innerHTML = susun(DASH.tab[ke].b);
+  document.querySelectorAll('.petak').forEach(k => mata.observe(k));
+  document.querySelectorAll('nav [aria-current]').forEach(a => { const n = a.parentElement; if (n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.offsetLeft - 24; });
+}
 document.addEventListener('click', e => {
-  const b = e.target.closest('.row[data-region], .row[data-channel]'); if (!b) return;
-  if (b.dataset.channel) channel = +b.dataset.channel === channel ? -1 : +b.dataset.channel;
-  else region = +b.dataset.region === region ? -1 : +b.dataset.region;
-  draw();
+  const t = e.target.closest('.titik');
+  document.querySelectorAll('.sumber').forEach(p => p.remove());
+  document.querySelectorAll('.titik[aria-expanded=true]').forEach(b => { if (b !== t) b.setAttribute('aria-expanded', 'false'); });
+  if (!t) return;
+  const buka = t.getAttribute('aria-expanded') !== 'true';
+  t.setAttribute('aria-expanded', buka);
+  if (!buka) return;
+  const { t: siap = [], a: asal = [] } = DATA.grafik[t.parentElement.dataset.id].src;
+  const kode = x => x.map(v => `<code>${esc(v)}</code>`).join('');
+  t.insertAdjacentHTML('afterend', `<div class="sumber"><b>Dari mana datanya</b>${asal.length ? `<span>Tabel asal</span>${kode(asal)}` : ''}${siap.length ? `<span>Tabel siap pakai, dibuat Airflow</span>${kode(siap)}` : ''}</div>`);
 });
-$('#daily').addEventListener('pointermove', e => {
-  const g = e.target.closest('[data-day]'); if (!g) return;
-  const d = +g.dataset.day;
-  $('#daily-read').textContent = `${d + 1} November: masuk ${fmt(flow(channel, region, d, 0))}, keluar ${fmt(flow(channel, region, d, 1))}`;
-});
-addEventListener('resize', () => tab === 'arus' && drawArus());
-draw();
+let tunggu;
+addEventListener('resize', () => { clearTimeout(tunggu); tunggu = setTimeout(() => charts.forEach(c => c.resize()), 150); });
+addEventListener('hashchange', () => { const y = scrollY; tampil(); scrollTo(0, Math.min(y, $('#tab').getBoundingClientRect().top + scrollY - 10)); });
+fetch('data.json').then(r => r.json()).then(d => { DATA = d; tampil(); }).catch(() => { $('#isi').textContent = 'Datanya belum bisa dibuka. Coba muat ulang halaman ini.'; });
 </script>
 </body>
 </html>

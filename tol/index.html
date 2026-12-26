@@ -32,7 +32,7 @@ h1{font-weight:800;font-size:clamp(32px,4.8vw,58px);line-height:1.08;letter-spac
 .sum .big{font-weight:800;font-size:clamp(24px,2.9vw,38px);line-height:1.15;font-variant-numeric:lining-nums}
 .gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 44px}
 figure{margin:0}
-figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:30px}
+figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;min-height:30px}
 h2{font-weight:600;font-size:21px;white-space:nowrap}
 .read{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
 .read b{color:var(--in);margin:0 4px}.read em{font-style:normal;font-weight:700;color:var(--out-text)}
@@ -43,8 +43,8 @@ svg text{font:600 14px "Libre Franklin",Arial,sans-serif;fill:var(--soft)}
 .story h2{font-size:18px;margin-bottom:6px}
 .story p{margin:0}
 :focus-visible{outline:3px solid var(--out);outline-offset:3px}
-@media(max-width:960px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:660px){.gates,.story{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{align-items:start}svg text{font-size:15px}}
+@media(max-width:1180px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.gates,.story{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{align-items:start}svg text{font-size:15px}}
 </style>
 </head>
 <body>
