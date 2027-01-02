@@ -7,6 +7,7 @@ author: Rizky Alfaridzy
 
 import logging
 import os
+import re
 import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime
@@ -122,7 +123,7 @@ def lengkapi(sql: str) -> str:
         _, baris = lewat_trino('SELECT file_path FROM coba."saldo$files" LIMIT 1')
         if not baris:
             raise Salah("Tabelnya belum ada. Jalankan dulu langkah pertama di Salah hapus.")
-        sql = sql.replace("{lokasi}", baris[0][0].removeprefix("file://").split("/data/")[0])
+        sql = sql.replace("{lokasi}", re.sub("^file:/+", "/", baris[0][0]).split("/data/")[0])
     return sql
 
 
