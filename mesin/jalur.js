@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), hemat = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const A = Denah.ALAT, URUT = ['kafka', 'flink', 'iceberg', 'spark', 'dbt', 'airflow', 'trino', 'clickhouse', 'superset', 'loket', 'ml', 'asisten', 'postgres', 'nginx', 'keycloak', 'rbac', 'jaringan', 'cadangan', 'docker', 'kubernetes', 'jenkins', 'trivy', 'zap'];
+  const A = Denah.ALAT, URUT = ['kafka', 'flink', 'iceberg', 'spark', 'dbt', 'airflow', 'trino', 'clickhouse', 'superset', 'loket', 'ml', 'video', 'asisten', 'postgres', 'nginx', 'keycloak', 'rbac', 'jaringan', 'cadangan', 'docker', 'kubernetes', 'jenkins', 'trivy', 'zap'];
 
   /* ---------- denah ---------- */
   $('#rumahnya').innerHTML = Denah.rumah(); $('#pilihan').innerHTML = URUT.map(k => `<button type="button" role="tab" data-alat="${k}" aria-selected="false">${A[k].nama}</button>`).join('');
