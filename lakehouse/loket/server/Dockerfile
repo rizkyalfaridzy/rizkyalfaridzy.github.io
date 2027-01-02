@@ -2,7 +2,8 @@ FROM python:3.13-slim-trixie
 WORKDIR /app
 ARG BUTUH=requirements.txt
 COPY requirements*.txt ./
-RUN pip install --no-cache-dir -r ${BUTUH} && useradd --uid 1000 --no-create-home loket
+# pip-nya ikut dibuang. Waktu jalan tidak dipakai, dan pustaka di dalamnya cuma menambah celah
+RUN pip install --no-cache-dir -r ${BUTUH} && pip uninstall --yes --quiet pip && useradd --uid 1000 --no-create-home loket
 COPY app ./app
 USER loket
 EXPOSE 8000

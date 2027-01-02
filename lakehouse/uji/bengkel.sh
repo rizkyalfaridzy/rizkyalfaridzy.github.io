@@ -24,10 +24,10 @@ for n in $(seq 1 ${#RENCANA[@]}); do
     sleep 5
   done
   isi=$(di_jenkins cat "$catatan/log" 2>/dev/null | sed 's/\x1b\[8m[^\x1b]*\x1b\[0m//g')
-  hasil=$(di_jenkins sed -n 's/.*<result>\(.*\)<\/result>.*/\1/p' "$catatan/build.xml" 2>/dev/null)
-  # tahap terakhir yang benar-benar dikerjakan, yang dilewati tidak dihitung
-  tahap=$(sed -n 's/.*\[Pipeline\] { (\(.*\)).*/\1/p; s/.*Stage "\(.*\)" skipped due.*/lewat \1/p' <<< "$isi" \
-    | awk '/^lewat /{exit} !/Declarative/{t=$0} END{print t}')
+  hasil=$(di_jenkins sed -n 's/.*<result>\(.*\)<\/result>.*/\1/p' "$catatan/build.xml" 2>/dev/null | tail -1)
+  # tahap yang gagal itu yang tepat sebelum tahap pertama yang dilewati
+  tahap=$(sed -n 's/.*\[Pipeline\] { (\(.*\)).*/\1/p; s/.*Stage "\(.*\)" skipped due.*/lewat/p' <<< "$isi" \
+    | awk '/^lewat$/{print lalu; ketemu=1; exit} /Declarative/{next} {lalu=kini; kini=$0} END{if (!ketemu) print kini}')
   if { [ -z "$harusnya" ] && [ "$hasil" = SUCCESS ]; } || { [ "$hasil" = FAILURE ] && [ "$tahap" = "$harusnya" ]; }; then
     printf '  \033[32mlulus\033[0m  %s: %s\n' "$rusak" "${harusnya:+berhenti di }${harusnya:-naik sampai produksi}"
   else
@@ -35,7 +35,7 @@ for n in $(seq 1 ${#RENCANA[@]}); do
     salah=1
   fi
   echo "::group::catatan nomor $n"
-  grep -v '^\[Pipeline\]' <<< "$isi" | tail -90 | cut -c1-260
+  grep -vE '\[Pipeline\]|^ > git|^#[0-9]+ ' <<< "$isi" | tail -130 | cut -c1-240
   echo "::endgroup::"
   [ "$n" = 1 ] && [ "$hasil" != SUCCESS ] && break
 done

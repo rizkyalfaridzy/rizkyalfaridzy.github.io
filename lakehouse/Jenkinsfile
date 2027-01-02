@@ -90,7 +90,7 @@ pipeline {
             trivy config --quiet --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml --exit-code 1 .
             echo '== isi image'
             for i in loket nginx; do
-              trivy image --quiet --image-src remote --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$REGISTRI/$i:$VERSI"
+              trivy image --quiet --table-mode detailed --image-src remote --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$REGISTRI/$i:$VERSI"
             done
           ''', "--network host --volume rumah_trivy:/root/.cache --env REGISTRI --env VERSI")
         }
