@@ -4,3 +4,7 @@ extend = "../lakehouse/ruff.toml"
 [lint]
 # S602, S603, S607: memang tugasnya menyalakan dan mematikan program lain
 extend-ignore = ["S602", "S603", "S607"]
+
+[lint.per-file-ignores]
+# isinya kalimat untuk pembaca, lebih enak dibaca kalau tidak dipotong-potong
+"halaman.py" = ["E501"]

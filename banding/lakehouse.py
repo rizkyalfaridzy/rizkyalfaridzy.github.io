@@ -124,7 +124,7 @@ class Lakehouse:
         return {"ms": ms, "byte": byte, "utama_tidak_berubah": aman and uji != utama}
 
     def hapus(self) -> dict:
-        sebelum = self.nilai("SELECT snapshot_id FROM bank.tabungan.snapshots ORDER BY committed_at DESC LIMIT 1")
+        sebelum = self.nilai("SELECT snapshot_id FROM bank.tabungan.refs WHERE name = 'main'")
         orang = self.nilai("SELECT count(*) FROM bank.tabungan")
         self.s.sql("DELETE FROM bank.tabungan")
         sisa = self.nilai("SELECT count(*) FROM bank.tabungan")
