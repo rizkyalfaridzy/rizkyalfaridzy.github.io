@@ -18,7 +18,7 @@ import pandas as pd
 from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
 
-from gudang import log, trino
+from gudang import log, tulis
 
 sys.path.insert(0, os.environ.get("ML", "/opt/airflow/ml"))
 import janggal  # noqa: E402
@@ -26,39 +26,6 @@ import sawit  # noqa: E402
 import tunai  # noqa: E402
 
 DIPAKAI = "dipakai"
-
-
-def tulis(tabel: str, d: pd.DataFrame, jenis: dict[str, str]) -> None:
-    """Isi lama diganti sekaligus. Yang sedang membuka dashboard tidak pernah melihat tabel kosong."""
-    def nilai(v, j: str) -> str:
-        if v is None or v is pd.NaT or (isinstance(v, float) and np.isnan(v)):
-            return "NULL"
-        if j in ("double", "integer", "bigint"):
-            return repr(float(v)) if j == "double" else str(int(v))
-        if j == "boolean":
-            return "true" if v else "false"
-        teks = (v.strftime("%Y-%m-%d") if j == "date" else str(v)).replace("'", "''")
-        return f"'{teks}'"
-
-    baris = [f"({', '.join(nilai(v, j) for v, j in zip(b, jenis.values(), strict=True))})" for b in d[list(jenis)].itertuples(index=False)]
-    kolom = ", ".join(f"CAST({k} AS {'timestamp(6)' if j == 'timestamp' else j}) AS {k}" for k, j in jenis.items())
-    kepala = f"SELECT {kolom}, current_timestamp AS dibuat FROM (VALUES "
-    ekor = f") AS t ({', '.join(jenis)})"
-    # satu perintah Trino paling panjang sejuta huruf, jadi yang besar ditulis dalam beberapa potong
-    potong, muat = [[]], 0
-    for b in baris:
-        if muat + len(b) > 800_000:
-            potong.append([])
-            muat = 0
-        potong[-1].append(b)
-        muat += len(b) + 2
-    with trino("ml") as db:
-        kursor = db.cursor()
-        for i, p in enumerate(potong):
-            awal = f"CREATE OR REPLACE TABLE ramalan.{tabel} AS " if i == 0 else f"INSERT INTO ramalan.{tabel} "
-            kursor.execute(awal + kepala + ", ".join(p) + ekor)
-            kursor.fetchall()
-    log.info("ramalan.%s: %s baris", tabel, len(d))
 
 
 def tentukan(nama: str, versi: str, baru: float, biasa: float) -> str:

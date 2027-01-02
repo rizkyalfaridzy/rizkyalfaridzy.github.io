@@ -7,11 +7,13 @@ import Total from './ruang/Total.vue'
 import Coba from './ruang/Coba.vue'
 import Catatan from './ruang/Catatan.vue'
 import Tanya from './ruang/Tanya.vue'
+import Video from './ruang/Video.vue'
 
 const RUANG = [
   { kode: 'depan', nama: 'Beranda', isi: Depan, untuk: null },
   { kode: 'loket', nama: 'Loket', isi: Loket, untuk: ['teller', 'admin-data'] },
   { kode: 'total', nama: 'Total', isi: Total, untuk: ['analis', 'admin-data'] },
+  { kode: 'video', nama: 'Video', isi: Video, untuk: ['analis', 'admin-data'] },
   { kode: 'tanya', nama: 'Tanya AI', isi: Tanya, untuk: null },
   { kode: 'coba', nama: 'Uji coba', isi: Coba, untuk: ['admin-data'] },
   { kode: 'catatan', nama: 'Riwayat akses', isi: Catatan, untuk: ['admin-data'] }

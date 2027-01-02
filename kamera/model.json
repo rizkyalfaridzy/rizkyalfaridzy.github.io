@@ -1,0 +1,35 @@
+{
+  "sawit": {
+    "gambar_latihan": 798,
+    "gambar_ujian": 126,
+    "parameter": 128996,
+    "menit": 20.3,
+    "batas": 0.5,
+    "benar": 2460,
+    "salah": 0,
+    "luput": 0,
+    "tepat": 1.0,
+    "dapat": 1.0,
+    "f1": 1.0,
+    "geser": 0.0349,
+    "kumpulan_latihan": 19,
+    "kumpulan_ujian": 3
+  },
+  "kepala": {
+    "gambar_latihan": 782,
+    "gambar_ujian": 138,
+    "kumpulan_latihan": 17,
+    "kumpulan_ujian": 3,
+    "parameter": 128996,
+    "menit": 26.4,
+    "batas": 0.4,
+    "benar": 2062,
+    "salah": 76,
+    "luput": 182,
+    "tepat": 0.9645,
+    "dapat": 0.9189,
+    "f1": 0.9411,
+    "geser": 0.1988,
+    "meleset": 1.232
+  }
+}

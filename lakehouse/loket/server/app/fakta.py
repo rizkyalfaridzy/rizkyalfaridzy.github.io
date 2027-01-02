@@ -13,7 +13,8 @@ WIB = ZoneInfo("Asia/Jakarta")
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 NAMA = {"masuk": "uang masuk", "keluar": "uang keluar", "saldo": "simpanan", "jumlah_transaksi": "banyaknya transaksi",
         "jumlah_nasabah": "banyaknya nasabah", "nyata": "yang terjadi", "tebakan": "perkiraan", "ramalan": "perkiraan",
-        "disiapkan": "yang perlu disiapkan", "rupiah": "nominal", "model": "modelnya", "biasa": "cara biasa"}
+        "disiapkan": "yang perlu disiapkan", "rupiah": "nominal", "model": "modelnya", "biasa": "cara biasa",
+        "paling_panjang": "antrean paling panjang", "rata_orang": "rata-rata antrean"}
 SINGKATAN = {"atm": "ATM", "qris": "QRIS"}
 # yang dijumlahkan sepanjang hari, jadi angka hari ini belum bisa dibandingkan dengan kemarin
 SEPANJANG_HARI = {"uang masuk", "uang keluar", "banyaknya transaksi"}
@@ -36,13 +37,15 @@ def tulis(nilai: float, satuan: str) -> str:
         return f"{titik(nilai, 0 if abs(nilai) >= 100 else 1)} ton"
     if satuan == "persen":
         return f"{titik(nilai, 1)}%"
+    if satuan == "orang":
+        return f"{titik(nilai, 0 if float(nilai).is_integer() else 1)} orang"
     return titik(nilai, 0 if float(nilai).is_integer() else 1)
 
 
 def satuan_dari(judul: str, kolom: str) -> str:
     """Nama kolomnya didahulukan, karena satu grafik bisa memuat beberapa satuan."""
     for teks in (kolom.lower().replace("_", " "), judul.lower()):
-        for s in ("miliar", "juta", "ton", "persen", "rupiah"):
+        for s in ("miliar", "juta", "ton", "persen", "rupiah", "orang"):
             if re.search(rf"\b{s}\b", teks):
                 return s
         if "jumlah" in teks:
@@ -83,6 +86,9 @@ def rangkum(judul: str, isi: dict) -> list[str]:
     if not baris:
         return [f"{judul}: tidak ada datanya."]
     kolom = list(baris[0])
+    if "letak" in kolom:
+        semua = "; ".join(b["letak"] for b in baris[:12])
+        return [f"{judul}: ada {len(baris)} titik.", f"{judul}: letaknya {semua}."]
     ukuran = [k for k in kolom if all(isinstance(b[k], int | float) or b[k] is None for b in baris)
               and waktu(baris[0][k], k) is None and not k.startswith("tahun")]
     sumbu = [k for k in kolom if k not in ukuran]
@@ -141,7 +147,7 @@ def kelompok(nama: str, nilai: list, satuan: str) -> list[str]:
         return [f"{nama}{f' {siapa}' if siapa and satuan != 'persen' else ''} {tulis(n, satuan)}."]
     hasil = [f"{nama}, dari yang terbesar: " + "; ".join(f"{s} {tulis(n, satuan)}" for s, n in nilai[:5]) + "."]
     total = sum(n for _, n in nilai)
-    if total > 0 and satuan != "persen":
+    if total > 0 and satuan not in ("persen", "orang"):
         hasil.append(f"{nama} {nilai[0][0]} itu {round(nilai[0][1] / total * 100)}% dari jumlah semuanya, {tulis(total, satuan)}.")
     if len(nilai) > 5:
         hasil.append(f"{nama} terkecil: {nilai[-1][0]}, {tulis(nilai[-1][1], satuan)}.")

@@ -40,6 +40,7 @@ Kata sandinya dibuat acak waktu pertama kali dijalankan. Untuk melihatnya lagi, 
 | `./jalan.sh ganggu` | Mematikan alatnya satu per satu secara otomatis, lalu memeriksa apakah ada transaksi yang hilang atau dobel |
 | `./jalan.sh ai` | Asisten yang menjawab pertanyaan tentang isi dashboard, lewat MCP Superset |
 | `./jalan.sh belajar` | Melatih tiga model: uang tunai bank, kartu curian, dan panen sawit. Model yang tidak lebih baik dari cara biasa tidak dipakai |
+| `./jalan.sh video` | AI membaca dua video di NAS, yaitu drone kebun sawit dan kamera antrean bank. Hasilnya masuk ke tabel Iceberg, dan setiap barisnya bisa dibuka lagi videonya di halaman Video |
 | `./jalan.sh bengkel` | Menyalakan Jenkins dan Kubernetes. Pilih satu kesalahan, lalu lihat di tahap mana kesalahannya ketahuan |
 | `./jalan.sh terowongan` | Mencoba masuk sebagai admin lewat WireGuard, dan memastikan yang lain tidak bisa |
 | `./jalan.sh sql trino` | Menulis SQL langsung. Ada juga `spark`, `clickhouse`, dan `postgres` |

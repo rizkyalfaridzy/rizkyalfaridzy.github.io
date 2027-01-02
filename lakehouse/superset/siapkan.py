@@ -46,11 +46,10 @@ def tunggu_laporan(alamat: str, menit: int = 15) -> None:
 
 
 def main() -> None:
-    from papan import ARTI, ETALASE, GRAFIK, PAPAN, RAK, TABEL, WARNA
-    from ramalan import ARTI as ARTI_RAMALAN
-    from ramalan import GRAFIK as GRAFIK_RAMALAN
-    from ramalan import PAPAN as PAPAN_RAMALAN
-    from ramalan import TABEL as ramalan
+    import papan
+    import ramalan
+    import video
+    from papan import ETALASE, RAK, WARNA
     from sqlalchemy import text
     from superset import db, security_manager
     from superset.connectors.sqla.models import RowLevelSecurityFilter, SqlaTable, SqlMetric
@@ -67,8 +66,15 @@ def main() -> None:
     }
 
     tunggu_laporan(alamat[RAK])
-    if ramalan.keys() <= tabel_ramalan(alamat[RAK]):
-        TABEL, GRAFIK, PAPAN = {**TABEL, **ramalan}, {**GRAFIK, **GRAFIK_RAMALAN}, {**PAPAN, **PAPAN_RAMALAN}
+    semua_tabel, semua_grafik, semua_papan, arti, pusat = {**papan.TABEL}, {**papan.GRAFIK}, {**papan.PAPAN}, {**papan.ARTI}, set()
+    # dashboard tambahan baru dipasang kalau tabelnya sudah ada isinya
+    for lain, skema in ((ramalan, "ramalan"), (video, "kamera")):
+        if lain.TABEL.keys() <= tabel_di(alamat[RAK], skema):
+            semua_tabel |= lain.TABEL
+            semua_grafik |= lain.GRAFIK
+            semua_papan |= lain.PAPAN
+            arti |= lain.ARTI
+            pusat |= lain.TABEL.keys()
     sambungan = {}
     for nama, uri in alamat.items():
         d = s.query(Database).filter_by(database_name=nama).one_or_none() or Database(database_name=nama)
@@ -83,7 +89,7 @@ def main() -> None:
     s.commit()
 
     tabel = {}
-    for nama, (pemilik, skema, waktu, ukuran) in TABEL.items():
+    for nama, (pemilik, skema, waktu, ukuran) in semua_tabel.items():
         t = s.query(SqlaTable).filter_by(table_name=nama, schema=skema).one_or_none() or SqlaTable(table_name=nama, schema=skema)
         t.uuid = kode_tetap("tabel", nama)
         t.database = sambungan[pemilik]
@@ -92,6 +98,11 @@ def main() -> None:
         s.add(t)
         s.flush()
         t.fetch_metadata()
+        # nama kolom yang ditampilkan, kecuali kalau namanya sudah dipakai salah satu ukuran
+        terpakai = {tampil for _, tampil in ukuran.values()}
+        for k in t.columns:
+            tampil = k.column_name.replace("_", " ").capitalize()
+            k.verbose_name = None if tampil in terpakai else tampil
         lama = {m.metric_name: m for m in t.metrics}
         for kode, (rumus, tampil) in ukuran.items():
             m = lama.get(kode) or SqlMetric(metric_name=kode, table=t)
@@ -100,8 +111,8 @@ def main() -> None:
         tabel[nama] = t
     s.commit()
 
-    grafik, arti = {}, {**ARTI, **ARTI_RAMALAN}
-    for kode, (judul, nama, susunan) in GRAFIK.items():
+    grafik = {}
+    for kode, (judul, nama, susunan) in semua_grafik.items():
         g = s.query(Slice).filter_by(uuid=kode_tetap("grafik", kode)).one_or_none() or Slice(uuid=kode_tetap("grafik", kode))
         g.slice_name, g.datasource_type, g.datasource_id, g.viz_type = judul, "table", tabel[nama].id, susunan["viz_type"]
         g.description = arti[kode]
@@ -111,7 +122,7 @@ def main() -> None:
         grafik[kode] = g
     s.commit()
 
-    for judul, (slug, tab, segar) in PAPAN.items():
+    for judul, (slug, tab, segar) in semua_papan.items():
         p = s.query(Dashboard).filter_by(slug=slug).one_or_none() or Dashboard(slug=slug)
         p.uuid, p.dashboard_title, p.published = kode_tetap("papan", slug), judul, True
         letak, dipakai = susun(judul, tab, grafik)
@@ -128,8 +139,8 @@ def main() -> None:
     for nama in ("Analis", "Cabang Bandung"):
         peran = security_manager.add_role(nama)
         for kode, t in tabel.items():
-            # petugas cabang tidak perlu melihat ramalan kantor pusat
-            if nama == "Cabang Bandung" and kode in ramalan:
+            # petugas cabang tidak perlu melihat urusan kantor pusat
+            if nama == "Cabang Bandung" and kode in pusat:
                 continue
             izin = security_manager.add_permission_view_menu("datasource_access", t.get_perm())
             if izin not in peran.permissions:
@@ -148,15 +159,15 @@ def main() -> None:
     s.add(aturan)
     s.commit()
     s.execute(text("SELECT 1"))
-    print(f"{len(tabel)} tabel, {len(grafik)} grafik, {len(PAPAN)} dashboard siap")
+    print(f"{len(tabel)} tabel, {len(grafik)} grafik, {len(semua_papan)} dashboard siap")
 
 
-def tabel_ramalan(uri: str) -> set[str]:
-    """Kosong kalau modelnya belum pernah dilatih."""
+def tabel_di(uri: str, skema: str) -> set[str]:
+    """Kosong kalau pekerjaan yang mengisinya belum pernah dijalankan."""
     from sqlalchemy import create_engine, text
 
     with create_engine(uri).connect() as db:
-        return {b[0] for b in db.execute(text("SELECT table_name FROM information_schema.tables WHERE table_schema = 'ramalan'"))}
+        return {b[0] for b in db.execute(text("SELECT table_name FROM information_schema.tables WHERE table_schema = :skema"), {"skema": skema})}
 
 
 def pertanyaan(tabel: int, susunan: dict) -> dict:
