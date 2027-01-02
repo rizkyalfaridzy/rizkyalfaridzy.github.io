@@ -20,7 +20,7 @@ for n in $(seq 1 ${#RENCANA[@]}); do
   harusnya=${RENCANA[n - 1]##*|}
   catatan=/var/jenkins_home/jobs/naik/builds/$n
   for _ in $(seq 1 180); do
-    di_jenkins grep -q '<result>' "$catatan/build.xml" 2>/dev/null && break
+    di_jenkins grep -q '<completed>true' "$catatan/build.xml" 2>/dev/null && break
     sleep 5
   done
   isi=$(di_jenkins cat "$catatan/log" 2>/dev/null | sed 's/\x1b\[8m[^\x1b]*\x1b\[0m//g')

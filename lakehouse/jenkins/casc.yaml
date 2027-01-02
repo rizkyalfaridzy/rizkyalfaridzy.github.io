@@ -43,6 +43,7 @@ jobs:
                       'Sengaja merusak satu hal, lalu lihat tahap mana yang menangkapnya.')
         }
         logRotator { numToKeep(20) }
+        properties { disableConcurrentBuilds() }
         definition {
           cpsScm {
             scm {
