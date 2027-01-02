@@ -19,8 +19,8 @@ jobs:
       - name: Tambahan
         working-directory: rumah/lakehouse
         run: |
-          if [ ${{ matrix.bagian }} = utama ]; then ./jalan.sh belajar || true; ./jalan.sh ai 2>&1 | tail -3 || true
-          else LANGSUNG='tidak ada,rumus saldo' ./jalan.sh bengkel || true; sleep 560; fi
+          if [ ${{ matrix.bagian }} = utama ]; then ./jalan.sh belajar || true; ./jalan.sh ai lokal 2>&1 | tail -3 || true
+          else LANGSUNG='tidak ada,rumus saldo salah' ./jalan.sh bengkel || true; sleep 560; fi
       - name: Potret
         run: |
           pip install --quiet playwright==1.58.0 pillow
