@@ -36,6 +36,7 @@ x-airflow: &airflow
     AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL: "60"
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
     AIRFLOW__USAGE_DATA_COLLECTION__ENABLED: "false"
+    AIRFLOW__FAB__ENABLE_PROXY_FIX: "true"
     FORWARDED_ALLOW_IPS: "*"
     ALAMAT: ${ALAMAT}
     KLIEN_AIRFLOW: ${KLIEN_AIRFLOW}
@@ -308,6 +309,8 @@ services:
       CLICKHOUSE_USER: admin
       CLICKHOUSE_PASSWORD: ${SANDI_CLICKHOUSE}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      # NAS-nya milik alat lain, jangan diambil alih
+      CLICKHOUSE_DO_NOT_CHOWN: "1"
       SANDI_CH_SUPERSET: ${SANDI_CH_SUPERSET}
       SANDI_CH_TRINO: ${SANDI_CH_TRINO}
       SANDI_CH_LOKET: ${SANDI_CH_LOKET}
@@ -369,3 +372,176 @@ services:
       gudang: {condition: service_completed_successfully}
       isi-nas: {condition: service_completed_successfully}
       spark: {condition: service_healthy}
+
+  # ---------------------------------------------------------------- pintu
+  sertifikat:
+    <<: *sekali
+    build: ./sertifikat
+    image: rumah/sertifikat
+    volumes: [kunci-ca:/kunci-ca, sertifikat:/sertifikat]
+    network_mode: none
+
+  keycloak:
+    <<: *dasar
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${SANDI_KEYCLOAK}
+      KC_HOSTNAME: ${ALAMAT}/masuk
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /masuk
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${SANDI_KEYCLOAK_ADMIN}
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx448m
+      # mengisi daftar akun dan klien di rumah.json
+      ALAMAT: ${ALAMAT}
+      SANDI_DEMO: ${SANDI_DEMO}
+      KLIEN_LOKET: ${KLIEN_LOKET}
+      KLIEN_AIRFLOW: ${KLIEN_AIRFLOW}
+      KLIEN_SUPERSET: ${KLIEN_SUPERSET}
+      KLIEN_JENKINS: ${KLIEN_JENKINS}
+    volumes:
+      - ./keycloak/rumah.json:/opt/keycloak/data/import/rumah.json:ro
+      - ./keycloak/tema/rumah:/opt/keycloak/themes/rumah:ro
+    networks: [aplikasi, data]
+    mem_limit: 900m
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/9000; printf 'GET /masuk/health/ready HTTP/1.0\\r\\n\\r\\n' >&3; head -1 <&3 | grep -q 200"]
+      interval: 10s
+      start_period: 120s
+      start_interval: 3s
+      retries: 12
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  oauth2-proxy:
+    <<: *dasar
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.4
+    command: ["--config=/penjaga/oauth2-proxy.cfg"]
+    environment:
+      OAUTH2_PROXY_OIDC_ISSUER_URL: ${ALAMAT}/masuk/realms/rumah
+      OAUTH2_PROXY_LOGIN_URL: ${ALAMAT}/masuk/realms/rumah/protocol/openid-connect/auth
+      OAUTH2_PROXY_REDIRECT_URL: ${ALAMAT}/oauth2/callback
+      OAUTH2_PROXY_CLIENT_SECRET: ${KLIEN_LOKET}
+      OAUTH2_PROXY_COOKIE_SECRET: ${KUNCI_COOKIE}
+    volumes: [./penjaga:/penjaga:ro]
+    read_only: true
+    cap_drop: [ALL]
+    networks: [aplikasi]
+    mem_limit: 64m
+    depends_on:
+      redis: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+
+  nginx:
+    <<: *dasar
+    build: {context: ., dockerfile: nginx/Dockerfile}
+    image: rumah/nginx
+    environment:
+      MODE_TLS: ${MODE_TLS-ssl}
+      HOST_LUAR: ${HOST_LUAR}
+      PENUNJUK_ALAMAT: 127.0.0.11
+      NGINX_ENVSUBST_FILTER: ^(MODE_TLS|HOST_LUAR|PENUNJUK_ALAMAT)$$
+    ports: ["${DENGAR:-127.0.0.1}:${PORT:-8443}:8443"]
+    volumes: [sertifikat:/sertifikat:ro]
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs: ["/tmp", "/etc/nginx/conf.d:uid=101,gid=101"]
+    networks: [pintu, aplikasi]
+    mem_limit: 96m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -skf https://localhost:8443/sehat || curl -sf http://localhost:8443/sehat"]
+      interval: 10s
+      start_period: 20s
+      start_interval: 2s
+      retries: 10
+    depends_on:
+      sertifikat: {condition: service_completed_successfully}
+      oauth2-proxy: {condition: service_started}
+
+  # ---------------------------------------------------------------- yang dipakai orang
+  loket:
+    <<: *dasar
+    build: ./loket/server
+    image: rumah/loket
+    environment: &loket-env
+      ALAMAT: ${ALAMAT}
+      POSTGRES: postgresql://loket:${SANDI_LOKET}@postgres:5432/loket
+      SANDI_CH_LOKET: ${SANDI_CH_LOKET}
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs: ["/tmp"]
+    networks: [aplikasi, data]
+    mem_limit: 256m
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka-topik: {condition: service_completed_successfully}
+
+  coba:
+    <<: *dasar
+    build: {context: ./loket/server, args: {BUTUH: requirements-coba.txt}}
+    image: rumah/coba
+    command: ["uvicorn", "app.coba:app", "--host", "0.0.0.0", "--port", "8000", "--no-server-header"]
+    environment:
+      <<: *loket-env
+      SANDI_CH_COBA: ${SANDI_CH_COBA}
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs: ["/tmp"]
+    networks: [aplikasi, data]
+    mem_limit: 512m
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  superset: &superset
+    <<: *dasar
+    build: ./superset
+    image: rumah/superset
+    environment: &superset-env
+      ALAMAT: ${ALAMAT}
+      KUNCI_SUPERSET: ${KUNCI_SUPERSET}
+      KLIEN_SUPERSET: ${KLIEN_SUPERSET}
+      DATABASE_SUPERSET: postgresql+psycopg2://superset:${SANDI_SUPERSET}@postgres:5432/superset
+      SANDI_CH_SUPERSET: ${SANDI_CH_SUPERSET}
+      SUPERSET_APP_ROOT: /dasbor
+      SERVER_WORKER_AMOUNT: "1"
+      SERVER_THREADS_AMOUNT: "16"
+      SCARF_ANALYTICS: "false"
+      TZ: Asia/Jakarta
+    networks: [aplikasi, data]
+    mem_limit: 900m
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8088/health"]
+      interval: 10s
+      start_period: 90s
+      start_interval: 3s
+      retries: 12
+    depends_on:
+      superset-siap: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+
+  superset-siap:
+    <<: *superset
+    restart: "no"
+    command: ["bash", "-c", "superset db upgrade && superset init"]
+    healthcheck: {disable: true}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+  # dashboardnya dipasang setelah laporan pertama jadi
+  superset-papan:
+    <<: *superset
+    restart: "no"
+    command: ["python", "/app/rumah/siapkan.py"]
+    healthcheck: {disable: true}
+    depends_on:
+      superset-siap: {condition: service_completed_successfully}
+      trino: {condition: service_healthy}
+      clickhouse: {condition: service_healthy}

@@ -26,6 +26,8 @@ jobs:
         run: time ./jalan.sh nyala
       - name: Periksa dari ujung ke ujung
         run: ./jalan.sh cek
+      - name: Ganggu, lalu pastikan tidak ada yang hilang
+        run: ./jalan.sh ganggu
       - name: Pemakaian memori
         if: always()
         run: |

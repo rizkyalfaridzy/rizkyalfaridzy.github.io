@@ -1,7 +1,7 @@
 -- Saldo akhir tiap hari di tiap kota. Inilah yang dibaca dashboard direksi.
 with harian as (
     select
-        cast(waktu as date) as tanggal,
+        cast({{ wib('waktu') }} as date) as tanggal,
         nasabah,
         sum(perubahan) as perubahan,
         sum(case when arah = 'masuk' then nominal else 0 end) as masuk,
@@ -41,6 +41,9 @@ select
     ) as bigint) as saldo,
     cast(p.transaksi as bigint) as transaksi,
     p.nasabah_aktif,
-    a.nasabah
+    a.nasabah,
+    p.tanggal = max(p.tanggal) over () as terakhir,
+    -- hari ini masih berjalan, jadi jangan dibandingkan dengan hari yang sudah penuh
+    p.tanggal < cast({{ wib('current_timestamp') }} as date) as lengkap
 from per_kota as p
 inner join awal as a on a.kota = p.kota

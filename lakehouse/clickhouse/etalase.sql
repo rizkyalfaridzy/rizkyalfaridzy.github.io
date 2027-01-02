@@ -71,3 +71,8 @@ CREATE MATERIALIZED VIEW IF NOT EXISTS etalase.isi_per_menit TO etalase.per_meni
 SELECT toStartOfMinute(waktu) AS menit, kota, kanal, arah, count() AS jumlah, sum(nominal) AS nominal
 FROM etalase.pembayaran
 GROUP BY menit, kota, kanal, arah;
+
+-- Superset menggambar jam apa adanya, jadi yang diberikan jam dinding di Jakarta
+CREATE VIEW IF NOT EXISTS etalase.langsung AS
+SELECT toDateTime(formatDateTime(menit, '%F %T'), 'UTC') AS jam, kota, kanal, arah, jumlah, nominal
+FROM etalase.per_menit;

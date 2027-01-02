@@ -1,0 +1,187 @@
+# Satu pintu untuk semua aplikasi. Dibedakan dari jalurnya.
+#
+# author: Rizky Alfaridzy
+
+server {
+  listen 8443 ${MODE_TLS};
+  http2 on;
+  server_name _;
+
+  ssl_certificate /sertifikat/rumah.crt;
+  ssl_certificate_key /sertifikat/rumah.key;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_prefer_server_ciphers off;
+  ssl_session_cache shared:tls:5m;
+  ssl_session_timeout 1d;
+  ssl_session_tickets off;
+
+  # alamat container dicari ulang tiap kali, jadi alat boleh mati dan hidup tanpa menyalakan ulang Nginx
+  resolver ${PENUNJUK_ALAMAT} valid=10s ipv6=off;
+  set $host_luar ${HOST_LUAR};
+  include /etc/nginx/rumah/pengaman.inc;
+  limit_req zone=umum burst=200 nodelay;
+
+  error_page 502 503 504 = @belum_siap;
+  location @belum_siap {
+    default_type text/html;
+    add_header Retry-After 5 always;
+    add_header Cache-Control no-store always;
+    return 503 '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="5"><title>Belum siap</title><body style="font:18px/1.6 system-ui;margin:20vh auto;max-width:30em;padding:0 24px"><h1 style="font-size:28px">Alat ini belum siap.</h1><p>Mungkin masih dinyalakan, atau memang sedang dimatikan. Halaman ini mencoba lagi sendiri tiap lima detik.</p>';
+  }
+
+  # ------------------------------------------------ loket
+  location / {
+    root /usr/share/nginx/html;
+    try_files $uri /index.html;
+    include /etc/nginx/rumah/pengaman.inc;
+    add_header Cache-Control "no-cache" always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
+  }
+  location /assets/ {
+    root /usr/share/nginx/html;
+    include /etc/nginx/rumah/pengaman.inc;
+    add_header Cache-Control "public, max-age=31536000, immutable" always;
+  }
+  location /api/ {
+    set $izin "";
+    include /etc/nginx/rumah/periksa.inc;
+    error_page 401 = @belum_login;
+    error_page 502 503 504 = @api_mati;
+    set $tujuan http://loket:8000;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+    proxy_set_header Authorization "Bearer $token";
+    proxy_read_timeout 120s;
+  }
+  location /coba-api/ {
+    set $izin "";
+    include /etc/nginx/rumah/periksa.inc;
+    error_page 401 = @belum_login;
+    error_page 502 503 504 = @api_mati;
+    set $tujuan http://coba:8000;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+    proxy_set_header Authorization "Bearer $token";
+    proxy_read_timeout 180s;
+  }
+  location @belum_login {
+    default_type application/json;
+    return 401 '{"pesan":"Belum masuk, atau waktunya habis."}';
+  }
+
+  location @api_mati {
+    default_type application/json;
+    return 503 '{"pesan":"Ada alat yang belum menjawab. Coba lagi sebentar."}';
+  }
+
+  # ------------------------------------------------ penjaga pintu
+  location /oauth2/ {
+    set $tujuan http://oauth2-proxy:4180;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+    proxy_set_header X-Auth-Request-Redirect $request_uri;
+  }
+  location = /oauth2/auth {
+    internal;
+    # namanya dibedakan, karena variabel dipakai bersama dengan permintaan utamanya
+    set $penjaga http://oauth2-proxy:4180;
+    proxy_pass $penjaga/oauth2/auth?allowed_groups=$izin;
+    include /etc/nginx/rumah/teruskan.inc;
+    proxy_set_header Content-Length "";
+    proxy_pass_request_body off;
+  }
+  location @antar_login {
+    return 302 /oauth2/start?rd=$request_uri;
+  }
+  location /masuk/ {
+    set $tujuan http://keycloak:8080;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+  }
+  location ~ ^/masuk/realms/[^/]+/login-actions/ {
+    limit_req zone=login burst=10 nodelay;
+    set $tujuan http://keycloak:8080;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+  }
+  # halaman admin Keycloak cuma bisa dibuka dari jaringan dalam atau lewat WireGuard
+  location /masuk/admin/ {
+    allow 10.0.0.0/8;
+    allow 172.16.0.0/12;
+    allow 192.168.0.0/16;
+    allow 127.0.0.1;
+    deny all;
+    set $tujuan http://keycloak:8080;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+  }
+  location ~ ^/masuk/(metrics|health) { return 404; }
+
+  # ------------------------------------------------ alat yang punya login sendiri lewat Keycloak
+  location /airflow/ {
+    set $tujuan http://airflow-api:8080;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+    proxy_read_timeout 300s;
+  }
+  # Airflow dan Superset langsung mengantar ke Keycloak, tanpa halaman login kedua
+  location = /airflow/auth/login/ {
+    return 302 /airflow/auth/login/keycloak$is_args$args;
+  }
+  location = /dasbor/login/ {
+    return 302 /dasbor/login/keycloak$is_args$args;
+  }
+  location /dasbor/ {
+    set $tujuan http://superset:8088;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+    proxy_read_timeout 120s;
+  }
+  location /jenkins/ {
+    set $tujuan http://jenkins:8080;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+    proxy_read_timeout 120s;
+  }
+
+  # ------------------------------------------------ alat tanpa login: dijaga di sini
+  location /flink/ {
+    set $izin admin-data;
+    include /etc/nginx/rumah/periksa.inc;
+    error_page 401 = @antar_login;
+    error_page 403 = @dilarang;
+    error_page 502 503 504 = @belum_siap;
+    set $tujuan http://flink-jobmanager:8081;
+    rewrite ^/flink/(.*)$ /$1 break;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+  }
+  location /spark/ {
+    set $izin admin-data;
+    include /etc/nginx/rumah/periksa.inc;
+    error_page 401 = @antar_login;
+    error_page 403 = @dilarang;
+    error_page 502 503 504 = @belum_siap;
+    set $tujuan http://spark:4040;
+    rewrite ^/spark/(.*)$ /$1 break;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+  }
+  # layar Trino selalu hidup di /ui/, jadi jalurnya dibiarkan apa adanya
+  location /ui/ {
+    set $izin admin-data;
+    include /etc/nginx/rumah/periksa.inc;
+    error_page 401 = @antar_login;
+    error_page 403 = @dilarang;
+    error_page 502 503 504 = @belum_siap;
+    set $tujuan http://trino:8080;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+  }
+  location @dilarang {
+    default_type text/html;
+    return 403 '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tidak boleh masuk</title><body style="font:18px/1.6 system-ui;margin:20vh auto;max-width:30em;padding:0 24px"><h1 style="font-size:28px">Ruangan ini untuk admin data.</h1><p>Akun Anda dikenal, tapi perannya tidak punya kunci ke sini. <a href="/">Kembali ke depan</a>, atau <a href="/oauth2/sign_out?rd=/">masuk dengan akun lain</a>.</p>';
+  }
+
+  location = /sehat { access_log off; default_type text/plain; return 200 "sehat\n"; }
+}

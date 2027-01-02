@@ -2,6 +2,7 @@
   "realm": "rumah",
   "enabled": true,
   "displayName": "Rumah data",
+  "loginTheme": "rumah",
   "sslRequired": "external",
   "registrationAllowed": false,
   "resetPasswordAllowed": false,
@@ -82,7 +83,8 @@
             "id.token.claim": "false"
           }
         }
-      ]
+      ],
+      "fullScopeAllowed": true
     },
     {
       "clientId": "airflow",
@@ -116,7 +118,8 @@
             "userinfo.token.claim": "true"
           }
         }
-      ]
+      ],
+      "fullScopeAllowed": true
     },
     {
       "clientId": "superset",
@@ -150,7 +153,8 @@
             "userinfo.token.claim": "true"
           }
         }
-      ]
+      ],
+      "fullScopeAllowed": true
     },
     {
       "clientId": "jenkins",
@@ -184,7 +188,8 @@
             "userinfo.token.claim": "true"
           }
         }
-      ]
+      ],
+      "fullScopeAllowed": true
     }
   ],
   "users": [

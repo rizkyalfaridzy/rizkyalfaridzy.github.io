@@ -1,0 +1,13 @@
+/* author: Rizky Alfaridzy */
+@font-face{font-family:Mona;src:url(mona.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+.login-pf{background:#0b1022!important}
+.login-pf body{background:linear-gradient(rgba(6,9,20,.3),rgba(6,9,20,.62)),url(../img/danau.webp) center 62%/cover no-repeat fixed #0b1022!important;
+  --pf-v5-global--FontFamily--text:Mona,system-ui,sans-serif;--pf-v5-global--FontFamily--heading:Mona,system-ui,sans-serif;
+  --pf-v5-global--primary-color--100:#10131c;--pf-v5-global--primary-color--200:#2a3044;--pf-v5-global--link--Color:#10131c;font-family:Mona,system-ui,sans-serif}
+.pf-v5-c-login__main{border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.45);border-top:0!important;font-family:Mona,system-ui,sans-serif}
+.pf-v5-c-login__main-header{border-top:0!important;padding-top:34px}
+#kc-header-wrapper{font-family:Mona,system-ui,sans-serif;text-transform:none!important;letter-spacing:-.045em!important;font-weight:620;font-size:40px!important;color:#fff}
+#kc-page-title{font-family:Mona,system-ui,sans-serif;font-weight:620;letter-spacing:-.035em}
+.pf-v5-c-form__label-text{font-weight:500}.pf-v5-c-button.pf-m-primary{background:#10131c;min-height:48px;font-weight:600;font-size:17px;border-radius:5px}
+.pf-v5-c-button.pf-m-primary:hover{background:#2a3044}.pf-v5-c-form-control{min-height:46px;font-size:17px;border-radius:4px}
+.pf-v5-c-login__main-header-utilities{display:none}

@@ -66,6 +66,8 @@ nyala() {
     return 1
   fi
   tunggu_isi
+  kata "Memasang dashboard"
+  dc wait superset-papan >/dev/null || { dc logs --tail 20 superset-papan; return 1; }
   akun
 }
 
@@ -99,6 +101,11 @@ akun() {
   dewi     admin data, membuka semua alat dan ruang coba
 
 AKUN
+  if [ "$MODE_TLS" = ssl ]; then
+    echo "  Browser akan bertanya dulu karena sertifikatnya dikeluarkan CA internal."
+    echo "  Supaya tidak bertanya lagi: ./jalan.sh ca, lalu percayai berkas ca.crt."
+    echo
+  fi
 }
 
 sql() {
@@ -116,6 +123,7 @@ bantuan() {
 ./jalan.sh nyala              menyalakan semuanya
 ./jalan.sh akun               alamat dan akun untuk masuk
 ./jalan.sh cek                memeriksa alurnya dari ujung ke ujung
+./jalan.sh ganggu             mematikan alatnya satu per satu, lalu memastikan tidak ada uang yang hilang
 ./jalan.sh sql trino          bertanya langsung (trino, clickhouse, spark, postgres)
 ./jalan.sh catatan flink-jobmanager   melihat catatan satu alat
 ./jalan.sh padam              mematikan, datanya tetap ada
@@ -128,7 +136,8 @@ case "${1:-bantuan}" in
   ambil) siapkan; ambil ;;
   nyala) nyala ;;
   akun) akun ;;
-  cek) ./uji/cek.sh ;;
+  cek) ./uji/cek.sh && python3 uji/masuk.py ;;
+  ganggu) ./uji/ganggu.sh ;;
   sql) shift; sql "$@" ;;
   catatan) dc logs --tail 100 --follow "${2:?sebutkan nama alatnya}" ;;
   padam) dc down ;;
@@ -137,6 +146,7 @@ case "${1:-bantuan}" in
     docker run --rm -v "$PWD/nas:/nas" alpine:3.23 sh -c 'rm -rf /nas/* /nas/.[!.]*'
     rm -rf .env rahasia
     ;;
+  ca) dc cp nginx:/sertifikat/ca.crt ./ca.crt && echo "tersimpan di $PWD/ca.crt" ;;
   tanya) tanya_trino "$2" ;;
   tanya-clickhouse) tanya_clickhouse "$2" ;;
   *) bantuan ;;

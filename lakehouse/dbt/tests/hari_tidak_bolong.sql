@@ -7,4 +7,4 @@ from tanggal as t
 cross join kota as k
 left join {{ ref('saldo_harian') }} as s on s.tanggal = t.tanggal and s.kota = k.kota
 where s.kota is null
-  and t.tanggal < current_date
+  and t.tanggal < cast({{ wib('current_timestamp') }} as date)

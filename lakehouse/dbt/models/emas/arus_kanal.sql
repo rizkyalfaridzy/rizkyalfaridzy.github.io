@@ -1,6 +1,6 @@
 -- Uang masuk dan keluar tiap jam, dipisah per kanal.
 select
-    date_trunc('hour', waktu) as jam,
+    cast(date_trunc('hour', {{ wib('waktu') }}) as timestamp) as jam,
     kota,
     kanal,
     cast(sum(case when arah = 'masuk' then nominal else 0 end) as bigint) as masuk,
