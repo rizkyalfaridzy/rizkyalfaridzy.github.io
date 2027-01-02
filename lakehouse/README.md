@@ -38,6 +38,7 @@ Kata sandinya dibuat acak waktu pertama menyala. Lihat lagi dengan `./jalan.sh a
 | Dashboard | Masuk sebagai budi lalu sari, dan bandingkan angkanya. Dashboard-nya sama, hak aksesnya yang berbeda |
 | `./jalan.sh ganggu` | Mematikan Kafka dan Flink waktu sedang dipakai, lalu menghitung apakah ada uang yang hilang |
 | `./jalan.sh ai` | Asisten yang membaca dashboard lewat MCP. Modelnya jalan di sini juga, jadi datanya tidak ke mana-mana |
+| `./jalan.sh belajar` | Melatih tiga model: uang tunai bank, kartu yang dicuri, dan panen sawit. Yang kalah dari tebakan sederhana tidak dipasang |
 | `./jalan.sh bengkel` | Jenkins dan Kubernetes. Pilih satu kerusakan, lalu lihat tahap mana yang menangkapnya |
 | `./jalan.sh terowongan` | Admin masuk lewat WireGuard, yang lain tidak bisa |
 | `./jalan.sh sql trino` | Bertanya langsung dengan SQL. Ada juga `spark`, `clickhouse`, dan `postgres` |
@@ -58,6 +59,7 @@ flowchart LR
   trino --> superset[Superset]
   ch --> superset
   superset --> mcp[MCP] --> ai[Asisten AI lokal]
+  airflow -.melatih.-> model[LightGBM, MLflow] --> ice
 ```
 
 | Folder | Isinya |
@@ -70,7 +72,7 @@ flowchart LR
 | `superset/` | Dashboard sebagai kode, termasuk siapa boleh melihat apa |
 | `loket/` | Aplikasi teller dan ruang coba |
 | `model/` | Model bahasa untuk asisten |
-| `ml/` | Tiga model peramal yang dipakai di [halaman depan](https://rizkyalfaridzy.github.io/#ramal) |
+| `ml/`, `mlflow/` | Tiga model peramal, juga dipakai di [halaman depan](https://rizkyalfaridzy.github.io/#ramal), dan catatan semua percobaannya |
 | `keycloak/`, `penjaga/`, `nginx/`, `sertifikat/`, `jaringan/` | Pintu, kunci, dan pagarnya |
 | `jenkins/`, `kubernetes/`, `Jenkinsfile` | Jalur naik ke produksi |
 | `cadangan/` | Salinan harian, salinan terkunci, dan uji pulih |
@@ -101,5 +103,7 @@ flowchart LR
 `cek` masuk sebagai ketiga akun, memeriksa pintu mana yang terbuka untuk siapa, mengikuti satu setoran sampai ke laporan, dan menjalankan semua percobaan. `ganggu` mematikan alatnya satu per satu. Keduanya juga dijalankan GitHub setiap kali kodenya berubah.
 
 ## Yang sengaja dibuat kecil
+
+Asisten, model, dan bengkel tidak ikut menyala dari awal. Di mesin 16 GB nyalakan satu per satu, karena ketiganya sekaligus tidak muat.
 
 Supaya muat di satu komputer, Kafka cuma satu broker, Trino dan Kubernetes satu node, dan PostgreSQL tanpa replika. Di kantor sungguhan Kafka paling sedikit tiga, PostgreSQL punya replika yang siap naik, NAS-nya perangkat terpisah, dan Jenkins tidak menumpang di mesin yang sama dengan aplikasinya. Kodenya tidak berubah, yang bertambah jumlah mesinnya.

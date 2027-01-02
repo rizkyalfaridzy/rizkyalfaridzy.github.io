@@ -31,6 +31,9 @@ class Pengirim(threading.Thread):
             "client.id": "loket",
             "enable.idempotence": True,
             "message.timeout.ms": 10_000,
+            # waktu Kafka mati, dicoba lagi makin jarang supaya catatannya tidak penuh
+            "reconnect.backoff.ms": 500,
+            "reconnect.backoff.max.ms": 5_000,
         })
 
     def run(self) -> None:
