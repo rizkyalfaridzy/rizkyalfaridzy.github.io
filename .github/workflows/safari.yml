@@ -1,0 +1,26 @@
+name: Coba Safari
+on: {push: {branches: [coba-safari]}}
+permissions: {contents: write}
+jobs:
+  buka:
+    runs-on: ${{ matrix.mesin }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mesin: macos-15, peramban: webkit, hp: 0}
+          - {mesin: macos-15, peramban: webkit, hp: 1}
+          - {mesin: ubuntu-24.04, peramban: firefox, hp: 0}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13"}
+      - run: |
+          pip install --quiet playwright==1.58.0; python -m playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} ${{ matrix.peramban }} > /dev/null
+          PERAMBAN=${{ matrix.peramban }} HP=${{ matrix.hp }} python uji/situs.py 2>&1 | tee potret/catatan.txt || true
+      - if: always()
+        run: |
+          cd potret && git init -q && git config user.name potret && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git checkout -q -b hasil-${{ matrix.peramban }}-${{ matrix.hp }} && git add -A && git commit -qm potret
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-${{ matrix.peramban }}-${{ matrix.hp }}

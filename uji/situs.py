@@ -4,6 +4,7 @@ Membuka situsnya seperti pengunjung: menitipkan uang, menjalankan percobaan, lal
 author: Rizky Alfaridzy
 """
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -11,6 +12,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ALAMAT = sys.argv[1] if len(sys.argv) > 1 else "https://rizkyalfaridzy.github.io/"
+# chrome, webkit (mesinnya Safari), atau firefox. HP=1 memakai ukuran layar iPhone
+PERAMBAN, HP = os.environ.get("PERAMBAN", "chrome"), os.environ.get("HP") == "1"
 POTRET = Path("potret")
 POTRET.mkdir(exist_ok=True)
 gagal = []
@@ -23,14 +26,18 @@ def hasil(benar: bool, kalimat: str) -> None:
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch(channel="chrome", args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-    h = b.new_page(viewport={"width": 1440, "height": 900})
+    if PERAMBAN == "chrome":
+        b = p.chromium.launch(channel="chrome", args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+    else:
+        b = getattr(p, PERAMBAN).launch()
+    h = b.new_page(**(p.devices["iPhone 15"] if HP else {"viewport": {"width": 1440, "height": 900}}))
     salah, diunduh = [], [0]
     h.on("pageerror", lambda e: salah.append(str(e)[:200]))
     h.on("response", lambda r: salah.append(f"{r.status} {r.url}") if r.status >= 400 else None)
-    kabel = h.context.new_cdp_session(h)
-    kabel.send("Network.enable")
-    kabel.on("Network.loadingFinished", lambda e: diunduh.__setitem__(0, diunduh[0] + e["encodedDataLength"]))
+    if PERAMBAN == "chrome":
+        kabel = h.context.new_cdp_session(h)
+        kabel.send("Network.enable")
+        kabel.on("Network.loadingFinished", lambda e: diunduh.__setitem__(0, diunduh[0] + e["encodedDataLength"]))
 
     h.goto(ALAMAT, wait_until="load")
     h.wait_for_function("document.documentElement.classList.contains('hidup')", timeout=60000)
