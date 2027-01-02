@@ -1,22 +1,23 @@
-name: Coba Safari
+name: Keliling di Safari
 on: {push: {branches: [coba-safari]}}
 permissions: {contents: write}
 jobs:
-  buka:
+  keliling:
     runs-on: ${{ matrix.mesin }}
-    timeout-minutes: 30
-    strategy: {fail-fast: false, matrix: {mesin: [macos-26, macos-15-intel, macos-14]}}
+    timeout-minutes: 25
+    strategy: {fail-fast: false, matrix: {mesin: [macos-26, macos-15-intel]}}
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with: {ref: main, path: situs}
       - uses: actions/setup-python@v6
         with: {python-version: "3.13"}
       - run: |
           mkdir -p potret; pip install --quiet playwright==1.58.0; python -m playwright install webkit > /dev/null 2>&1
-          python -u uji/lompat.py || true; echo ===== MENUNGGU DULU; python -u uji/lompat.py 4000 || true
-          echo ===== LAPTOP; PERAMBAN=webkit python -u uji/situs.py || true; mv potret potret-laptop
-          echo ===== HP; HP=1 PERAMBAN=webkit python -u uji/situs.py || true; mv potret-laptop potret/laptop
+          (cd situs && python -m http.server 8077 > /dev/null 2>&1 &) ; sleep 2
+          python -u uji/keliling.py http://127.0.0.1:8077/index.html
       - if: always()
         run: |
           cd potret && git init -q && git config user.name potret && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git checkout -q -b hasil-safari-${{ matrix.mesin }} && git add -A && git commit -qm potret
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-safari-${{ matrix.mesin }}
+          git checkout -q -b hasil-keliling-${{ matrix.mesin }} && git add -A && git commit -qm potret
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-keliling-${{ matrix.mesin }}
