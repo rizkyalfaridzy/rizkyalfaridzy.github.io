@@ -1,0 +1,58 @@
+name: Cek image
+on:
+  push:
+    branches: [codespaces]
+    paths: [.github/workflows/cek-image.yml]
+permissions:
+  contents: read
+jobs:
+  cek:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Ukuran tiap image
+        run: |
+          free -h; nproc; df -h / /mnt 2>/dev/null
+          cat > daftar.txt <<'D'
+          apache/kafka:4.3.2
+          flink:2.2.2-java17
+          flink:2.2.2-scala_2.12-java17
+          spark:4.2.1-java21-python3
+          spark:4.2.1-scala2.13-java21-python3-ubuntu
+          apache/iceberg-rest-fixture:1.10.1
+          apache/iceberg-rest-fixture:1.12.0
+          apache/iceberg-rest-fixture:latest
+          trinodb/trino:484
+          clickhouse/clickhouse-server:26.8.61.11
+          clickhouse:26.8.61.11
+          quay.io/keycloak/keycloak:26.8.4
+          quay.io/oauth2-proxy/oauth2-proxy:v7.15.4
+          quay.io/oauth2-proxy/oauth2-proxy:latest
+          apache/airflow:3.4.1
+          apache/airflow:3.4.1-python3.12
+          apache/airflow:slim-3.4.1-python3.12
+          apache/superset:6.1.0
+          postgres:17.12-alpine
+          nginx:1.30.9-alpine
+          redis:8-alpine
+          valkey/valkey:9-alpine
+          jenkins/jenkins:2.580.3-lts-jdk21
+          aquasec/trivy:0.77.0
+          ghcr.io/aquasecurity/trivy:0.77.0
+          ghcr.io/zaproxy/zaproxy:2.17.0
+          ghcr.io/zaproxy/zaproxy:stable
+          python:3.13-slim-trixie
+          node:24-alpine
+          alpine:3.23
+          registry:3
+          docker:29-cli
+          mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+          kindest/node:v1.35.0
+          linuxserver/wireguard:latest
+          D
+          while read -r g; do
+            [ -z "$g" ] && continue
+            m=$(docker buildx imagetools inspect --raw "$g" 2>/dev/null) || { echo "TIDAK ADA  $g"; continue; }
+            d=$(echo "$m" | jq -r 'if .manifests then (.manifests[] | select(.platform.architecture=="amd64" and .platform.os=="linux") | .digest) else empty end' | head -1)
+            if [ -n "$d" ]; then m=$(docker buildx imagetools inspect --raw "${g%%:*}@$d" 2>/dev/null); fi
+            echo "$m" | jq -r --arg g "$g" '"\((([.layers[].size]|add)/1048576)|floor) MB  \($g)"'
+          done < daftar.txt
