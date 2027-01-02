@@ -52,9 +52,9 @@ const Lab = (() => {
       async pulihkan() { const pagi = a.t.versi[0].id, d = (await a.t.isi(pagi)).data; for (const x of d) a.f.tulis(kotaDari(x.file_path) + '.parquet', await baris(a.t, x.file_path), JENIS); }, saldo: () => saldoSaya(a), total: async () => ({ lake: await a.t.hitung(), folder: await a.f.hitung() })
     };
   }
-  /* 4. mencoba di cabang */
+  /* 4. mencoba di cabang: biaya admin dipotong di sana, saldo aslinya tidak disentuh */
   function cabang() {
-    const a = mulaiDari(); return { a, async coba(persen) { if (!a.t.cabang.uji) await a.t.arahkan(a.t.kini, jam(19, 40), 'uji'); else await a.t.arahkan(a.t.kini, jam(19, 41), 'uji'); const d = (await a.t.isi()).data, baru = []; for (const x of d) { const r = await baris(a.t, x.file_path); r.forEach(y => { y.saldo = y.saldo * BigInt(100 + persen) / 100n; }); baru.push(await a.t.tulis(r, x.partition)); } await a.t.catat({ tambah: baru, ganti: d.map(x => x.file_path), cara: 'overwrite', cabang: 'uji', jam: jam(19, 42) }); return { utama: await a.t.hitung(), uji: await a.t.hitung(a.t.cabang.uji['snapshot-id']) }; },
+    const a = mulaiDari(); return { a, MINIMUM: 50000, async coba(potong) { if (!a.t.cabang.uji) await a.t.arahkan(a.t.kini, jam(19, 40), 'uji'); else await a.t.arahkan(a.t.kini, jam(19, 41), 'uji'); const d = (await a.t.isi()).data, baru = []; let kurang = 0, orang = 0; for (const x of d) { const r = await baris(a.t, x.file_path); r.forEach(y => { y.saldo -= BigInt(potong); if (y.saldo < BigInt(this.MINIMUM)) kurang++; }); orang += r.length; baru.push(await a.t.tulis(r, x.partition)); } await a.t.catat({ tambah: baru, ganti: d.map(x => x.file_path), cara: 'overwrite', cabang: 'uji', jam: jam(19, 42) }); return { utama: await a.t.hitung(), uji: await a.t.hitung(a.t.cabang.uji['snapshot-id']), kurang, orang }; },
       async gabung() { await a.t.arahkan(a.t.cabang.uji['snapshot-id'], jam(19, 50)); return a.t.hitung(); }, async salinFolder() { let b = 0; for (const x of a.f.berkas.values()) b += x.byteLength; return b; }, saldo: () => saldoSaya(a) };
   }
   /* 5. satu baris dibetulkan */

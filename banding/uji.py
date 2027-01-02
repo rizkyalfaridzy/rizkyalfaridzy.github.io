@@ -2,7 +2,7 @@
 Tujuh kejadian yang sama, dijalankan di empat tempat: PostgreSQL, ClickHouse, DuckDB, dan Iceberg lewat Spark.
 Datanya sama dengan yang dipakai di halaman depan, 120.001 nasabah di 12 kota. Hasilnya disimpan di hasil.json.
 
-  docker compose up --wait, lalu python uji.py
+  ./jalan.sh
 
 author: Rizky Alfaridzy
 """
