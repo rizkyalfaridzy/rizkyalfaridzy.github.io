@@ -1,14 +1,14 @@
-name: Coba Safari
-on: {push: {branches: [coba-safari]}}
+name: Coba WebKit
+on: {push: {branches: [coba-safari2]}}
 permissions: {contents: write}
 jobs:
   lompat:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with: {python-version: "3.13"}
       - run: |
-          mkdir -p potret; pip install --quiet playwright==1.58.0; python -m playwright install webkit > /dev/null 2>&1
+          mkdir -p potret; pip install --quiet playwright==1.58.0; python -m playwright install --with-deps webkit > /dev/null 2>&1
           python uji/lompat.py; echo ===== MENUNGGU DULU; python uji/lompat.py 4000
