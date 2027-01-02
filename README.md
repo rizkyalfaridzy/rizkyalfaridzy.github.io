@@ -1,6 +1,6 @@
 # Rumah untuk data
 
-Portofolio Rizky Alfaridzy, data engineer: https://rizkyalfaridzy.github.io
+Portofolio Rizky Alfaridzy, Data & AI Platform Engineer: https://rizkyalfaridzy.github.io
 
 Ceritanya sebuah rumah di tepi danau. Pengunjung menitipkan uang mainan, lalu mencoba menghilangkannya dengan tujuh cara. Tabel yang menyimpan uangnya sungguhan: format Apache Iceberg, hidup di memori browser, dan bisa dibuka alat lain.
 
