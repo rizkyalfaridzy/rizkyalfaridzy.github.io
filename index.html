@@ -22,7 +22,7 @@
 
 <header class="atas">
   <a class="nama" href="#pembuka">Rizky Alfaridzy</a>
-  <nav aria-label="Bagian halaman"><a href="#dermaga">Coba</a><a href="#denah">Denah</a><a href="#karya">Karya</a><a href="#kontak">Kontak</a></nav>
+  <nav aria-label="Bagian halaman"><a href="#dermaga">Coba</a><a href="#denah">Denah</a><a href="#ramal">Model</a><a href="#karya">Karya</a><a href="#kontak">Kontak</a></nav>
   <button class="suara" id="suara" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>Suara</button>
 </header>
 
@@ -90,6 +90,18 @@
   <ol class="tahap" id="tahap"></ol>
   <div class="layar-hitam" id="catatan" aria-live="polite"></div>
 </section>
+<section id="meja" class="kertasnya lanjutan">
+  <h2>Yang ini alat aslinya.</h2>
+  <p class="antar">dbt, PySpark, dan DuckDB sungguhan, jalan di browser Anda tanpa memasang apa pun. Rumusnya sama dengan versi lengkapnya. Silakan diubah, silakan dirusak.</p>
+  <div id="meja-isi"></div>
+</section>
+<section id="ramal" class="kertasnya lanjutan">
+  <h2>Sekarang rumahnya ikut menebak.</h2>
+  <p class="antar">Kalau datanya sudah rapi, yang belum terjadi pun bisa diperkirakan. Ini tiga model yang saya latih. Silakan dilawan.</p>
+  <div class="pilihan" id="pilih-ramal" role="tablist" aria-label="Pilih model"><button type="button" role="tab" data-k="tunai" aria-selected="true">Uang tunai bank</button><button type="button" role="tab" data-k="janggal" aria-selected="false">Kartu yang dicuri</button><button type="button" role="tab" data-k="sawit" aria-selected="false">Panen sawit</button></div>
+  <div id="ramalan"></div>
+</section>
+
 <section id="karya" class="kertasnya" data-jam="09.30">
   <h2>Yang sudah saya kerjakan.</h2>
   <dl class="riwayat">
@@ -127,6 +139,8 @@
 <script src="mesin/mesin.js" defer></script>
 <script src="mesin/denah.js" defer></script>
 <script src="mesin/jalur.js" defer></script>
+<script src="mesin/meja.js" defer></script>
+<script src="mesin/ramal.js" defer></script>
 <script src="mesin/halaman.js" defer></script>
 </body>
 </html>

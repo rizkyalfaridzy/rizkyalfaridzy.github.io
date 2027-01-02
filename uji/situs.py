@@ -1,0 +1,72 @@
+"""
+Membuka situsnya seperti pengunjung: menitipkan uang, menjalankan percobaan, lalu menyalakan dbt di browser.
+
+author: Rizky Alfaridzy
+"""
+
+import sys
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ALAMAT = sys.argv[1] if len(sys.argv) > 1 else "https://rizkyalfaridzy.github.io/"
+POTRET = Path("potret")
+POTRET.mkdir(exist_ok=True)
+gagal = []
+
+
+def hasil(benar: bool, kalimat: str) -> None:
+    print(f"  {'lulus' if benar else 'GAGAL'}  {kalimat}", flush=True)
+    if not benar:
+        gagal.append(kalimat)
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch(channel="chrome", args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+    h = b.new_page(viewport={"width": 1440, "height": 900})
+    salah, diunduh = [], [0]
+    h.on("pageerror", lambda e: salah.append(str(e)[:200]))
+    h.on("response", lambda r: salah.append(f"{r.status} {r.url}") if r.status >= 400 else None)
+    kabel = h.context.new_cdp_session(h)
+    kabel.send("Network.enable")
+    kabel.on("Network.loadingFinished", lambda e: diunduh.__setitem__(0, diunduh[0] + e["encodedDataLength"]))
+
+    h.goto(ALAMAT, wait_until="load")
+    h.wait_for_function("document.documentElement.classList.contains('hidup')", timeout=60000)
+    hasil(True, "adegan danaunya bergerak")
+    h.screenshot(path=str(POTRET / "depan.png"))
+    h.evaluate("document.querySelector('#titip').scrollIntoView()")
+    h.fill("#nama", "Penguji")
+    h.click("#form-titip button")
+    h.wait_for_selector("#titip-jadi:not([hidden])")
+    hasil("Penguji" in h.inner_text("#titip-jadi"), h.inner_text("#titip-bukti"))
+
+    h.evaluate("document.querySelector('#meja').scrollIntoView()")
+    h.wait_for_timeout(3000)
+    sebelum, mulai = diunduh[0], time.time()
+    h.click("#meja-nyala")
+    h.wait_for_selector("#meja-kode, #meja-nyala", timeout=180000)
+    menyala = h.query_selector("#meja-kode") is not None
+    hasil(menyala, f"dbt di browser menyala dalam {time.time() - mulai:.0f} detik" if menyala else h.inner_text("#meja-isi"))
+    if menyala:
+        def jalankan() -> str:
+            h.click("#meja-jalan")
+            h.wait_for_function("!document.querySelector('#meja-jalan').disabled", timeout=120000)
+            return h.inner_text("#meja-hasil").split("\n")[0]
+
+        kata = jalankan()
+        hasil("Semua tes lulus" in kata, kata)
+        h.screenshot(path=str(POTRET / "meja.png"))
+        h.click("#meja-rusak")
+        kata = jalankan()
+        hasil("Ditangkap tesnya" in kata, kata)
+        h.click("#meja-balik")
+        h.click("[data-k=spark]")
+        jalankan()
+        hasil("Selesai dalam" in h.inner_text("#meja-layar"), "PySpark jalan")
+        h.screenshot(path=str(POTRET / "spark.png"))
+    print(f"  diunduh halaman ini {sebelum / 1e6:.1f} MB")
+    hasil(not salah, "tidak ada galat" if not salah else "; ".join(salah[:6]))
+    b.close()
+sys.exit(1 if gagal else 0)
