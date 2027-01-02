@@ -134,26 +134,44 @@ bengkel() {
   echo "Hasilnya dipasang di $ALAMAT_KUBE"
 }
 
+# Menjalankan satu DAG sekarang juga, lalu menunggu sampai selesai.
+lewat_airflow() {
+  local jalan isi
+  jalan=$1-$(date +%s)
+  dc exec -T airflow-api airflow dags unpause --yes "$1" > /dev/null
+  dc exec -T airflow-api airflow dags trigger "$1" --run-id "$jalan" ${2:+--conf "$2"} > /dev/null
+  for _ in $(seq 1 120); do
+    isi=$(dc exec -T airflow-api airflow dags state "$1" "$jalan" 2>/dev/null | tail -1 || true)
+    case "$isi" in *success*) return 0 ;; *failed*) break ;; esac
+    sleep 5
+  done
+  echo "Belum berhasil. Lihat DAG $1 di Airflow."
+  return 1
+}
+
 # Tiga model dilatih lewat Airflow, dicatat di MLflow, lalu ramalannya dipasang di dashboard.
 belajar() {
   kata "Menyalakan MLflow"
   dc --profile ml up --detach --quiet-pull mlflow
   tunggu_sehat mlflow 150
   kata "Melatih tiga model lewat Airflow"
-  local jalan isi i
-  jalan=belajar-$(date +%s)
-  dc exec -T airflow-api airflow dags unpause --yes belajar > /dev/null
-  dc exec -T airflow-api airflow dags trigger belajar --run-id "$jalan" ${1:+--conf "$1"} > /dev/null
-  for i in $(seq 1 120); do
-    isi=$(dc exec -T airflow-api airflow dags state belajar "$jalan" 2>/dev/null | tail -1 || true)
-    case "$isi" in *success*) break ;; *failed*) echo "Ada yang gagal. Lihat DAG belajar di Airflow."; return 1 ;; esac
-    sleep 5
-  done
+  lewat_airflow belajar "${1:-}"
   kata "Memasang dashboard ramalannya"
   dc run --rm --no-deps superset-papan 2>&1 | tail -1
   # shellcheck disable=SC1091
   . ./.env
   echo "Buka $ALAMAT/dasbor/superset/dashboard/ramalan/ dan $ALAMAT/mlflow/"
+}
+
+# Dua video di NAS dibaca modelnya, lalu hasilnya ditulis ke Iceberg dan dipasang di dashboard.
+video() {
+  kata "Membaca dua video di NAS"
+  lewat_airflow lihat_video
+  kata "Memasang dashboardnya"
+  dc run --rm --no-deps superset-papan 2>&1 | tail -1
+  # shellcheck disable=SC1091
+  . ./.env
+  echo "Buka $ALAMAT/#video sebagai sari atau dewi."
 }
 
 # Rumahnya baru dianggap siap kalau isinya sudah ada, bukan cuma alatnya menyala.
@@ -239,6 +257,7 @@ bantuan() {
 ./jalan.sh hidupkan kafka     menyalakannya lagi
 ./jalan.sh ai                 asisten AI yang menjawab isi dashboard. Modelnya bisa dipilih: ai lokal, atau ai gemini
 ./jalan.sh belajar            melatih tiga model dan memasang dashboard perkiraannya
+./jalan.sh video              menghitung pohon dan antrean dari dua video di NAS
 ./jalan.sh bengkel            menyalakan Jenkins dan Kubernetes, tempat kode baru diperiksa sebelum dirilis
 ./jalan.sh terowongan         membuktikan admin bisa masuk lewat WireGuard, dan yang lain tidak
 ./jalan.sh sql trino          menulis SQL langsung (trino, clickhouse, spark, postgres)
@@ -254,6 +273,7 @@ case "${1:-bantuan}" in
   nyala) nyala ;;
   ai) shift; ai "$@" ;;
   belajar) shift; belajar "$@" ;;
+  video) video ;;
   bengkel) siapkan; bengkel ;;
   terowongan) dc --profile terowongan up --detach --build --quiet-pull wireguard laptop-admin && ./uji/terowongan.sh ;;
   akun) akun ;;

@@ -53,6 +53,7 @@ x-airflow: &airflow
     - ./dbt:/opt/airflow/dbt:ro
     - ./cadangan:/opt/airflow/cadangan:ro
     - ./ml:/opt/airflow/ml:ro
+    - ../kamera:/opt/airflow/kamera:ro
     - airflow-catatan:/opt/airflow/logs
     - ./nas:/nas
   networks: [aplikasi, data]
@@ -81,7 +82,7 @@ services:
   siapkan-nas:
     <<: *sekali
     image: alpine:3.23
-    command: ["sh", "-c", "mkdir -p /nas/masuk /nas/lakehouse /nas/cadangan /nas/mlflow /checkpoint && chown 1000:1000 /nas /nas/masuk /nas/lakehouse /nas/cadangan /nas/mlflow /checkpoint && chmod 2775 /nas/masuk /nas/lakehouse /nas/cadangan"]
+    command: ["sh", "-c", "mkdir -p /nas/masuk/video /nas/lakehouse /nas/cadangan /nas/mlflow /checkpoint && chown 1000:1000 /nas /nas/masuk /nas/masuk/video /nas/lakehouse /nas/cadangan /nas/mlflow /checkpoint && chmod 2775 /nas/masuk /nas/lakehouse /nas/cadangan"]
     volumes: [./nas:/nas, checkpoint:/checkpoint]
     network_mode: none
 
@@ -90,7 +91,7 @@ services:
     build: ./pembayaran
     image: rumah/pembayaran
     command: ["python", "-u", "siapkan_nas.py"]
-    volumes: [./nas:/nas]
+    volumes: [./nas:/nas, ../kamera:/kamera:ro]
     network_mode: none
     depends_on:
       siapkan-nas: {condition: service_completed_successfully}
@@ -480,6 +481,8 @@ services:
       ALAMAT: ${ALAMAT}
       POSTGRES: postgresql://loket:${SANDI_LOKET}@postgres:5432/loket
       SANDI_CH_LOKET: ${SANDI_CH_LOKET}
+    # videonya dibaca langsung dari NAS
+    volumes: [./nas/masuk/video:/video:ro]
     read_only: true
     cap_drop: [ALL]
     tmpfs: ["/tmp"]

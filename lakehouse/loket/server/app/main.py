@@ -11,11 +11,13 @@ import re
 import uuid
 from contextlib import asynccontextmanager
 from datetime import timedelta, timezone
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
+from trino.exceptions import TrinoUserError
 
 from . import alat
 from .akses import Orang, boleh, siapa
@@ -25,6 +27,7 @@ from .gudang import TABEL, clickhouse, kolam, postgres, trino
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 WIB = timezone(timedelta(hours=7))
 NOMOR = re.compile(r"^\d{7}$")
+VIDEO = Path("/video")
 
 
 @asynccontextmanager
@@ -216,6 +219,43 @@ def langsung(_: Analis):
            FROM etalase.per_menit WHERE per_menit.menit >= now() - INTERVAL 15 MINUTE
            GROUP BY per_menit.menit ORDER BY per_menit.menit"""
     )
+
+
+# ---------------------------------------------------------------- video
+def dari_video(perintah: str, orang: Orang) -> list[dict]:
+    try:
+        return trino(perintah, pengguna="analis", orang=orang.akun)
+    except TrinoUserError as galat:
+        if galat.error_name in ("TABLE_NOT_FOUND", "SCHEMA_NOT_FOUND"):
+            raise HTTPException(404, "Videonya belum dibaca. Ketik ./jalan.sh video di terminal.") from galat
+        raise
+
+
+@app.get("/api/video/{nama}")
+def video(nama: Literal["kebun.mp4", "antrean.mp4"], _: Analis):
+    """Videonya tetap di NAS. Browser boleh minta sepotong saja, jadi bisa langsung lompat ke detik mana pun."""
+    berkas = VIDEO / nama
+    if not berkas.exists():
+        raise HTTPException(404, "Videonya belum ada di NAS.")
+    return FileResponse(berkas, media_type="video/mp4", headers={"Cache-Control": "private, max-age=3600"})
+
+
+@app.get("/api/kebun")
+def kebun(orang: Analis):
+    hilang = dari_video("SELECT baris, nomor, detik, u, v FROM kamera.pohon_hilang ORDER BY detik", orang)
+    catat(orang, "melihat video kebun")
+    jumlah = dari_video("SELECT (SELECT count(*) FROM kamera.tanam) AS tercatat, (SELECT count(*) FROM kamera.pohon) AS terlihat", orang)
+    return {**jumlah[0], "hilang": hilang}
+
+
+@app.get("/api/antrean")
+def antrean(orang: Analis):
+    semua = dari_video("SELECT jam * 60 + menit AS menit, orang, detik FROM kamera.antrean ORDER BY detik", orang)
+    catat(orang, "melihat video antrean")
+    jam = dari_video(
+        """SELECT jam, avg(CAST(orang AS double)) AS rata, max(orang) AS paling_panjang, max_by(menit, orang) AS menit, max_by(detik, orang) AS detik
+           FROM kamera.antrean GROUP BY jam ORDER BY jam""", orang)
+    return {"menit": semua, "jam": jam}
 
 
 # ---------------------------------------------------------------- admin data

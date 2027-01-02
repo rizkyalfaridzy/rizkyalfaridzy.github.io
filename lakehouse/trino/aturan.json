@@ -8,20 +8,20 @@
   "schemas": [
     {"user": "dbt", "catalog": "rumah", "owner": true},
     {"user": "admin-data", "catalog": "rumah", "schema": "coba", "owner": true},
-    {"user": "ml", "catalog": "rumah", "schema": "ramalan", "owner": true}
+    {"user": "ml", "catalog": "rumah", "schema": "ramalan|kamera", "owner": true}
   ],
   "tables": [
     {"user": "dbt", "catalog": "rumah", "privileges": ["SELECT", "INSERT", "UPDATE", "DELETE", "OWNERSHIP"]},
     {"user": "admin-data", "catalog": "rumah", "schema": "coba", "privileges": ["SELECT", "INSERT", "UPDATE", "DELETE", "OWNERSHIP"]},
     {"user": "admin-data", "catalog": "rumah", "privileges": ["SELECT"]},
-    {"user": "ml", "catalog": "rumah", "schema": "ramalan", "privileges": ["SELECT", "INSERT", "UPDATE", "DELETE", "OWNERSHIP"]},
+    {"user": "ml", "catalog": "rumah", "schema": "ramalan|kamera", "privileges": ["SELECT", "INSERT", "UPDATE", "DELETE", "OWNERSHIP"]},
     {"user": "ml", "catalog": "rumah", "schema": "perak|emas", "privileges": ["SELECT"]},
     {
       "user": "analis|superset", "catalog": "rumah", "schema": "perak|emas", "table": ".*nasabah",
       "privileges": ["SELECT"],
       "columns": [{"name": "nama", "mask": "'*****'"}]
     },
-    {"user": "analis|superset", "catalog": "rumah", "schema": "perak|emas|ramalan", "privileges": ["SELECT"]},
+    {"user": "analis|superset", "catalog": "rumah", "schema": "perak|emas|ramalan|kamera", "privileges": ["SELECT"]},
     {"user": "teller", "catalog": "rumah", "schema": "emas", "table": "saldo_nasabah", "privileges": ["SELECT"]},
     {"user": "dbt|admin-data|analis|superset|ml", "catalog": "etalase", "privileges": ["SELECT"]},
     {"catalog": "rumah|etalase|system", "schema": "information_schema", "privileges": ["SELECT"]},

@@ -6,6 +6,7 @@ CREATE SCHEMA IF NOT EXISTS rumah.perunggu;
 CREATE SCHEMA IF NOT EXISTS rumah.perak;
 CREATE SCHEMA IF NOT EXISTS rumah.emas;
 CREATE SCHEMA IF NOT EXISTS rumah.ramalan;
+CREATE SCHEMA IF NOT EXISTS rumah.kamera;
 CREATE SCHEMA IF NOT EXISTS rumah.coba;
 
 CREATE TABLE IF NOT EXISTS rumah.perunggu.pembayaran (

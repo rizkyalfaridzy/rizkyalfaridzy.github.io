@@ -14,7 +14,8 @@ const LANGKAH = [
   ['Masuk sebagai budi, lalu buka Loket.', 'Klik "Ambil contoh nomor", lalu setor uang. Di sebelah kanan terlihat uangnya berpindah dari database sampai masuk laporan.'],
   ['Matikan satu alat.', 'Di terminal, ketik ./jalan.sh matikan kafka, lalu setor lagi. Uangnya tetap diterima, dan diteruskan begitu Anda mengetik ./jalan.sh hidupkan kafka.'],
   ['Masuk sebagai sari, lalu buka Loket.', 'Halamannya ditolak, karena Sari analis. Ia boleh membuka Total dan dashboard, tapi nama nasabahnya disamarkan.'],
-  ['Masuk sebagai dewi, lalu buka Uji coba.', 'Hapus datanya, kembalikan lagi, atau tambah kolom baru. Semua SQL-nya benar-benar dijalankan Trino dan Spark.']
+  ['Masuk sebagai dewi, lalu buka Uji coba.', 'Hapus datanya, kembalikan lagi, atau tambah kolom baru. Semua SQL-nya benar-benar dijalankan Trino dan Spark.'],
+  ['Ketik ./jalan.sh video di terminal, lalu buka Video sebagai sari.', 'AI menghitung pohon sawit dan orang yang antre dari dua video di NAS. Klik salah satu barisnya, videonya langsung lompat ke detik itu.']
 ]
 </script>
 

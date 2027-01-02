@@ -1,5 +1,5 @@
 """
-Mengisi folder masuk/ di NAS: daftar nasabah dan riwayat transaksi sebulan terakhir.
+Mengisi folder masuk/ di NAS: daftar nasabah, riwayat transaksi sebulan terakhir, dan dua video.
 Tiap berkas punya lembar kontrol berisi jumlah baris dan total rupiahnya,
 supaya penerima bisa memeriksa apakah berkasnya utuh.
 
@@ -11,6 +11,7 @@ import gzip
 import json
 import os
 import random
+import shutil
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -19,6 +20,7 @@ from nasabah import AWAL, JUMLAH, nasabah
 from transaksi import WIB, ramai, transaksi
 
 MASUK = Path(os.environ.get("NAS", "/nas")) / "masuk"
+KAMERA = Path(os.environ.get("KAMERA", "/kamera"))
 HARI = int(os.environ.get("HARI_RIWAYAT", "35"))
 PER_HARI = int(os.environ.get("TRANSAKSI_PER_HARI", "9000"))
 
@@ -49,7 +51,17 @@ def sehari(hari: datetime, sampai: datetime) -> list[dict]:
     return sorted(hasil, key=lambda b: b["waktu"])
 
 
+def salin_video() -> None:
+    """Video dari drone dan dari kamera di kantor cabang, beserta catatan letak kameranya."""
+    for berkas in sorted(KAMERA.glob("video/*")):
+        sementara = MASUK / "video" / f".{berkas.name}"
+        shutil.copyfile(berkas, sementara)
+        sementara.rename(MASUK / "video" / berkas.name)
+
+
 def main() -> int:
+    if KAMERA.exists():
+        salin_video()
     penanda = MASUK / ".sudah-diisi"
     if penanda.exists():
         print("NAS sudah terisi")

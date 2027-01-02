@@ -2,7 +2,7 @@ name: Lakehouse
 on:
   push:
     branches: [codespaces, main]
-    paths: ["lakehouse/**", ".github/workflows/lakehouse.yml"]
+    paths: ["lakehouse/**", "kamera/**", ".github/workflows/lakehouse.yml"]
 permissions:
   contents: read
 concurrency:
@@ -48,6 +48,10 @@ jobs:
         if: always() && steps.nyala.outcome == 'success'
         timeout-minutes: 15
         run: ./uji/belajar.sh
+      - name: Membaca video
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 8
+        run: python3 uji/video.py
       - name: Ganggu, lalu pastikan tidak ada yang hilang
         if: always() && steps.nyala.outcome == 'success'
         timeout-minutes: 12
