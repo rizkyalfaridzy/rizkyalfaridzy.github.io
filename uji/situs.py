@@ -60,7 +60,7 @@ with sync_playwright() as p:
         h.screenshot(path=str(POTRET / "meja.png"))
         h.click("#meja-rusak")
         kata = jalankan()
-        hasil("Ditangkap tesnya" in kata, kata)
+        hasil("Ketahuan" in kata, kata)
         h.click("#meja-balik")
         h.click("[data-k=spark]")
         jalankan()

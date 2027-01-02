@@ -52,14 +52,14 @@ urutan = Window.partitionBy("kota").orderBy(F.desc("nominal"))
 
   /* ---------- sebelum menyala ---------- */
   function depan(pesan) {
-    wadah.innerHTML = `<div class="meja-mati"><button type="button" class="utama" id="meja-nyala">Nyalakan mejanya</button><p>${pesan || 'Sekitar 25 MB, diunduh sekali saja. Semuanya dihitung di browser Anda, tidak ada yang dikirim ke server.'}</p></div>`;
+    wadah.innerHTML = `<div class="meja-mati"><button type="button" class="utama" id="meja-nyala">Mulai</button><p>${pesan || 'Sekitar 25 MB, diunduh sekali saja. Semuanya dihitung di browser Anda, tidak ada yang dikirim ke server.'}</p></div>`;
     $('#meja-nyala').onclick = async () => {
       wadah.innerHTML = `<ol class="meja-muat" id="meja-muat" aria-live="polite">${TAHAP.map(([k, t]) => `<li data-k="${k}"><i></i>${t}</li>`).join('')}</ol>`; const mulai = performance.now();
       try { const h = await nyalakan(); siap = h.hasil; asli = { ...siap.proyek }; for (const [f] of BERKAS) isi.dbt[f] = asli[f]; gambar(); tulis(`DuckDB ${siap.versi.duckdb.replace(/^v/, '')}, Python ${siap.versi.python}, dan dbt ${siap.versi.dbt} menyala dalam ${dtk(performance.now() - mulai)}.`, 'redup'); } catch (e) { gagalMuat(e.message); }
     };
   }
   function tahap(k) { const i = TAHAP.findIndex(t => t[0] === k); $$('#meja-muat li').forEach((l, j) => { l.className = k === 'siap' || j < i ? 'sudah' : j === i ? 'sedang' : ''; }); }
-  function gagalMuat(t) { matikan(); depan(`Belum bisa menyala: ${esc(t)}. Biasanya karena jaringannya menutup cdn.jsdelivr.net, atau memorinya kurang. Coba sekali lagi, atau buka dari laptop.`); }
+  function gagalMuat(t) { matikan(); depan(`Belum bisa dijalankan: ${esc(t)}. Biasanya karena jaringannya memblokir cdn.jsdelivr.net, atau memorinya kurang. Coba sekali lagi, atau buka dari laptop.`); }
 
   /* ---------- meja yang sudah menyala ---------- */
   function gambar() {
@@ -74,20 +74,20 @@ urutan = Window.partitionBy("kota").orderBy(F.desc("nominal"))
     alat = k; $$('#meja-alat button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k)); const l = $('#meja-berkas');
     l.innerHTML = k === 'dbt' ? BERKAS.map(([f, n]) => `<button type="button" data-f="${f}" aria-pressed="${f === buka}">${n}</button>`).join('') : k === 'sql' ? SQL.map(([n], i) => `<button type="button" data-i="${i}" aria-pressed="${isi.sql === SQL[i][1]}">${n}</button>`).join('') : '<span>perak.py</span>';
     l.querySelectorAll('button').forEach(b => { b.onclick = () => { if (k === 'dbt') buka = b.dataset.f; else isi.sql = SQL[+b.dataset.i][1]; pilih(k); if (k === 'sql') jalankan(); }; });
-    const e = $('#meja-kode'); e.value = k === 'dbt' ? isi.dbt[buka] : isi[k]; e.scrollTop = 0; $('#meja-hasil').innerHTML = k === 'spark' ? '<p class="meja-catatan">Perintahnya PySpark, yang menghitung DuckDB. Di versi lengkapnya kode seperti ini dikerjakan Spark.</p>' : ''; tombol();
+    const e = $('#meja-kode'); e.value = k === 'dbt' ? isi.dbt[buka] : isi[k]; e.scrollTop = 0; $('#meja-hasil').innerHTML = k === 'spark' ? '<p class="meja-catatan">Kodenya PySpark, tapi di browser yang menghitung DuckDB. Di sistem lengkapnya, kode seperti ini dijalankan Spark.</p>' : ''; tombol();
   }
   const rusak = () => !isi.dbt[RUMUS].includes(BENAR), berubah = () => BERKAS.some(([f]) => isi.dbt[f] !== asli[f]);
   function tombol() {
-    const a = $('#meja-aksi'); a.innerHTML = `<button type="button" class="utama" id="meja-jalan"${sibuk ? ' disabled' : ''}>${alat === 'dbt' ? 'Jalankan dbt build' : 'Jalankan'}</button>` + (alat !== 'dbt' ? '' : berubah() ? '<button type="button" class="kedua" id="meja-balik">Kembalikan seperti semula</button>' : '<button type="button" class="kedua" id="meja-rusak">Salahkan rumusnya</button>');
+    const a = $('#meja-aksi'); a.innerHTML = `<button type="button" class="utama" id="meja-jalan"${sibuk ? ' disabled' : ''}>${alat === 'dbt' ? 'Jalankan dbt build' : 'Jalankan'}</button>` + (alat !== 'dbt' ? '' : berubah() ? '<button type="button" class="kedua" id="meja-balik">Kembalikan seperti semula</button>' : '<button type="button" class="kedua" id="meja-rusak">Buat rumusnya salah</button>');
     $('#meja-jalan').onclick = jalankan; const r = $('#meja-rusak'), b = $('#meja-balik');
-    if (r) r.onclick = () => { isi.dbt[RUMUS] = asli[RUMUS].replace(BENAR, SALAH); buka = RUMUS; pilih('dbt'); const k = $('#meja-kode'), p = k.value.indexOf(SALAH); k.focus({ preventScroll: true }); k.setSelectionRange(p, p + SALAH.length); k.scrollTop = Math.max(0, k.value.slice(0, p).split('\n').length - 6) * 22; $('#meja-hasil').innerHTML = '<p class="meja-catatan">Uang keluar sekarang ikut ditambahkan, bukan dikurangi. Kesalahan begini tidak memunculkan error, cuma angkanya yang salah. Jalankan, lalu lihat siapa yang menangkapnya.</p>'; };
+    if (r) r.onclick = () => { isi.dbt[RUMUS] = asli[RUMUS].replace(BENAR, SALAH); buka = RUMUS; pilih('dbt'); const k = $('#meja-kode'), p = k.value.indexOf(SALAH); k.focus({ preventScroll: true }); k.setSelectionRange(p, p + SALAH.length); k.scrollTop = Math.max(0, k.value.slice(0, p).split('\n').length - 6) * 22; $('#meja-hasil').innerHTML = '<p class="meja-catatan">Sekarang uang keluar ikut ditambahkan, padahal seharusnya dikurangi. Kesalahan seperti ini tidak memunculkan error, cuma angkanya jadi salah. Jalankan, lalu lihat apakah ketahuan.</p>'; };
     if (b) b.onclick = () => { for (const [f] of BERKAS) isi.dbt[f] = asli[f]; pilih('dbt'); };
   }
   function tulis(t, kelas = '') { const l = $('#meja-layar'); if (!l) return; const x = t.replace(/^\d\d:\d\d:\d\d {2}/, ''); const k = kelas === 'redup' || kelas === 'tik' ? kelas : /\b(ERROR|FAIL)\b|Error\b/.test(x) && !/ERROR=0/.test(x) || kelas === 'salah' ? 'galat' : /\b(PASS|OK)\b/.test(x) ? 'baik' : /START|SKIP|Concurrency|Registered|Found/.test(x) ? 'redup' : /^[+|]/.test(x) ? 'rapat' : ''; if (/\[RUN\]$/.test(x)) return; l.insertAdjacentHTML('beforeend', `<div class="${k}">${esc(x) || '&nbsp;'}</div>`); l.scrollTop = l.scrollHeight; }
 
   async function jalankan() {
     if (sibuk || !siap) return; sibuk = true; tombol(); const hasil = $('#meja-hasil'), l = $('#meja-layar'); l.innerHTML = ''; hasil.innerHTML = '';
-    jagaLama = setTimeout(() => { hasil.innerHTML = '<p class="meja-catatan">Lama sekali. <button type="button" class="kedua" id="meja-henti">Hentikan dan mulai lagi</button></p>'; $('#meja-henti').onclick = () => { matikan(); depan('Mejanya dimatikan. Nyalakan lagi, kali ini cepat karena berkasnya sudah tersimpan.'); }; }, 25000);
+    jagaLama = setTimeout(() => { hasil.innerHTML = '<p class="meja-catatan">Belum selesai juga? <button type="button" class="kedua" id="meja-henti">Hentikan dan mulai lagi</button></p>'; $('#meja-henti').onclick = () => { matikan(); depan('Sudah dihentikan. Kalau dimulai lagi akan lebih cepat, karena berkasnya sudah tersimpan.'); }; }, 25000);
     try {
       if (alat === 'dbt') { tulis('$ dbt build --full-refresh', 'tik'); const r = await suruh({ apa: 'dbt', perintah: 'build --full-refresh', berkas: isi.dbt }); await sesudahDbt(r.hasil, r.ms); }
       else if (alat === 'spark') { tulis('$ python perak.py', 'tik'); const r = await suruh({ apa: 'spark', kode: isi.spark }); tulis(r.hasil ? `Selesai dalam ${dtk(r.ms)}.` : 'Berhenti karena error di atas.', 'redup'); }
@@ -98,8 +98,8 @@ urutan = Window.partitionBy("kota").orderBy(F.desc("nominal"))
   async function sesudahDbt(lulus, ms) {
     const h = $('#meja-hasil'), t = await satu("SELECT (SELECT sum(saldo_awal) FROM perunggu.nasabah) + (SELECT sum(CASE WHEN arah = 'masuk' THEN nominal ELSE -nominal END) FROM perunggu.pembayaran) AS sumber, (SELECT sum(saldo_awal) FROM perunggu.nasabah) + (SELECT sum(perubahan) FROM perak.transaksi) AS hasil"), [sumber, kini] = t.baris ? t.baris[0].map(Number) : [];
     const tampil = await satu('SELECT kota, nasabah, masuk, keluar, saldo FROM emas.saldo_harian WHERE terakhir ORDER BY saldo DESC LIMIT 5');
-    if (lulus) h.innerHTML = `<p class="meja-catatan"><strong>Semua tes lulus dalam ${dtk(ms)}.</strong> Total simpanan ${rp(sumber)}, sama persis dengan data mentahnya. Laporannya dibuat.</p>` + tabel(tampil);
-    else if (sumber !== kini && Number.isFinite(kini)) h.innerHTML = `<p class="meja-catatan"><strong>Ditangkap tesnya.</strong> Menurut data mentah ${rp(sumber)}, menurut rumus ini ${rp(kini)}. Kelebihan ${rp(Math.abs(kini - sumber))}. ${tampil.baris ? 'Laporan di bawah tidak disentuh, jadi dashboard tetap memakai angka lama yang benar.' : 'Laporannya tidak jadi dibuat.'}</p>` + (tampil.baris ? tabel(tampil) : '');
+    if (lulus) h.innerHTML = `<p class="meja-catatan"><strong>Semua tes lulus dalam ${dtk(ms)}.</strong> Total simpanannya ${rp(sumber)}, sama persis dengan data mentah, jadi laporannya dibuat.</p>` + tabel(tampil);
+    else if (sumber !== kini && Number.isFinite(kini)) h.innerHTML = `<p class="meja-catatan"><strong>Ketahuan.</strong> Menurut data mentah totalnya ${rp(sumber)}, tapi menurut rumus ini ${rp(kini)}. Selisihnya ${rp(Math.abs(kini - sumber))}. ${tampil.baris ? 'Laporan di bawah tidak diubah, jadi dashboard tetap memakai angka lama yang benar.' : 'Laporannya tidak jadi dibuat.'}</p>` + (tampil.baris ? tabel(tampil) : '');
     else h.innerHTML = '<p class="meja-catatan"><strong>Berhenti.</strong> Sebabnya ada di layar hitam di atas. Betulkan, lalu jalankan lagi.</p>';
   }
   const angka = (j, n, v) => v == null ? '' : /INT|DECIMAL|DOUBLE/.test(j) ? (/saldo|masuk|keluar|nominal|uang|total/.test(n) ? rp(Math.round(v)) : ribu(v)) : esc(v);
