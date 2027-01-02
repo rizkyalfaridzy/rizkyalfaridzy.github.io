@@ -1,5 +1,5 @@
 name: Coba model
-on: {push: {branches: [coba-model]}}
+on: {push: {branches: [coba-model], paths: ["coba.py", "app/**", ".github/workflows/coba.yml"]}}
 permissions: {contents: read}
 jobs:
   coba:
