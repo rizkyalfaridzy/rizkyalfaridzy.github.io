@@ -1,0 +1,60 @@
+name: Codespaces
+on:
+  push:
+    branches: [codespaces, main]
+    paths: [".devcontainer/**", "lakehouse/jalan.sh", "lakehouse/nginx/**", ".github/workflows/codespaces.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: codespaces-${{ github.sha }}
+  cancel-in-progress: true
+env:
+  NAMA: uji-8443.app.github.dev
+jobs:
+  buka:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      # meniru yang dilakukan GitHub waktu orang menekan tombolnya
+      - name: Buat codespace
+        run: |
+          npm install --global --silent @devcontainers/cli@0.93.0
+          time devcontainer up --workspace-folder . --remote-env CODESPACES=true --remote-env CODESPACE_NAME=uji \
+            --remote-env GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN=app.github.dev --log-level info 2>&1 | tail -60
+      # di Codespaces HTTPS-nya dipasang GitHub di depan, di sini digantikan Nginx kecil
+      - name: Pintu pengganti punya GitHub
+        run: |
+          dalam=$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$(docker ps -q --filter label=devcontainer.local_folder)")
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=$NAMA" -keyout /tmp/p.key -out /tmp/p.crt 2>/dev/null
+          cat > /tmp/p.conf <<N
+          server {
+            listen 443 ssl;
+            ssl_certificate /etc/p.crt;
+            ssl_certificate_key /etc/p.key;
+            client_max_body_size 50m;
+            location / {
+              proxy_pass http://$dalam:8443;
+              proxy_set_header Host localhost:8443;
+              proxy_set_header X-Forwarded-Host $NAMA;
+              proxy_set_header X-Forwarded-Proto https;
+              proxy_buffer_size 64k;
+              proxy_buffers 8 64k;
+              proxy_busy_buffers_size 128k;
+              proxy_read_timeout 300s;
+            }
+          }
+          N
+          docker run --detach --name pintu --publish 443:443 --volume /tmp/p.conf:/etc/nginx/conf.d/default.conf:ro \
+            --volume /tmp/p.crt:/etc/p.crt:ro --volume /tmp/p.key:/etc/p.key:ro nginx:1.30.9-alpine
+          echo "127.0.0.1 $NAMA" | sudo tee -a /etc/hosts
+          sudo chmod a+r lakehouse/.env
+          sed 's/\(SANDI\|KUNCI\|KLIEN\)\(.*\)=.*/\1\2=***/' lakehouse/.env | head -12
+      - name: Masuk dan periksa semuanya
+        run: python3 lakehouse/uji/masuk.py
+      - name: Keadaannya
+        if: always()
+        run: |
+          devcontainer exec --workspace-folder . bash -c 'cd lakehouse && docker compose ps --all --format "table {{.Service}}\t{{.Status}}"; free -m; df -h /; docker system df' || true
+          df -h /
