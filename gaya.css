@@ -115,6 +115,8 @@ fieldset input:checked+span{background:#fff;color:var(--tinta);border-color:#fff
 .geserjam{margin-top:16px;display:grid;grid-template-columns:auto 1fr;gap:0 24px;align-items:center}
 .geserjam output{font:560 44px/1 Mona;letter-spacing:-.045em;font-variant-numeric:tabular-nums;min-width:2.6em}
 input[type=range]{width:100%;accent-color:var(--lampu);height:44px;cursor:pointer}
+/* Safari menggambar gagang slidernya putih, jadi tidak kelihatan di latar putih */
+@supports (font:-apple-system-body){input[type=range]{-webkit-appearance:none;appearance:none;background:none;--gagang:#b86a10;--rel:#d3d8e3}#putar{--gagang:var(--lampu);--rel:rgba(255,255,255,.3)}input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--rel)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border:0;border-radius:50%;background:var(--gagang)}}
 .geserjam div{grid-column:2;display:flex;justify-content:space-between;font-size:15px;color:var(--teks);margin-top:-6px}
 .isian{background:#fff;color:var(--tinta);border:0;border-radius:5px;padding:12px 14px;min-height:48px;width:170px;font-variant-numeric:tabular-nums}
 .simpulan{margin-top:14px;font-size:clamp(17px,1.3vw,20px);line-height:1.42;color:#fff;max-width:58ch}
