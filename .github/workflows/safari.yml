@@ -3,8 +3,9 @@ on: {push: {branches: [coba-safari]}}
 permissions: {contents: write}
 jobs:
   buka:
-    runs-on: macos-15
+    runs-on: ${{ matrix.mesin }}
     timeout-minutes: 30
+    strategy: {fail-fast: false, matrix: {mesin: [macos-26, macos-15-intel, macos-14]}}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -17,5 +18,5 @@ jobs:
       - if: always()
         run: |
           cd potret && git init -q && git config user.name potret && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git checkout -q -b hasil-safari && git add -A && git commit -qm potret
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-safari
+          git checkout -q -b hasil-safari-${{ matrix.mesin }} && git add -A && git commit -qm potret
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-safari-${{ matrix.mesin }}
