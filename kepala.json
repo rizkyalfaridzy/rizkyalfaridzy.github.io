@@ -1,0 +1,140 @@
+{
+ "gambar_latihan": 782,
+ "gambar_ujian": 138,
+ "kumpulan_latihan": 17,
+ "kumpulan_ujian": 3,
+ "parameter": 128996,
+ "menit": 26.4,
+ "batas": 0.4,
+ "benar": 2062,
+ "salah": 76,
+ "luput": 182,
+ "tepat": 0.9645,
+ "dapat": 0.9189,
+ "f1": 0.9411,
+ "geser": 0.1988,
+ "meleset": 1.232,
+ "semua_batas": [
+  {
+   "batas": 0.2,
+   "benar": 2076,
+   "salah": 170,
+   "luput": 168,
+   "tepat": 0.9243,
+   "dapat": 0.9251,
+   "f1": 0.9247,
+   "geser": 0.2003,
+   "meleset": 1.029
+  },
+  {
+   "batas": 0.25,
+   "benar": 2072,
+   "salah": 143,
+   "luput": 172,
+   "tepat": 0.9354,
+   "dapat": 0.9234,
+   "f1": 0.9294,
+   "geser": 0.1996,
+   "meleset": 1.022
+  },
+  {
+   "batas": 0.3,
+   "benar": 2069,
+   "salah": 118,
+   "luput": 175,
+   "tepat": 0.946,
+   "dapat": 0.922,
+   "f1": 0.9339,
+   "geser": 0.1994,
+   "meleset": 1.051
+  },
+  {
+   "batas": 0.35,
+   "benar": 2067,
+   "salah": 95,
+   "luput": 177,
+   "tepat": 0.9561,
+   "dapat": 0.9211,
+   "f1": 0.9383,
+   "geser": 0.199,
+   "meleset": 1.087
+  },
+  {
+   "batas": 0.4,
+   "benar": 2062,
+   "salah": 76,
+   "luput": 182,
+   "tepat": 0.9645,
+   "dapat": 0.9189,
+   "f1": 0.9411,
+   "geser": 0.1988,
+   "meleset": 1.232
+  },
+  {
+   "batas": 0.45,
+   "benar": 2048,
+   "salah": 63,
+   "luput": 196,
+   "tepat": 0.9702,
+   "dapat": 0.9127,
+   "f1": 0.9405,
+   "geser": 0.198,
+   "meleset": 1.399
+  },
+  {
+   "batas": 0.5,
+   "benar": 2026,
+   "salah": 53,
+   "luput": 218,
+   "tepat": 0.9745,
+   "dapat": 0.9029,
+   "f1": 0.9373,
+   "geser": 0.1964,
+   "meleset": 1.601
+  },
+  {
+   "batas": 0.55,
+   "benar": 1982,
+   "salah": 39,
+   "luput": 262,
+   "tepat": 0.9807,
+   "dapat": 0.8832,
+   "f1": 0.9294,
+   "geser": 0.194,
+   "meleset": 1.92
+  },
+  {
+   "batas": 0.6,
+   "benar": 1889,
+   "salah": 32,
+   "luput": 355,
+   "tepat": 0.9833,
+   "dapat": 0.8418,
+   "f1": 0.9071,
+   "geser": 0.1896,
+   "meleset": 2.645
+  },
+  {
+   "batas": 0.65,
+   "benar": 1696,
+   "salah": 20,
+   "luput": 548,
+   "tepat": 0.9883,
+   "dapat": 0.7558,
+   "f1": 0.8566,
+   "geser": 0.1838,
+   "meleset": 4.072
+  },
+  {
+   "batas": 0.7,
+   "benar": 1417,
+   "salah": 14,
+   "luput": 827,
+   "tepat": 0.9902,
+   "dapat": 0.6315,
+   "f1": 0.7712,
+   "geser": 0.175,
+   "meleset": 6.065
+  }
+ ]
+}
