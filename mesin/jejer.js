@@ -5,7 +5,7 @@
  */
 (() => {
   'use strict';
-  const $ = s => document.querySelector(s), B = Banding, KEJADIAN = ['Listrik mati', 'Data kemarin', 'Salah hapus', 'Uji coba', 'Salah ketik', 'Kolom baru', 'Banyak alat'], ARTI = ['Tidak bisa', 'Bisa, ada syaratnya', 'Aman'];
+  const $ = s => document.querySelector(s), B = Banding, KEJADIAN = ['Gagal di tengah jalan', 'Data kemarin', 'Salah hapus', 'Uji coba', 'Salah ketik', 'Kolom baru', 'Banyak alat'], ARTI = ['Tidak bisa', 'Bisa, ada syaratnya', 'Aman'];
   const aman = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]), kunci = Object.keys(B.tempat);
   const tanda = n => `<svg class="tanda t${n}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/>${n === 1 ? '<path d="M10 2a8 8 0 0 0 0 16z"/>' : ''}</svg>`;
   const nama = k => B.tempat[k].nama + (k === 'folder' || k === 'lakehouse' || k === 'netezza' ? '' : ' ' + B.tempat[k].versi);

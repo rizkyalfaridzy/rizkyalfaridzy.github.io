@@ -96,20 +96,20 @@
   const akhir = '<div id="akhir" aria-live="polite"></div>';
 
   const DAFTAR = [
-    { nama: 'Listrik mati', async mulai() {
+    { nama: 'Gagal di tengah jalan', async mulai() {
       const L = Lab.bonus(), kota = await L.daftarKota(), N = kota.length; let jalan = false, putus = false, dapat = Array(N).fill(0);
       const petak = (a, tunggu) => `<div class="kotak" role="img" aria-label="${N} kelompok nasabah">${a.map((x, i) => `<i class="${x > 1 ? 'ganda' : x ? (tunggu ? 'tunggu' : 'isi') : ''}" title="${aman(kota[i])}"></i>`).join('')}</div>`, kosong = Array(N).fill(0);
-      isi.innerHTML = kepala('Listrik mati waktu data sedang ditulis.', `Bank membagikan bonus ${rp(50000)} ke ${ribu(120001)} orang, kota demi kota. Mulai pembagiannya, lalu matikan listriknya sebelum selesai.`) + `<div class="aksi" id="aksi">${tombol('mulai', 'Bagikan bonusnya')}</div>` + akhir + dua({ saldo: `0 dari ${N}`, ket: 'Kelompok yang sudah dapat bonus.' + petak(kosong) }, { saldo: `0 dari ${N}`, ket: 'Kelompok yang sudah dapat bonus.' + petak(kosong) }) + perintah('<u>UPDATE</u> bank.tabungan <u>SET</u> saldo = saldo + 50000');
+      isi.innerHTML = kepala('Pekerjaannya berhenti di tengah jalan.', `Bank membagikan bonus ${rp(50000)} ke ${ribu(120001)} nasabah, satu kelompok demi satu kelompok. Matikan listriknya sebelum semua kebagian, lalu ulangi dari awal. Lihat siapa yang dapat dua kali.`) + `<div class="aksi" id="aksi">${tombol('mulai', 'Bagikan bonusnya')}</div>` + akhir + dua({ saldo: `0 dari ${N}`, ket: 'Kelompok yang sudah dapat bonus.' + petak(kosong) }, { saldo: `0 dari ${N}`, ket: 'Kelompok yang sudah dapat bonus.' + petak(kosong) }) + perintah('<u>UPDATE</u> bank.tabungan <u>SET</u> saldo = saldo + 50000');
       async function jalankan(jeda) { jalan = true; putus = false; const tulis = Array(N).fill(0); for (let i = 0; i < N; i++) { if (putus) break; await L.satu(i); dapat[i]++; tulis[i] = 1; kiri({ saldo: `${dapat.filter(x => x).length} dari ${N}`, ket: `Sedang menulis ${aman(kota[i])}.` + petak(dapat) }, 'tulis'); isiKartu('kanan', { saldo: `0 dari ${N}`, ket: 'Ditulis ke tempat sementara dulu.' + petak(tulis, true) }); await tunggu(jeda); } jalan = false; return tulis; }
       $('#mulai').onclick = async () => {
         $('#aksi').innerHTML = tombol('cabut', 'Cabut listriknya', 'utama bahaya'); $('#cabut').onclick = () => { putus = true; $('#cabut').disabled = true; };
         await jalankan(620); if (!putus) { kiri({}, 'awal'); $('#aksi').innerHTML = '<p class="tanya" style="margin:0">Terlambat, pembagiannya sudah selesai.</p>' + tombol('lagi', 'Coba lagi, lebih cepat'); await L.catat(); $('#lagi').onclick = () => buka(0); return; }
         sibuk = true; lampu.padam = true; terapLampu(); Suara.bunyi('padam'); Suara.redam(true); const n = dapat.filter(x => x).length;
-        kiri({ saldo: `${n} dari ${N}`, buruk: true, ket: 'Berhenti di tengah. Sebagian sudah dapat, sebagian belum.' + petak(dapat) }, 'padam'); isiKartu('kanan', { saldo: `0 dari ${N}`, ket: `Tidak ada yang berubah. ${n} berkas yang telanjur ditulis tidak dipakai.` + petak(kosong) });
+        kiri({ saldo: `${n} dari ${N}`, buruk: true, ket: `Komputernya mati. ${n} kelompok sudah dapat, ${N - n} belum.` + petak(dapat) }, 'padam'); isiKartu('kanan', { saldo: `0 dari ${N}`, ket: `Dianggap belum terjadi, karena belum selesai. ${n} berkas yang telanjur ditulis tidak dipakai.` + petak(kosong) });
         $('#aksi').innerHTML = ''; await tunggu(1700); $('#aksi').innerHTML = tombol('hidup', 'Nyalakan lagi, ulangi dari awal');
         $('#hidup').onclick = async () => { $('#hidup').disabled = true; Suara.bunyi('nyala'); Suara.redam(false); await tunggu(500); lampu.padam = false; terapLampu(); await tunggu(500); L.ulang(); await jalankan(110); await L.catat(); sibuk = false; const t = await L.total(), g = dapat.filter(x => x > 1).length;
           kiri({ saldo: `${g} dobel`, buruk: true, ket: `${g} kelompok dapat dua kali. Bank kelebihan bayar ${rp(t.folder.total - t.lake.total)}.` + petak(dapat) }, 'akhir'); isiKartu('kanan', { saldo: `${N} dari ${N}`, ket: 'Semua dapat, masing-masing sekali.' + petak(Array(N).fill(1)) }); $('#aksi').innerHTML = '';
-          beres(0, 'Perubahannya masuk semua, atau tidak sama sekali. Istilahnya <b>transaksi ACID</b>.'); };
+          beres(0, 'Perubahannya masuk semua, atau tidak sama sekali. Jadi pekerjaan yang gagal aman dijalankan ulang, datanya tidak jadi dobel. Istilahnya <b>transaksi ACID</b>.'); };
       };
     } },
     { nama: 'Data kemarin', async mulai() {
