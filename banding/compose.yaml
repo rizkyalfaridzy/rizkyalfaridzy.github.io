@@ -20,7 +20,8 @@ services:
     volumes:
       - ./clickhouse.xml:/etc/clickhouse-server/config.d/banding.xml:ro
       # alamatnya sama dengan di luar, karena tabel Iceberg mencatat alamat lengkap berkasnya
-      - ${KERJA}:${KERJA}
+      - ${KERJA}:${KERJA}:ro
     environment:
       CLICKHOUSE_SKIP_USER_SETUP: "1"
+      CLICKHOUSE_DO_NOT_CHOWN: "1"
       KERJA: ${KERJA}

@@ -65,8 +65,11 @@ def ukuran(folder: Path) -> int:
 def siapkan_data() -> tuple[Path, Path]:
     """Berkas Parquet nasabah diambil dari halaman depan, transaksinya dibuat baru dengan benih acak yang tetap."""
     nasabah, transaksi = KERJA / "nasabah", KERJA / "transaksi"
-    shutil.rmtree(KERJA, ignore_errors=True)
-    nasabah.mkdir(parents=True)
+    # isinya saja yang dikosongkan, karena foldernya sedang dipakai container ClickHouse
+    KERJA.mkdir(parents=True, exist_ok=True)
+    for sisa in KERJA.iterdir():
+        shutil.rmtree(sisa) if sisa.is_dir() else sisa.unlink()
+    nasabah.mkdir()
     transaksi.mkdir()
     letak, isi = json.loads((BENIH / "benih.json").read_text())["folder"], (BENIH / "benih.bin").read_bytes()
     for nama, (mulai, panjang) in letak.items():
@@ -214,7 +217,8 @@ class ClickHouse:
 
     def di_disk(self) -> int:
         """Berkas yang dipakai bersama cuma dihitung sekali."""
-        return int(perintah("CH_UKUR", "docker run --rm --volumes-from banding-clickhouse alpine:3.25 du -sk /var/lib/clickhouse/store").split()[0]) * 1024
+        ukur = "docker run --rm --volumes-from banding-clickhouse alpine:3.25 du -sk /var/lib/clickhouse/store"
+        return int(perintah("CH_UKUR", ukur).split()[0]) * 1024
 
     def satu_nilai(self, sql: str):
         return self.db.query(sql).result_rows[0][0]
@@ -315,7 +319,8 @@ class ClickHouse:
         muat_ms = lama(lambda: [self.db.insert_arrow("transaksi", pq.read_table(f)) for f in sorted(transaksi.glob("*.parquet"))])
         self.db.command("OPTIMIZE TABLE transaksi FINAL")
         return {"muat_ms": muat_ms, "byte": self.satu_nilai("SELECT sum(bytes_on_disk) FROM system.parts WHERE table = 'transaksi' AND active"),
-                "hitung_ms": median(lambda: self.db.query(HITUNG.format("transaksi"))), "jumlah": self.satu_nilai("SELECT sum(nominal) FROM transaksi")}
+                "hitung_ms": median(lambda: self.db.query(HITUNG.format("transaksi"))),
+                "jumlah": self.satu_nilai("SELECT sum(nominal) FROM transaksi")}
 
 
 class DuckDB:
@@ -408,7 +413,8 @@ def main() -> int:
     nasabah, transaksi = siapkan_data()
     inti, memori = os.cpu_count(), round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30)
     hasil = {"kapan": datetime.now().astimezone().isoformat(timespec="minutes"),
-             "mesin": {"inti": inti, "memori_gb": memori, "cpu": platform.machine()}, "orang": ORANG, "transaksi": JUTA * 1_000_000, "versi": {}, "folder": folder_biasa(transaksi)}
+             "mesin": {"inti": inti, "memori_gb": memori, "cpu": platform.machine()},
+             "orang": ORANG, "transaksi": JUTA * 1_000_000, "versi": {}, "folder": folder_biasa(transaksi)}
     alat = [Postgres(), ClickHouse(), DuckDB()]
     for a in alat:
         print(f"\n{a.nama}", flush=True)
