@@ -4,17 +4,18 @@ permissions: {contents: read}
 jobs:
   coba:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        model:
-          - ggml-org/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_0.gguf
-          - ggml-org/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q4_0.gguf
+        model: [gemma-4-E4B-it, gemma-4-12B-it]
     steps:
       - uses: actions/checkout@v6
       - run: |
-          mkdir -p m && curl -fsSL -o m/model.gguf "https://huggingface.co/${{ matrix.model }}" && ls -la m
+          curl -s "https://huggingface.co/api/models/ggml-org/${{ matrix.model }}-GGUF" | jq -r '.siblings[].rfilename' || true
+          F=$(curl -s "https://huggingface.co/api/models/ggml-org/${{ matrix.model }}-GGUF" | jq -r '.siblings[].rfilename' | grep -iE "Q4_0.gguf$" | head -1); [ -n "$F" ] || F=$(curl -s "https://huggingface.co/api/models/ggml-org/${{ matrix.model }}-GGUF" | jq -r '.siblings[].rfilename' | grep -iE "Q4" | head -1); echo "berkas $F"
+          mkdir -p m && curl -fsSL -o m/model.gguf "https://huggingface.co/ggml-org/${{ matrix.model }}-GGUF/resolve/main/$F" && ls -la m
           docker run -d --name model -p 127.0.0.1:18080:8080 -v "$PWD/m:/model:ro" ghcr.io/ggml-org/llama.cpp:server-v1.2.0 --model /model/model.gguf --host 0.0.0.0 --port 8080 --ctx-size 6144 --parallel 1 --threads 4 --reasoning off --no-webui
-          for i in $(seq 1 120); do curl -sf http://127.0.0.1:18080/health >/dev/null && break; sleep 1; done; echo "siap $i"
-          python3 coba.py; docker stats --no-stream; docker logs model 2>&1 | grep -iE "template|reason|think|error|warn" | head -20
+          for i in $(seq 1 180); do curl -sf http://127.0.0.1:18080/health >/dev/null && break; sleep 1; done; echo "siap $i"
+          pip install -q httpx fastapi fastmcp pydantic pyjwt[crypto]
+          python3 coba.py; docker stats --no-stream; docker logs model 2>&1 | grep -iE "error|warn" | head -5
