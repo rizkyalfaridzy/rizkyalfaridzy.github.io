@@ -1,0 +1,15 @@
+Bagian yang dibuat orang lain, beserta lisensinya
+
+Mona Sans           GitHub                        SIL Open Font License 1.1
+Commit Mono         Eigil Nikolajsen              SIL Open Font License 1.1
+icebird             Hyperparam                    MIT
+hyparquet           Hyperparam                    MIT
+hyparquet-writer    Hyperparam                    MIT
+squirreling         Hyperparam                    MIT
+fzstd               Arjun Barrett                 MIT
+
+icebird dan kawan-kawannya ada di dalam mesin/gudang.js, dibungkus jadi satu berkas.
+Teks lengkap lisensi MIT: https://opensource.org/license/mit
+Teks lengkap SIL OFL 1.1: https://openfontlicense.org
+
+Gambar danau dan rumahnya dirender sendiri dengan Blender. Semua suaranya dibuat dari rumus.
