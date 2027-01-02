@@ -1,0 +1,56 @@
+[
+ [
+  "Kota mana yang simpanannya paling besar?",
+  [
+   "Lima kota terbesar, miliar rupiah: simpanan terbesar: Jakarta Rp58,0 miliar; Surabaya Rp29,0 miliar; Bandung Rp26,2 miliar; Medan Rp22,0 miliar; Makassar Rp16,0 miliar.",
+   "Lima kota terbesar, miliar rupiah: simpanan Jakarta itu 28% dari jumlah semuanya, Rp206,8 miliar.",
+   "Lima kota terbesar, miliar rupiah: simpanan terkecil: Balikpapan, Rp6,2 miliar.",
+   "Semua kota, hari terakhir: simpanan terbesar: Jakarta Rp58,0 miliar; Surabaya Rp29,0 miliar; Bandung Rp26,2 miliar; Medan Rp22,0 miliar; Makassar Rp16,0 miliar.",
+   "Semua kota, hari terakhir: simpanan Jakarta itu 28% dari jumlah semuanya, Rp206,8 miliar.",
+   "Semua kota, hari terakhir: simpanan terkecil: Balikpapan, Rp6,2 miliar.",
+   "Semua kota, hari terakhir: uang masuk terbesar: Jakarta Rp95,6 juta; Surabaya Rp52,8 juta; Bandung Rp37,3 juta; Medan Rp28,9 juta; Yogyakarta Rp27,4 juta.",
+   "Semua kota, hari terakhir: uang masuk Jakarta itu 29% dari jumlah semuanya, Rp327,7 juta.",
+   "Semua kota, hari terakhir: uang masuk terkecil: Balikpapan, Rp5,8 juta.",
+   "Semua kota, hari terakhir: uang keluar terbesar: Jakarta Rp94,4 juta; Bandung Rp40,3 juta; Surabaya Rp39,7 juta; Medan Rp28,0 juta; Semarang Rp22,4 juta.",
+   "Semua kota, hari terakhir: uang keluar Jakarta itu 31% dari jumlah semuanya, Rp305,1 juta.",
+   "Semua kota, hari terakhir: uang keluar terkecil: Balikpapan, Rp7,3 juta.",
+   "Semua kota, hari terakhir: transaksi terbesar: Jakarta 2.041; Surabaya 1.002; Bandung 892; Medan 673; Makassar 555.",
+   "Semua kota, hari terakhir: transaksi Jakarta itu 29% dari jumlah semuanya, 7.138.",
+   "Semua kota, hari terakhir: transaksi terkecil: Balikpapan, 202.",
+   "Semua kota, hari terakhir: nasabah terbesar: Jakarta 5.641; Surabaya 2.758; Bandung 2.557; Medan 2.071; Semarang 1.563.",
+   "Semua kota, hari terakhir: nasabah Jakarta itu 28% dari jumlah semuanya, 20.000."
+  ]
+ ],
+ [
+  "Bagaimana uang masuk dan keluar kemarin?",
+  [
+   "Uang masuk kemarin, juta rupiah: uang masuk terakhir, 1 Januari, Rp557,8 juta.",
+   "Uang masuk kemarin, juta rupiah: uang masuk sebelumnya, 31 Desember, Rp401,1 juta, jadi naik 39%.",
+   "Uang masuk kemarin, juta rupiah: uang masuk paling tinggi Rp557,8 juta pada 1 Januari, paling rendah Rp262,5 juta pada 6 Desember.",
+   "Uang masuk kemarin, juta rupiah: rata-rata uang masuk Rp406,0 juta selama 35 hari.",
+   "Uang keluar kemarin, juta rupiah: uang keluar terakhir, 1 Januari, Rp500,8 juta.",
+   "Uang keluar kemarin, juta rupiah: uang keluar sebelumnya, 31 Desember, Rp375,5 juta, jadi naik 33%.",
+   "Uang keluar kemarin, juta rupiah: uang keluar paling tinggi Rp516,1 juta pada 26 Desember, paling rendah Rp257,3 juta pada 13 Desember.",
+   "Uang keluar kemarin, juta rupiah: rata-rata uang keluar Rp378,4 juta selama 35 hari."
+  ]
+ ],
+ [
+  "Simpanan kita naik atau turun sebulan ini?",
+  [
+   "Simpanan tiap hari, miliar rupiah: simpanan terakhir, 2 Januari, Rp206,8 miliar.",
+   "Simpanan tiap hari, miliar rupiah: simpanan sebelumnya, 1 Januari, Rp206,8 miliar, jadi hampir tidak berubah.",
+   "Simpanan tiap hari, miliar rupiah: simpanan paling tinggi Rp206,8 miliar pada 2 Januari, paling rendah Rp205,9 miliar pada 28 November.",
+   "Simpanan tiap hari, miliar rupiah: rata-rata simpanan Rp206,3 miliar selama 36 hari.",
+   "Simpanan tiap hari, miliar rupiah: sejak 28 November simpanan naik Rp0,9 miliar."
+  ]
+ ],
+ [
+  "Orang lebih banyak menarik uang lewat apa?",
+  [
+   "Lewat mana uangnya bergerak, juta rupiah: uang masuk terbesar: mobile Rp6.266,7 juta; transfer Rp3.741,1 juta; teller Rp3.281,8 juta; qris Rp906,4 juta; atm Rp340,8 juta.",
+   "Lewat mana uangnya bergerak, juta rupiah: uang masuk mobile itu 43% dari jumlah semuanya, Rp14.536,7 juta.",
+   "Lewat mana uangnya bergerak, juta rupiah: uang keluar terbesar: mobile Rp6.329,9 juta; atm Rp3.124,7 juta; transfer Rp1.524,6 juta; qris Rp1.328,6 juta; teller Rp1.240,8 juta.",
+   "Lewat mana uangnya bergerak, juta rupiah: uang keluar mobile itu 47% dari jumlah semuanya, Rp13.548,6 juta."
+  ]
+ ]
+]
