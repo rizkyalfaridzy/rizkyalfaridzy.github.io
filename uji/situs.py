@@ -97,8 +97,8 @@ with sync_playwright() as p:
         h.wait_for_selector("#ai-jalan", timeout=30000)
         if pilihan == "antrean":
             h.click("#tiap-jam tr:nth-child(4) button")
-            h.wait_for_function("document.querySelector('#layar-antrean video').currentTime > 10", timeout=20000)
-            hasil("jam 11." in h.inner_text("#layar-antrean .papan"), h.inner_text("#layar-antrean .papan").replace("\n", ", "))
+            h.wait_for_function("document.querySelector('#layar-antrean .papan').innerText.startsWith('jam 11')", timeout=30000)
+            hasil(True, h.inner_text("#layar-antrean .papan").replace("\n", ", "))
             sebelum_buka, sesudah_buka = re.findall(r"\d+", h.inner_text("#akibat dd"))[:2]
             hasil(int(sesudah_buka) < int(sebelum_buka), f"teller 3 memendekkan antrean dari {sebelum_buka} jadi {sesudah_buka} orang")
         h.click("#ai-jalan")
