@@ -35,6 +35,15 @@ Satu gambar butuh sekitar setengah menit di komputer 4 inti, jadi sebaiknya diba
 
 Untuk video antrean, orang-orangnya dari [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), dengan lisensi MIT. `orang.py` membekukan tiap orang dalam beberapa sikap.
 
+## Seteliti apa
+
+| Video | Hasilnya |
+|---|---|
+| Kebun sawit | 128 pohon yang ada terlihat semua, dan 8 titik yang kosong atau pohonnya mati ketahuan semua |
+| Antrean bank | Di 81% menit jumlahnya sama persis dengan yang sebenarnya, dan di 96% menit melesetnya paling banyak satu orang |
+
+Yang luput di antrean biasanya orang yang kepalanya tertutup orang di depannya.
+
 ## Batasnya
 
 Modelnya belajar dari gambar buatan komputer. Untuk kebun atau kantor sungguhan, modelnya harus dilatih lagi dengan foto dari tempat itu.
