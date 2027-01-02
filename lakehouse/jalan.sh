@@ -77,6 +77,7 @@ nyala() {
 ai() {
   kata "Menyalakan asisten. Yang pertama kali mengambil modelnya dulu, 2,7 GB."
   dc --profile ai up --detach --quiet-pull asisten
+  tunggu_sehat asisten 90
   # shellcheck disable=SC1091
   . ./.env
   echo "Buka $ALAMAT/#tanya"
@@ -124,6 +125,18 @@ tunggu_selesai() {
   done
   echo "$1 belum selesai setelah $((i * 3)) detik"
   dc logs --tail 20 "$1"
+  return 1
+}
+
+# Menyala belum tentu siap menjawab, jadi ditunggu sampai pemeriksa kesehatannya bilang sehat.
+tunggu_sehat() {
+  local i
+  for i in $(seq 1 "$2"); do
+    [ "$(docker inspect --format '{{.State.Health.Status}}' "$(dc --profile "*" ps --quiet "$1")")" = healthy ] && return 0
+    sleep 1
+  done
+  echo "$1 belum sehat setelah $i detik"
+  dc --profile "*" logs --tail 20 "$1"
   return 1
 }
 
