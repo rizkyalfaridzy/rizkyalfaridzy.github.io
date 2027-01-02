@@ -42,6 +42,17 @@ with sync_playwright() as p:
     h.wait_for_selector("#titip-jadi:not([hidden])")
     hasil("Penguji" in h.inner_text("#titip-jadi"), h.inner_text("#titip-bukti"))
 
+    h.evaluate("document.querySelector('#dermaga').scrollIntoView()")
+    h.wait_for_selector(".lawan")
+    h.evaluate("Cerita.buka(4)")
+    h.click(".lawan [data-k=postgres]")
+    h.click("#aksi button")
+    h.wait_for_selector("#akhir .simpulan")
+    kartu = h.inner_text("#kiri").replace("\n", ", ")
+    hasil("PostgreSQL" in kartu and "byte" in kartu, kartu)
+    h.click("#jejer [data-k=netezza][data-i='1']")
+    hasil("92 hari" in h.inner_text("#jejer-isi"), "tabel perbandingannya bisa diklik")
+
     h.evaluate("document.querySelector('#meja').scrollIntoView()")
     h.wait_for_timeout(3000)
     sebelum, mulai = diunduh[0], time.time()

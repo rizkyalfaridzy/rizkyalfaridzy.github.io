@@ -1,0 +1,253 @@
+{
+ "kapan": "2027-01-02T15:59+00:00",
+ "mesin": {
+  "inti": 4,
+  "memori_gb": 16,
+  "cpu": "x86_64"
+ },
+ "orang": 120001,
+ "transaksi": 10000000,
+ "versi": {
+  "postgres": "19.0",
+  "clickhouse": "26.12.15.4",
+  "duckdb": "2.0.1",
+  "spark": "4.1.4",
+  "iceberg": "1.12.0"
+ },
+ "folder": {
+  "besar": {
+   "byte": 89360859,
+   "hitung_ms": 60.2,
+   "jumlah": 3504922649000
+  }
+ },
+ "postgres": {
+  "listrik": {
+   "waktu_ditulis": {
+    "sekali": 0,
+    "dobel": 0
+   },
+   "sesudah_mati": {
+    "sekali": 0,
+    "dobel": 0
+   },
+   "diulang": {
+    "sekali": 120001,
+    "dobel": 0
+   }
+  },
+  "kemarin": {
+   "galat": "syntax error at or near \"SYSTEM_TIME\""
+  },
+  "satu": {
+   "ms": 0.38,
+   "byte": 29056,
+   "byte_berikutnya": 112
+  },
+  "kolom": {
+   "ms": 1.06,
+   "ditulis_ulang": false,
+   "baris": [
+    [
+     220001,
+     null
+    ],
+    [
+     220002,
+     "HP"
+    ]
+   ]
+  },
+  "cabang": {
+   "ms": 69.98,
+   "byte": 8921088,
+   "galat": "source database \"bank\" is being accessed by other users"
+  },
+  "hapus": {
+   "dibatalkan_sebelum_commit": 120002,
+   "sesudah_commit": 0
+  },
+  "besar": {
+   "muat_ms": 20657.76,
+   "byte": 823820288,
+   "hitung_ms": 641.4,
+   "jumlah": 3504922649000
+  }
+ },
+ "clickhouse": {
+  "listrik": {
+   "sempat_dimatikan": true,
+   "waktu_ditulis": {
+    "sekali": 0,
+    "dobel": 0
+   },
+   "sesudah_mati": {
+    "sekali": 0,
+    "dobel": 0
+   },
+   "cara_lama_waktu_mati": {
+    "sekali": 20001,
+    "dobel": 0
+   },
+   "cara_lama_akhirnya": {
+    "sekali": 120001,
+    "dobel": 0
+   }
+  },
+  "kemarin": {
+   "galat": "Syntax error: failed at position 37 (SYSTEM_TIME) (line 1, col 37): SYSTEM_TIME AS OF '2026-12-31 10:00'"
+  },
+  "satu": {
+   "ms": 3.93,
+   "byte": 1275
+  },
+  "kolom": {
+   "ms": 4.1,
+   "ditulis_ulang": false,
+   "baris": [
+    [
+     220001,
+     null
+    ],
+    [
+     220002,
+     "HP"
+    ]
+   ]
+  },
+  "cabang": {
+   "ms": 15.83,
+   "byte": 126976,
+   "utama_tidak_berubah": true,
+   "tukar_ms": 1.15,
+   "tertukar": true
+  },
+  "hapus": {
+   "tanpa_syarat": "Syntax error: failed at position 21 (end of query): . Expected one of: token, Dot, ON, IN PARTITION, WHERE. (SYNTAX_ERROR) (version 26.12.15.4 (official build)) (for url http://127.0.0.1:18491)",
+   "sesudah": 0,
+   "masih_terbaca": 120002,
+   "sesudah_dirapikan": 0
+  },
+  "besar": {
+   "muat_ms": 3661.45,
+   "byte": 94772165,
+   "hitung_ms": 51.1,
+   "jumlah": 3504922649000
+  }
+ },
+ "duckdb": {
+  "listrik": {
+   "sesudah_mati": {
+    "sekali": 0,
+    "dobel": 0
+   },
+   "diulang": {
+    "sekali": 120001,
+    "dobel": 0
+   }
+  },
+  "kemarin": {
+   "galat": "Binder Error: Catalog type does not support time travel"
+  },
+  "satu": {
+   "ms": 0.97,
+   "byte": 182
+  },
+  "kolom": {
+   "ms": 1.33,
+   "ditulis_ulang": false,
+   "baris": [
+    [
+     220001,
+     null
+    ],
+    [
+     220002,
+     "HP"
+    ]
+   ]
+  },
+  "cabang": {
+   "ms": 84.49,
+   "byte": 1847296
+  },
+  "alat": {
+   "galat": "IO Error: Could not set lock on file \"/bank.duckdb\": Conflicting lock is held in /opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13 (PID 2734)"
+  },
+  "hapus": {
+   "sesudah_commit": 0,
+   "galat": "TransactionContext Error: cannot rollback - no transaction is active"
+  },
+  "besar": {
+   "muat_ms": 3093.3,
+   "byte": 117452800,
+   "hitung_ms": 75.1,
+   "jumlah": 3504922649000
+  }
+ },
+ "lakehouse": {
+  "listrik": {
+   "sempat_dimatikan": true,
+   "berkas_tidak_dipakai": 4,
+   "sesudah_mati": {
+    "sekali": 0,
+    "dobel": 0
+   },
+   "diulang": {
+    "sekali": 120001,
+    "dobel": 0
+   }
+  },
+  "kemarin": {
+   "ms": 132.0,
+   "sama_dengan_waktu_itu": true
+  },
+  "satu": {
+   "ms": 280.25,
+   "byte": 2478,
+   "berkas": [
+    ".parquet",
+    ".puffin"
+   ]
+  },
+  "kolom": {
+   "ms": 45.83,
+   "ditulis_ulang": false,
+   "baris": [
+    [
+     220001,
+     null
+    ],
+    [
+     220002,
+     "HP"
+    ]
+   ]
+  },
+  "cabang": {
+   "ms": 66.17,
+   "byte": 0,
+   "utama_tidak_berubah": true
+  },
+  "hapus": {
+   "sesudah": 0,
+   "kembali": true,
+   "ms": 48.84
+  },
+  "alat": {
+   "spark": "885515591000",
+   "duckdb": "885515591000",
+   "clickhouse": "885515591000"
+  },
+  "besar": {
+   "muat_ms": 7928.78,
+   "byte": 89774064,
+   "hitung_ms": {
+    "spark": 633.9,
+    "duckdb": 72.2,
+    "clickhouse": 233.2
+   },
+   "jumlah": 3504922649000
+  }
+ }
+}

@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
 <link rel="preload" href="huruf/mona.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="gaya.css">
+<link rel="stylesheet" href="gaya.css?v=4c57748c">
 </head>
 <body>
 <img id="diam" src="gambar/diam.webp" alt="Rumah kaca di tepi danau waktu senja">
@@ -76,6 +76,27 @@
 
 <section id="fajar" data-jam="05.20"><div class="bawah"><h2 id="fajar-judul">Uangnya masih utuh.</h2><p class="tanya" id="fajar-isi">Kejadian seperti tadi bisa menimpa bank, pabrik, sampai pengelola jalan tol, dan cara mengatasinya sama. Di bawah ini saya tunjukkan sistem di belakangnya.</p></div></section>
 
+<section id="banding" class="kertasnya" data-jam="07.10">
+  <h2>Bagaimana kalau pakai database lain?</h2>
+  <p class="antar">Folder biasa memang lawan yang terlalu mudah. Jadi kejadian yang sama saya jalankan juga di DuckDB, ClickHouse, dan PostgreSQL versi terbaru. Netezza berbayar, jadi isinya saya ambil dari dokumentasi IBM. Klik salah satu kotaknya untuk melihat apa yang terjadi.</p>
+  <p class="jejer-arti" id="jejer-arti"></p>
+  <div class="jejer-bungkus"><table class="jejer" id="jejer"></table></div>
+  <div class="jejer-isi" id="jejer-isi" aria-live="polite"></div>
+  <h3 class="anak">Soal cepat dan hemat, ceritanya lain.</h3>
+  <p class="antar">Lakehouse tidak selalu menang. Untuk mengubah satu baris, database biasa jauh lebih cepat. Untuk menjumlah jutaan baris, hasilnya tergantung alat apa yang dipakai membacanya.</p>
+  <div class="jejer-ukur" id="jejer-ukur"></div>
+  <h3 class="anak">Jadi pakai yang mana?</h3>
+  <p class="antar">Tidak harus pilih satu. Di sistem yang saya buat di bawah ini, empat yang pertama dipakai bersama, masing-masing sesuai keahliannya.</p>
+  <dl class="riwayat pakai">
+    <div><dt>PostgreSQL</dt><dd>Mencatat setoran dan penarikan di aplikasi, satu per satu, saat itu juga.</dd></div>
+    <div><dt>Lakehouse</dt><dd>Menyimpan semua datanya sekali, lengkap dengan riwayatnya, dan dibaca semua alat yang lain.</dd></div>
+    <div><dt>ClickHouse</dt><dd>Menjawab dashboard yang dibuka banyak orang, dalam hitungan milidetik.</dd></div>
+    <div><dt>DuckDB</dt><dd>Mengolah data di laptop, atau di browser seperti di bawah nanti, tanpa server.</dd></div>
+    <div><dt>Netezza</dt><dd>Tetap berguna kalau kantornya sudah punya. Sekarang Netezza juga bisa membaca dan menulis tabel Iceberg, jadi pindahnya bisa sedikit demi sedikit.</dd></div>
+  </dl>
+  <p class="catatan-kaki"><span id="jejer-kapan"></span> Kode ujinya bisa dibaca dan dijalankan sendiri: <a href="https://github.com/rizkyalfaridzy/rizkyalfaridzy.github.io/blob/main/banding/uji.py">uji.py</a> dan <a href="https://github.com/rizkyalfaridzy/rizkyalfaridzy.github.io/blob/main/banding/hasil.json">hasil mentahnya</a>.</p>
+</section>
+
 <section id="denah" class="kertasnya" data-jam="08.00">
   <h2>Begini sistemnya disusun.</h2>
   <p class="antar">Ikuti titik jingga: satu transaksi masuk dari kiri, diolah, lalu muncul sebagai angka di dashboard. Klik salah satu alat untuk melihat cara kerjanya.</p>
@@ -134,15 +155,17 @@
 </section>
 </main>
 
-<script src="mesin/film.js"></script>
-<script src="mesin/suara.js"></script>
-<script src="mesin/gudang.js" defer></script>
-<script src="mesin/lab.js" defer></script>
-<script src="mesin/mesin.js" defer></script>
-<script src="mesin/denah.js" defer></script>
-<script src="mesin/jalur.js" defer></script>
-<script src="mesin/meja.js" defer></script>
-<script src="mesin/ramal.js" defer></script>
-<script src="mesin/halaman.js" defer></script>
+<script src="mesin/film.js?v=c8f84ea7"></script>
+<script src="mesin/suara.js?v=2a168301"></script>
+<script src="mesin/gudang.js?v=914bf356" defer></script>
+<script src="mesin/banding.js?v=8263d34b" defer></script>
+<script src="mesin/lab.js?v=bb734233" defer></script>
+<script src="mesin/mesin.js?v=0b666d28" defer></script>
+<script src="mesin/jejer.js?v=79d3a1ff" defer></script>
+<script src="mesin/denah.js?v=51705bf5" defer></script>
+<script src="mesin/jalur.js?v=591a1194" defer></script>
+<script src="mesin/meja.js?v=b2f2c548" defer></script>
+<script src="mesin/ramal.js?v=1610b023" defer></script>
+<script src="mesin/halaman.js?v=22074e3d" defer></script>
 </body>
 </html>

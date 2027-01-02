@@ -1,0 +1,4 @@
+<clickhouse>
+  <!-- supaya ClickHouse boleh membaca folder tabel Iceberg yang ditulis Spark -->
+  <user_files_path from_env="KERJA"/>
+</clickhouse>

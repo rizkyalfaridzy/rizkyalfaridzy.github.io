@@ -9,16 +9,18 @@ permissions:
 jobs:
   buka:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - name: Tunggu versi ini tayang
         run: |
-          for i in $(seq 1 40); do
-            curl -fsS "https://rizkyalfaridzy.github.io/mesin/meja.js?$RANDOM" | cmp -s - mesin/meja.js && curl -fsS "https://rizkyalfaridzy.github.io/index.html?$RANDOM" | cmp -s - index.html && exit 0
-            sleep 10
+          for f in $(git ls-files index.html gaya.css mesin meja ramal); do
+            for i in $(seq 1 60); do
+              curl -fsS "https://rizkyalfaridzy.github.io/$f" | cmp -s - "$f" && break
+              [ "$i" = 60 ] && { echo "$f belum tayang"; exit 1; }
+              sleep 10
+            done
           done
-          echo "belum tayang setelah $((i * 10)) detik"; exit 1
       - name: Buka seperti pengunjung
         run: |
           pip install --quiet playwright==1.58.0
