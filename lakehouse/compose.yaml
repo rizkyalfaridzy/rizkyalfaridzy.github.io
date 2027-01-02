@@ -71,6 +71,7 @@ volumes:
   kunci-ca: {}
   model: {}
   jenkins: {}
+  kunci-wireguard: {}
 
 services:
   # ---------------------------------------------------------------- pondasi
@@ -629,3 +630,36 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     networks: [pintu, aplikasi, kind]
     mem_limit: 1100m
+
+  # ---------------------------------------------------------------- terowongan untuk admin, ./jalan.sh terowongan
+  wireguard:
+    <<: *dasar
+    build: {context: ., dockerfile: jaringan/Dockerfile}
+    image: rumah/wireguard
+    command: [pintu]
+    profiles: [terowongan]
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun]
+    sysctls: {net.ipv4.ip_forward: "1"}
+    volumes: [kunci-wireguard:/kunci]
+    networks: [pintu, aplikasi]
+    ports: ["51820:51820/udp"]
+    mem_limit: 64m
+    depends_on:
+      trino: {condition: service_healthy}
+      keycloak: {condition: service_healthy}
+
+  # contoh laptop admin: di luar, cuma kenal halaman pintu
+  laptop-admin:
+    <<: *dasar
+    image: rumah/wireguard
+    command: [admin]
+    profiles: [terowongan]
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]
+    devices: [/dev/net/tun]
+    volumes: [kunci-wireguard:/kunci]
+    networks: [pintu]
+    mem_limit: 64m
+    depends_on: [wireguard]

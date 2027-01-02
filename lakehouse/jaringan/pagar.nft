@@ -1,0 +1,37 @@
+#!/usr/sbin/nft -f
+# Pagar di server. Yang tidak disebut di sini, ditolak dan dicatat.
+# Dipasang dengan: sudo nft -f jaringan/pagar.nft
+#
+# author: Rizky Alfaridzy
+
+table inet pagar
+delete table inet pagar
+
+table inet pagar {
+  # alamat yang mengetuk terlalu sering ditahan satu jam
+  set nakal {
+    type ipv4_addr
+    flags dynamic, timeout
+    timeout 1h
+  }
+
+  chain masuk {
+    type filter hook input priority filter; policy drop;
+
+    ct state vmap { invalid : drop, established : accept, related : accept }
+    iif lo accept
+    ip saddr @nakal drop
+    ct state new limit rate over 200/second burst 400 packets add @nakal { ip saddr } drop
+
+    icmp type echo-request limit rate 5/second accept
+    icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept
+
+    tcp dport 443 accept comment "satu-satunya pintu untuk orang"
+    udp dport 51820 accept comment "WireGuard"
+    iifname "wg0" tcp dport 22 accept comment "admin masuk ke server cuma lewat terowongan"
+
+    limit rate 10/minute log prefix "pagar menolak: "
+  }
+
+  # lalu lintas antar-container diatur Docker lewat tiga jaringannya, atau NetworkPolicy di Kubernetes
+}

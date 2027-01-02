@@ -3,3 +3,6 @@ misconfigurations:
   - id: KSV-0056
     paths: [kubernetes/hak_jenkins.yaml]
     statement: Jenkins memang harus memasang Service. Aturan jaringannya dipasang klaster.sh, jadi tidak bisa diubah dari jalur naik.
+  - id: DS-0002
+    paths: [jaringan/Dockerfile]
+    statement: WireGuard mengatur jaringan, jadi harus root. Haknya dibatasi NET_ADMIN saja di compose.yaml.

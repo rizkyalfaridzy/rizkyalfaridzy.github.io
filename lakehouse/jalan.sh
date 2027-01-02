@@ -168,6 +168,7 @@ bantuan() {
 ./jalan.sh ganggu             mematikan alatnya satu per satu, lalu memastikan tidak ada uang yang hilang
 ./jalan.sh ai                 menyalakan asisten AI lokal yang membaca dashboard
 ./jalan.sh bengkel            menyalakan Jenkins dan Kubernetes, tempat versi baru diuji
+./jalan.sh terowongan         membuktikan admin bisa masuk lewat WireGuard, dan yang lain tidak
 ./jalan.sh sql trino          bertanya langsung (trino, clickhouse, spark, postgres)
 ./jalan.sh catatan flink-jobmanager   melihat catatan satu alat
 ./jalan.sh padam              mematikan, datanya tetap ada
@@ -181,17 +182,18 @@ case "${1:-bantuan}" in
   nyala) nyala ;;
   ai) ai ;;
   bengkel) siapkan; bengkel ;;
+  terowongan) dc --profile terowongan up --detach --build --quiet-pull wireguard laptop-admin && ./uji/terowongan.sh ;;
   akun) akun ;;
   cek) ./uji/cek.sh && python3 uji/masuk.py ;;
   ganggu) ./uji/ganggu.sh ;;
   sql) shift; sql "$@" ;;
   catatan) dc logs --tail 100 --follow "${2:?sebutkan nama alatnya}" ;;
   padam)
-    dc --profile ai --profile bengkel stop
+    dc --profile ai --profile bengkel --profile terowongan stop
     docker stop rumah-control-plane rumah-registri 2>/dev/null || true
     ;;
   hapus)
-    dc --profile ai --profile bengkel down --volumes --remove-orphans
+    dc --profile ai --profile bengkel --profile terowongan down --volumes --remove-orphans
     docker rm --force --volumes rumah-control-plane rumah-registri 2>/dev/null || true
     docker run --rm -v "$PWD/nas:/nas" alpine:3.23 sh -c 'rm -rf /nas/* /nas/.[!.]*'
     rm -rf .env rahasia

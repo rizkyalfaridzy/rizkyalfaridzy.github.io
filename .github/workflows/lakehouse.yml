@@ -29,6 +29,10 @@ jobs:
       - name: Periksa dari ujung ke ujung
         timeout-minutes: 12
         run: ./jalan.sh cek
+      - name: Terowongan dan pagar
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 5
+        run: ./jalan.sh terowongan
       - name: Asisten AI lokal
         if: always() && steps.nyala.outcome == 'success'
         timeout-minutes: 20
@@ -49,4 +53,4 @@ jobs:
         if: failure() || cancelled()
         run: |
           docker compose ps --all
-          for s in $(docker compose ps --all --services); do echo "::group::$s"; docker compose logs --no-color --tail 60 "$s"; echo "::endgroup::"; done
+          for s in $(docker compose --profile ai --profile terowongan ps --all --services); do echo "::group::$s"; docker compose --profile ai --profile terowongan logs --no-color --tail 60 "$s"; echo "::endgroup::"; done
