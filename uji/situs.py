@@ -77,6 +77,29 @@ with sync_playwright() as p:
         jalankan()
         hasil("Selesai dalam" in h.inner_text("#meja-layar"), "PySpark jalan")
         h.screenshot(path=str(POTRET / "spark.png"))
+
+    h.evaluate("document.querySelector('#kamera').scrollIntoView()")
+    h.wait_for_selector("#hilang li", timeout=30000)
+    hasil("8 yang hilang" in h.inner_text("#temuan"), h.inner_text("#temuan"))
+    h.click("#hilang li:nth-child(3) button")
+    h.wait_for_selector("#layar-kebun .periksa:not([hidden])")
+    h.wait_for_timeout(2500)
+    detik = h.evaluate("document.querySelector('#layar-kebun video').currentTime")
+    tertulis = float(h.inner_text("#hilang .terbuka span").split()[-1].replace(",", "."))
+    hasil(abs(detik - tertulis) < 0.2, f"barisnya membuka videonya di detik {detik:.1f}")
+    for pilihan, harus in (("kebun", "128 pohon"), ("antrean", "sama dengan hitungan")):
+        tombol = h.query_selector(f"#pilih-kamera [data-k={pilihan}]")
+        if not tombol:
+            continue
+        if tombol.get_attribute("aria-selected") != "true":
+            tombol.click()
+        h.wait_for_selector("#ai-jalan", timeout=30000)
+        h.click("#ai-jalan")
+        h.wait_for_function("/^Selesai|belum bisa/.test(document.querySelector('#ai-kabar').textContent)", timeout=300000)
+        kata = h.inner_text("#ai-kabar")
+        hasil(harus in kata, kata)
+        h.screenshot(path=str(POTRET / f"{pilihan}.png"))
+
     print(f"  diunduh halaman ini {sebelum / 1e6:.1f} MB")
     hasil(not salah, "tidak ada galat" if not salah else "; ".join(salah[:6]))
     b.close()

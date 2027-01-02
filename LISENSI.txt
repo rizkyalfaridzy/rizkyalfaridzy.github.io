@@ -7,9 +7,12 @@ hyparquet           Hyperparam                    MIT
 hyparquet-writer    Hyperparam                    MIT
 squirreling         Hyperparam                    MIT
 fzstd               Arjun Barrett                 MIT
+Rocketbox           Microsoft                     MIT
+ONNX Runtime        Microsoft                     MIT
 
 icebird dan kawan-kawannya ada di dalam mesin/gudang.js, dibungkus jadi satu berkas.
+Rocketbox dipakai untuk orang-orang di video antrean bank. ONNX Runtime diunduh dari jsDelivr waktu modelnya dijalankan.
 Teks lengkap lisensi MIT: https://opensource.org/license/mit
 Teks lengkap SIL OFL 1.1: https://openfontlicense.org
 
-Gambar danau dan rumahnya dirender sendiri dengan Blender. Semua suaranya dibuat dari rumus.
+Gambar danau dan rumahnya, kebun sawit, dan kantor bank di videonya dirender sendiri dengan Blender. Semua suaranya dibuat dari rumus.

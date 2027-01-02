@@ -2,7 +2,7 @@ name: Situs
 on:
   push:
     branches: [main]
-    paths: ["index.html", "gaya.css", "mesin/**", "meja/**", "ramal/**", "gambar/**", "uji/situs.py", ".github/workflows/situs.yml"]
+    paths: ["index.html", "gaya.css", "mesin/**", "meja/**", "ramal/**", "gambar/**", "kamera/**", "uji/situs.py", ".github/workflows/situs.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Tunggu versi ini tayang
         run: |
-          for f in $(git ls-files index.html gaya.css mesin meja ramal); do
+          for f in $(git ls-files index.html gaya.css mesin meja ramal kamera/*.json kamera/*.onnx kamera/video); do
             for i in $(seq 1 60); do
               curl -fsS "https://rizkyalfaridzy.github.io/$f" | cmp -s - "$f" && break
               [ "$i" = 60 ] && { echo "$f belum tayang"; exit 1; }
