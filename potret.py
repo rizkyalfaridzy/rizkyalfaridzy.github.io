@@ -4,7 +4,9 @@ A, S = os.environ['ALAMAT'], os.environ['SANDI_DEMO']
 def masuk(b, akun, w=1440, h=900):
     k = b.new_context(ignore_https_errors=True, viewport={'width': w, 'height': h}, device_scale_factor=1.5, locale='id-ID', timezone_id='Asia/Jakarta'); p = k.new_page()
     p.goto(A + '/oauth2/start?rd=/', wait_until='domcontentloaded'); p.wait_for_selector('#username'); p.fill('#username', akun); p.fill('#password', S); p.click('#kc-login'); p.wait_for_timeout(2500); return p
-def jepret(p, nama, **k): p.screenshot(path=f'hasil/{nama}.jpg', type='jpeg', quality=88, **k); print('ok', nama, p.url, flush=True)
+def jepret(p, nama, **k):
+    if k.get('full_page'): p.evaluate('window.scrollTo(0,0)'); p.wait_for_timeout(300)
+    p.screenshot(path=f'hasil/{nama}.jpg', type='jpeg', quality=88, **k); print('ok', nama, p.url, flush=True)
 def coba(f):
     try: f()
     except Exception: print('gagal', f.__name__, traceback.format_exc()[-700:], flush=True)
@@ -40,7 +42,7 @@ with sync_playwright() as pw:
         jepret(dewi, 'coba', full_page=True); print(dewi.inner_text('main')[:600])
     def catatan(): dewi.goto(A + '/#catatan'); dewi.wait_for_timeout(4000); jepret(dewi, 'catatan')
     def tanya():
-        sari.goto(A + '/#tanya'); sari.wait_for_timeout(3000); t = sari.query_selector('textarea, input[type=text]'); t.fill('Kota mana yang simpanannya paling besar?'); sari.keyboard.press('Enter'); sari.wait_for_timeout(1500); x = sari.query_selector('button:has-text("Tanya")'); x and x.is_enabled() and x.click(); sari.wait_for_selector('.jawaban', timeout=150000); r = sari.query_selector('.tautkan'); r and r.click(); sari.wait_for_timeout(800); jepret(sari, 'tanya', full_page=True); print(sari.inner_text('main')[:900])
+        sari.goto(A + '/#tanya'); sari.wait_for_timeout(3000); t = sari.wait_for_selector('#t:not([disabled])', timeout=60000); t.fill('Kota mana yang simpanannya paling besar?'); sari.keyboard.press('Enter'); sari.wait_for_selector('.jawaban', timeout=150000); r = sari.query_selector('.tautkan'); r and r.click(); sari.wait_for_timeout(800); jepret(sari, 'tanya', full_page=True); print(sari.inner_text('main')[:900])
     def mlflow():
         dewi.goto(A + '/mlflow/#/models'); dewi.wait_for_timeout(6000); dewi.keyboard.press('Escape'); dewi.wait_for_timeout(700)
         for x in dewi.locator('button[aria-label*="lose" i]').all():
@@ -54,5 +56,5 @@ with sync_playwright() as pw:
         for n in (1, 2): dewi.goto(A + f'/jenkins/job/rilis/{n}/'); dewi.wait_for_timeout(6000); jepret(dewi, f'jenkins_{n}'); dewi.goto(A + f'/jenkins/job/rilis/{n}/stages/'); dewi.wait_for_timeout(7000); jepret(dewi, f'jenkins_{n}_tahap')
     def login():
         k = b.new_context(ignore_https_errors=True, viewport={'width': 1440, 'height': 900}, device_scale_factor=1.5); p = k.new_page(); p.goto(A + '/oauth2/start?rd=/'); p.wait_for_timeout(3000); jepret(p, 'keycloak')
-    for f in ([airflow, flink, trino, superset, loket, coba_, catatan, spark, login, mlflow, tanya] if sys.argv[1] == 'utama' else [jenkins]): coba(f)
+    for f in ([airflow, flink, trino, loket, coba_, catatan, spark, login, mlflow, tanya, superset] if sys.argv[1] == 'utama' else [jenkins]): coba(f)
     b.close()
