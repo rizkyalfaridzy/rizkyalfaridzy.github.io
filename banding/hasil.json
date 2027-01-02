@@ -1,5 +1,5 @@
 {
- "kapan": "2027-01-02T15:54+00:00",
+ "kapan": "2027-01-02T15:59+00:00",
  "mesin": {
   "inti": 4,
   "memori_gb": 16,
@@ -17,7 +17,7 @@
  "folder": {
   "besar": {
    "byte": 89360859,
-   "hitung_ms": 59.5,
+   "hitung_ms": 60.2,
    "jumlah": 3504922649000
   }
  },
@@ -40,12 +40,12 @@
    "galat": "syntax error at or near \"SYSTEM_TIME\""
   },
   "satu": {
-   "ms": 5.98,
-   "byte": 31712,
+   "ms": 0.38,
+   "byte": 29056,
    "byte_berikutnya": 112
   },
   "kolom": {
-   "ms": 0.97,
+   "ms": 1.06,
    "ditulis_ulang": false,
    "baris": [
     [
@@ -59,7 +59,7 @@
    ]
   },
   "cabang": {
-   "ms": 207.7,
+   "ms": 69.98,
    "byte": 8921088,
    "galat": "source database \"bank\" is being accessed by other users"
   },
@@ -68,9 +68,9 @@
    "sesudah_commit": 0
   },
   "besar": {
-   "muat_ms": 20636.45,
+   "muat_ms": 20657.76,
    "byte": 823820288,
-   "hitung_ms": 632.1,
+   "hitung_ms": 641.4,
    "jumlah": 3504922649000
   }
  },
@@ -98,11 +98,11 @@
    "galat": "Syntax error: failed at position 37 (SYSTEM_TIME) (line 1, col 37): SYSTEM_TIME AS OF '2026-12-31 10:00'"
   },
   "satu": {
-   "ms": 4.44,
+   "ms": 3.93,
    "byte": 1275
   },
   "kolom": {
-   "ms": 30.1,
+   "ms": 4.1,
    "ditulis_ulang": false,
    "baris": [
     [
@@ -116,10 +116,10 @@
    ]
   },
   "cabang": {
-   "ms": 15.16,
+   "ms": 15.83,
    "byte": 126976,
    "utama_tidak_berubah": true,
-   "tukar_ms": 1.14,
+   "tukar_ms": 1.15,
    "tertukar": true
   },
   "hapus": {
@@ -129,9 +129,9 @@
    "sesudah_dirapikan": 0
   },
   "besar": {
-   "muat_ms": 3609.1,
+   "muat_ms": 3661.45,
    "byte": 94772165,
-   "hitung_ms": 61.9,
+   "hitung_ms": 51.1,
    "jumlah": 3504922649000
   }
  },
@@ -150,11 +150,11 @@
    "galat": "Binder Error: Catalog type does not support time travel"
   },
   "satu": {
-   "ms": 1.11,
-   "byte": 179
+   "ms": 0.97,
+   "byte": 182
   },
   "kolom": {
-   "ms": 1.06,
+   "ms": 1.33,
    "ditulis_ulang": false,
    "baris": [
     [
@@ -168,20 +168,20 @@
    ]
   },
   "cabang": {
-   "ms": 92.8,
+   "ms": 84.49,
    "byte": 1847296
   },
   "alat": {
-   "galat": "IO Error: Could not set lock on file \"/bank.duckdb\": Conflicting lock is held in /opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13 (PID 2745)"
+   "galat": "IO Error: Could not set lock on file \"/bank.duckdb\": Conflicting lock is held in /opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13 (PID 2734)"
   },
   "hapus": {
    "sesudah_commit": 0,
    "galat": "TransactionContext Error: cannot rollback - no transaction is active"
   },
   "besar": {
-   "muat_ms": 3933.23,
-   "byte": 117977088,
-   "hitung_ms": 74.5,
+   "muat_ms": 3093.3,
+   "byte": 117452800,
+   "hitung_ms": 75.1,
    "jumlah": 3504922649000
   }
  },
@@ -199,11 +199,11 @@
    }
   },
   "kemarin": {
-   "ms": 132.7,
+   "ms": 132.0,
    "sama_dengan_waktu_itu": true
   },
   "satu": {
-   "ms": 314.01,
+   "ms": 280.25,
    "byte": 2478,
    "berkas": [
     ".parquet",
@@ -211,7 +211,7 @@
    ]
   },
   "kolom": {
-   "ms": 50.81,
+   "ms": 45.83,
    "ditulis_ulang": false,
    "baris": [
     [
@@ -225,27 +225,27 @@
    ]
   },
   "cabang": {
-   "ms": 87.52,
+   "ms": 66.17,
    "byte": 0,
    "utama_tidak_berubah": true
   },
   "hapus": {
    "sesudah": 0,
    "kembali": true,
-   "ms": 50.68
+   "ms": 48.84
   },
   "alat": {
-   "spark": "885515584000",
-   "duckdb": "885515584000",
-   "clickhouse": "885515584000"
+   "spark": "885515591000",
+   "duckdb": "885515591000",
+   "clickhouse": "885515591000"
   },
   "besar": {
-   "muat_ms": 7923.03,
-   "byte": 89774065,
+   "muat_ms": 7928.78,
+   "byte": 89774064,
    "hitung_ms": {
-    "spark": 684.3,
-    "duckdb": 78.3,
-    "clickhouse": 228.2
+    "spark": 633.9,
+    "duckdb": 72.2,
+    "clickhouse": 233.2
    },
    "jumlah": 3504922649000
   }

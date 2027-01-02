@@ -333,10 +333,13 @@ services:
     mem_limit: 1400m
     ulimits: {nofile: {soft: 65536, hard: 65536}}
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
-      interval: 5s
-      start_period: 40s
-      retries: 30
+      # imagenya cuma berisi ClickHouse, tanpa wget dan shell. Nama dan sandinya dibaca dari environment
+      test: ["CMD", "clickhouse", "client", "--query", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 3s
+      retries: 20
     depends_on:
       kafka-topik: {condition: service_completed_successfully}
       siapkan-nas: {condition: service_completed_successfully}

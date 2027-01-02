@@ -197,7 +197,7 @@ tunggu_sehat() {
 }
 
 tanya_trino() { dc exec -T trino trino --user "${PENGGUNA:-dbt}" --output-format TSV --execute "$1" 2>/dev/null; }
-tanya_clickhouse() { dc exec -T clickhouse sh -c 'clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "$1"' _ "$1"; }
+tanya_clickhouse() { dc exec -T clickhouse clickhouse client --query "$1"; }
 
 akun() {
   # shellcheck disable=SC1091
@@ -222,7 +222,7 @@ AKUN
 sql() {
   case "${1:-trino}" in
     trino) dc exec trino trino --user "${PENGGUNA:-admin-data}" --catalog rumah ;;
-    clickhouse) dc exec clickhouse sh -c 'clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --database etalase' ;;
+    clickhouse) dc exec clickhouse clickhouse client --database etalase ;;
     spark) dc exec spark /opt/spark/bin/spark-sql --master 'local[1]' --conf spark.ui.enabled=false ;;
     postgres) dc exec postgres psql -U postgres "${2:-loket}" ;;
     *) echo "pilihannya: trino, clickhouse, spark, postgres"; return 1 ;;

@@ -60,6 +60,7 @@ def susun(h: dict) -> dict:
     ubah_satu = "UPDATE tabungan SET saldo = 7777000\nWHERE nomor = 150123"
     lalu = "SELECT sum(saldo) FROM tabungan\nFOR SYSTEM_TIME AS OF '2026-12-31 10:00'"
     kolom = "ALTER TABLE tabungan ADD COLUMN perangkat"
+    ulang = "Perubahan yang terputus tadi dibatalkan sendiri, jadi tinggal diulang. Semua dapat, masing-masing sekali."
 
     isi = {
         "folder": [
@@ -68,19 +69,19 @@ def susun(h: dict) -> dict:
             kejadian(TIDAK, "Hilang", "Berkasnya sudah tidak ada. Yang kembali cuma yang sempat ikut backup."),
             kejadian(SYARAT, "Disalin dulu", "Semua berkasnya disalin dulu ke folder lain, dan salinannya gampang tertukar."),
             kejadian(TIDAK, "Ditulis ulang", "Satu berkas berisi 10.000 orang harus ditulis ulang demi satu baris."),
-            kejadian(TIDAK, "Jadi tidak sama", "Berkas lama punya 4 kolom, yang baru punya 5. Supaya sama, semuanya harus ditulis ulang."),
+            kejadian(TIDAK, "Kolomnya beda", "Berkas lama punya 4 kolom, yang baru punya 5. Supaya sama, semuanya harus ditulis ulang."),
             kejadian(SYARAT, "Banyak salinan", "Parquet bisa dibaca hampir semua alat. Masalahnya, tidak ada yang menjaga kalau berkasnya dibaca waktu sedang ditulis, "
                      "jadi tiap tim biasanya menyimpan salinan sendiri."),
         ],
         "duckdb": [
             kejadian(AMAN, "Batal semua", "Programnya dimatikan paksa sebelum selesai. Begitu dibuka lagi, tidak ada satu orang pun yang telanjur dapat bonus.",
-                     f"BEGIN;\n{ubah_semua}", padam=0),
+                     f"BEGIN;\n{ubah_semua}", padam=0, ulang=ulang),
             kejadian(TIDAK, "Tidak disimpan", "Tabel aslinya tidak menyimpan versi lama. Bisa kalau DuckDB dipakai untuk membaca tabel Iceberg atau DuckLake.",
                      "SELECT sum(saldo) FROM tabungan\nAT (TIMESTAMP => '2026-12-31 10:00')", dk["kemarin"]["galat"]),
             kejadian(TIDAK, "Hilang", "Begitu tersimpan, tidak bisa dibatalkan. Yang kembali cuma yang sempat ikut backup.",
                      "DELETE FROM tabungan;\nROLLBACK", dk["hapus"]["galat"]),
             kejadian(SYARAT, "Disalin dulu", f"Seluruh isinya disalin ke berkas baru, {ukuran(dk['cabang']['byte'])}. Cepat untuk data kecil, "
-                     "tapi tidak ada perintah untuk menggabungkannya lagi.", "COPY FROM DATABASE bank TO uji"),
+                     "tapi kalau setuju, hasilnya harus ditulis sekali lagi ke tabel aslinya.", "COPY FROM DATABASE bank TO uji"),
             kejadian(AMAN, ukuran(dk["satu"]["byte"]), f"Yang dicatat cuma baris itu. Selesai dalam {lama(dk['satu']['ms'])}.", ubah_satu),
             kejadian(AMAN, "Langsung jadi", f"Selesai dalam {lama(dk['kolom']['ms'])}. Di data lama, kolom barunya kosong.", f"{kolom} VARCHAR"),
             kejadian(SYARAT, "Satu program", "Selama ada yang membukanya untuk menulis, program lain ditolak, termasuk yang cuma mau membaca. "
@@ -92,10 +93,10 @@ def susun(h: dict) -> dict:
                      "Jadi perintahnya jangan diulang, nanti dobel.", "ALTER TABLE tabungan\nUPDATE saldo = saldo + 50000 WHERE 1", padam=kelompok(setengah)),
             kejadian(TIDAK, "Tidak disimpan", "Tabel aslinya tidak menyimpan versi lama. Bisa kalau ClickHouse dipakai untuk membaca tabel Iceberg.",
                      lalu, ch["kemarin"]["galat"].split(" (line")[0]),
-            kejadian(SYARAT, "Masih sempat", "Menghapus tanpa WHERE langsung ditolak. Kalau tetap dipaksa dengan WHERE 1, datanya cuma disembunyikan dan masih bisa "
+            kejadian(SYARAT, "Masih sempat diambil", "Menghapus tanpa WHERE langsung ditolak. Kalau tetap dipaksa dengan WHERE 1, datanya cuma disembunyikan dan masih bisa "
                      "dibaca, sampai ClickHouse merapikan tabelnya. Sesudah itu hilang betulan.",
                      "DELETE FROM tabungan", "Syntax error ... Expected one of: ON, IN PARTITION, WHERE", hapus="Ditolak"),
-            kejadian(AMAN, "Menumpang", f"Salinannya menumpang berkas yang sama, jadi siap dalam {lama(ch['cabang']['ms'])} dan cuma menambah "
+            kejadian(AMAN, "Tanpa menyalin", f"Salinannya menumpang berkas yang sama, jadi siap dalam {lama(ch['cabang']['ms'])} dan cuma menambah "
                      f"{ukuran(ch['cabang']['byte'])}. Kalau setuju, kedua tabelnya tinggal ditukar.",
                      "CREATE TABLE uji CLONE AS tabungan;\nEXCHANGE TABLES tabungan AND uji"),
             kejadian(SYARAT, ukuran(ch["satu"]["byte"]), f"Perintah UPDATE yang baru cuma menulis tambalan kecil, selesai dalam {lama(ch['satu']['ms'])}. "
@@ -106,7 +107,7 @@ def susun(h: dict) -> dict:
         ],
         "postgres": [
             kejadian(AMAN, "Batal semua", "Servernya dimatikan paksa sebelum perubahannya disimpan. Setelah menyala lagi, tidak ada yang berubah.",
-                     f"BEGIN;\n{ubah_semua}", padam=0),
+                     f"BEGIN;\n{ubah_semua}", padam=0, ulang=ulang),
             kejadian(SYARAT, "Lewat backup", "Tidak bisa ditanyakan langsung. Backup-nya harus dipulihkan dulu ke server lain sampai jam yang dicari, "
                      "dan itu cuma bisa kalau catatan transaksinya disimpan dari awal.", lalu, pg["kemarin"]["galat"]),
             kejadian(SYARAT, "Lewat backup", "Sebelum COMMIT masih bisa dibatalkan. Sesudahnya, backup dan catatan transaksinya dipulihkan ke server lain "
@@ -119,7 +120,7 @@ def susun(h: dict) -> dict:
             kejadian(SYARAT, "Lewat servernya", "Semua alat bisa tersambung, tapi harus lewat server yang sama dengan yang sedang melayani teller."),
         ],
         "netezza": [
-            kejadian(AMAN, "Batal semua", "Transaksinya mengikuti aturan ACID: semua perubahannya jadi, atau tidak satu pun.", dok="acid", padam=0),
+            kejadian(AMAN, "Batal semua", "Transaksinya mengikuti aturan ACID: semua perubahannya jadi, atau tidak satu pun.", dok="acid", padam=0, ulang=ulang),
             kejadian(SYARAT, "Kalau dinyalakan", "Punya time travel, tapi bawaannya mati. Harus dinyalakan sebelum kejadian, dan versi lamanya disimpan "
                      "paling lama 92 hari.", dok="waktu"),
             kejadian(SYARAT, "Kalau dinyalakan", "Data yang terhapus bisa diambil lagi lewat time travel, asalkan sudah dinyalakan sebelumnya.", dok="pulih"),
@@ -135,7 +136,7 @@ def susun(h: dict) -> dict:
                      "tidak satu pun berkas itu dipakai.", "UPDATE bank.tabungan SET saldo = saldo + 50000"),
             kejadian(AMAN, "Sebut saja jamnya", "Setiap perubahan disimpan sebagai versi baru, jadi isi jam berapa pun bisa dibaca seperti tabel biasa.",
                      "SELECT sum(saldo) FROM bank.tabungan\nTIMESTAMP AS OF '2026-12-31 10:00'"),
-            kejadian(AMAN, "Dikembalikan", f"Tabelnya diarahkan lagi ke versi sebelum terhapus. Selesai dalam {lama(lk['hapus']['ms'])}, tanpa menyalin apa pun.",
+            kejadian(AMAN, "Bisa dikembalikan", f"Tabelnya diarahkan lagi ke versi sebelum terhapus. Selesai dalam {lama(lk['hapus']['ms'])}, tanpa menyalin apa pun.",
                      "CALL system.rollback_to_snapshot('bank.tabungan', ...)"),
             kejadian(AMAN, "Tanpa menyalin", f"Branch-nya dibuat dalam {lama(lk['cabang']['ms'])} tanpa menyalin data, lalu digabung dengan satu perintah.",
                      "ALTER TABLE bank.tabungan CREATE BRANCH uji"),

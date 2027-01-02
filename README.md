@@ -19,6 +19,7 @@ Ada tiga cara mencobanya, dari yang paling ringan:
 | `ramal/` | Model uang tunai, kartu curian, dan panen sawit, dalam bentuk yang bisa dihitung browser |
 | `mesin/gudang.js` | Tabel Iceberg di browser, memakai pustaka icebird |
 | `mesin/lab.js` | Tujuh kejadian tadi, masing-masing dijalankan di folder biasa dan di Iceberg |
+| `banding/` | Kejadian yang sama, dijalankan sungguhan di DuckDB, ClickHouse, PostgreSQL, dan Iceberg |
 | `mesin/denah.js` | Gambar dan penjelasan tiap alat |
 | `mesin/film.js` | Gambar danau yang cahayanya berubah sesuai jam |
 | `bank/`, `tol/` | Sebelas dashboard |
