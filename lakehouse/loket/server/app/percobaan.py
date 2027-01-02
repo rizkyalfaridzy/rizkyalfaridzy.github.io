@@ -61,17 +61,20 @@ PERCOBAAN = [
     ),
     Percobaan(
         "cabang", "Mencoba perubahan dulu", "branch",
-        "Atasan ingin tahu dampaknya kalau semua saldo naik 10 persen. Kita hitung dulu di branch, yaitu salinan untuk percobaan, "
+        "Biaya admin mau dinaikkan dari Rp10.000 jadi Rp15.000. Kita coba dulu di branch, yaitu salinan untuk percobaan, "
         "lalu digabung kalau sudah yakin. Kalau tabelnya belum ada, jalankan dulu langkah pertama di Salah hapus.",
         [
             Langkah("Buat branch", "Spark", "ALTER TABLE rumah.coba.saldo CREATE OR REPLACE BRANCH uji"),
-            Langkah("Naikkan saldonya di branch", "Spark", "UPDATE rumah.coba.saldo.branch_uji SET saldo = saldo + saldo DIV 10"),
+            Langkah("Potong biayanya di branch", "Spark", "UPDATE rumah.coba.saldo.branch_uji SET saldo = saldo - 15000"),
             Langkah("Bandingkan", "Trino",
                     "SELECT 'data asli' AS tempat, sum(saldo) AS total FROM coba.saldo\nUNION ALL\n"
                     "SELECT 'percobaan', sum(saldo) FROM coba.saldo FOR VERSION AS OF 'uji'",
-                    "Branch-nya ditulis Spark dan dibaca Trino. Data aslinya belum berubah."),
+                    "Branch-nya ditulis Spark dan dibaca Trino. Saldo aslinya belum terpotong."),
+            Langkah("Hitung untung ruginya", "Trino",
+                    "SELECT count(*) * (15000 - 10000) AS tambahan_pemasukan,\n"
+                    "       count_if(saldo < 50000) AS saldo_di_bawah_50_ribu\nFROM coba.saldo FOR VERSION AS OF 'uji'"),
             Langkah("Gabungkan", "Spark", "CALL rumah.system.fast_forward('coba.saldo', 'main', 'uji')",
-                    "Sekarang semua orang melihat angka yang baru."),
+                    "Sekarang biaya yang baru berlaku, dan semua orang melihat saldo yang sudah terpotong."),
             Langkah("Periksa", "Trino", ISI),
         ],
     ),

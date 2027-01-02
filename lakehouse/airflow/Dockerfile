@@ -11,6 +11,10 @@ RUN . /etc/os-release \
     && rm -rf /var/lib/apt/lists/* \
     && install -d -o airflow -g root /opt/rumah
 
+# image Airflow membawa pg_dump versi lama, jadi yang 19 harus ditemukan lebih dulu
+ENV PATH=/usr/lib/postgresql/19/bin:$PATH
+RUN case "$(pg_dump --version)" in *' 19.'*) ;; *) exit 1 ;; esac
+
 USER airflow
 RUN pip install --no-cache-dir \
       "apache-airflow==3.4.1" \

@@ -155,7 +155,7 @@ def percobaan(dewi: Tamu) -> None:
               f"yang terhapus kembali lengkap: {isi['balik', 2]['baris'][0][0]} jadi {isi['balik', 4]['baris'][0][0]} nasabah")
         hasil(isi["acid", 0]["baris"] == isi["acid", 2]["baris"], "penulisan yang gagal tidak meninggalkan bekas")
         total = dict(isi["cabang", 2]["baris"])
-        hasil(total["percobaan"] > total["data asli"],
+        hasil(total["percobaan"] < total["data asli"],
               "di branch {percobaan:,}, sedangkan yang dilihat orang tetap {asli:,}".format(asli=total["data asli"], **total).replace(",", "."))
         hasil(isi["alat", 0]["baris"] == isi["alat", 1]["baris"] == isi["alat", 2]["baris"],
               f"Trino, Spark, dan ClickHouse menjawab sama: {isi['alat', 0]['baris'][0]}")

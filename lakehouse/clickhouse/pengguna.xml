@@ -35,7 +35,7 @@
             <quota>default</quota>
             <grants><query>GRANT SELECT ON etalase.*</query></grants>
         </loket>
-        <!-- ruang coba boleh membaca berkas Iceberg di NAS -->
+        <!-- halaman uji coba boleh membaca berkas Iceberg di NAS -->
         <coba>
             <password from_env="SANDI_CH_COBA"/>
             <networks><ip>::/0</ip></networks>

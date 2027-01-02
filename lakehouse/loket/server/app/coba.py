@@ -1,5 +1,5 @@
 """
-Ruang coba: menjalankan percobaan lakehouse di Trino, Spark, dan ClickHouse yang asli.
+Halaman uji coba: menjalankan percobaan lakehouse di Trino, Spark, dan ClickHouse yang asli.
 Cuma untuk admin data, dan cuma bisa mengubah tabel di skema coba.
 
 author: Rizky Alfaridzy
@@ -44,7 +44,7 @@ async def hidup(_: FastAPI):
     kolam.close()
 
 
-app = FastAPI(title="Ruang coba", lifespan=hidup, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Uji coba", lifespan=hidup, docs_url=None, redoc_url=None, openapi_url=None)
 Admin = Annotated[Orang, Depends(boleh("admin-data"))]
 
 
@@ -148,7 +148,7 @@ def kerjakan(alat: str, sql: str) -> dict:
 
 def catat(orang: Orang, sasaran: str) -> None:
     with postgres() as db:
-        db.execute("INSERT INTO catatan_akses (akun, peran, tindakan, sasaran) VALUES (%s, %s, 'ruang coba', %s)",
+        db.execute("INSERT INTO catatan_akses (akun, peran, tindakan, sasaran) VALUES (%s, %s, 'uji coba', %s)",
                    (orang.akun, ", ".join(sorted(orang.peran)), sasaran[:200]))
 
 

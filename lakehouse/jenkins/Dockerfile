@@ -20,4 +20,4 @@ COPY jenkins/langsung.groovy /usr/share/jenkins/ref/init.groovy.d/langsung.groov
 ENV CASC_JENKINS_CONFIG=/usr/share/jenkins/casc.yaml \
     JENKINS_OPTS=--prefix=/jenkins \
     KUBECONFIG=/kube/config \
-    JAVA_OPTS="-Xmx512m -Djenkins.install.runSetupWizard=false -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true"
+    JAVA_OPTS="-Xmx512m -Duser.timezone=Asia/Jakarta -Djenkins.install.runSetupWizard=false -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true"

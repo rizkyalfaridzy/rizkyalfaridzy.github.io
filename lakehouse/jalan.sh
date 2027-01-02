@@ -209,7 +209,7 @@ akun() {
 
   budi     teller, mencari saldo dan menerima setoran
   sari     analis, membuka dashboard, nama nasabah disamarkan
-  dewi     admin data, membuka semua alat dan ruang coba
+  dewi     admin data, membuka semua alat dan halaman uji coba
 
 AKUN
   if [ "$MODE_TLS" = ssl ]; then

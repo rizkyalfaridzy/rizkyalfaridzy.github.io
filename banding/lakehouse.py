@@ -118,7 +118,7 @@ class Lakehouse:
         sebelum, utama = ukuran(self.tabel / "data"), self.nilai("SELECT sum(saldo) FROM bank.tabungan")
         ms = lama(lambda: self.s.sql("ALTER TABLE bank.tabungan CREATE BRANCH uji"))
         byte = ukuran(self.tabel / "data") - sebelum
-        self.s.sql("UPDATE bank.tabungan.branch_uji SET saldo = saldo * 110 DIV 100")
+        self.s.sql("UPDATE bank.tabungan.branch_uji SET saldo = saldo - 15000")
         uji = self.nilai("SELECT sum(saldo) FROM bank.tabungan.branch_uji")
         aman = self.nilai("SELECT sum(saldo) FROM bank.tabungan") == utama
         self.s.sql("ALTER TABLE bank.tabungan DROP BRANCH uji")

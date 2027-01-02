@@ -16,6 +16,9 @@ async function bebas() {
   sibuk.value = 'bebas'
   try { jawaban.value = await tanya('/coba-api/sql', { sql: sqlBebas.value }) } catch (e) { jawaban.value = { galat: e.message } } finally { sibuk.value = '' }
 }
+// yang di dalam kurung kurawal diisi server waktu dijalankan. Sesudahnya yang ditampilkan SQL yang benar-benar dikirim
+const PENGGANTI = { '{tadi}': "TIMESTAMP 'tiga menit yang lalu'", '{versi}': 'nomor versi sebelumnya', '{lokasi}': 'folder tabelnya' }
+const sqlnya = (p, i) => hasil[p.kode + i]?.sql ?? p.langkah[i].sql.replace(/\{\w+\}/g, x => PENGGANTI[x] ?? x)
 const isi = v => typeof v === 'number' ? angka(v) : v === null ? 'kosong' : String(v)
 </script>
 
@@ -35,7 +38,7 @@ const isi = v => typeof v === 'number' ? angka(v) : v === null ? 'kosong' : Stri
           <ol class="langkah">
             <li v-for="(l, i) in daftar[pilih].langkah" :key="i">
               <div class="kepala"><h3>{{ l.judul }}</h3><span>{{ l.alat }}</span></div>
-              <pre><code>{{ l.sql }}</code></pre>
+              <pre><code>{{ sqlnya(daftar[pilih], i) }}</code></pre>
               <button class="utama" :disabled="!!sibuk" @click="jalankan(daftar[pilih], i)">{{ sibuk === daftar[pilih].kode + i ? 'Sedang dikerjakan' : 'Jalankan' }}</button>
               <Hasil v-if="hasil[daftar[pilih].kode + i]" :h="hasil[daftar[pilih].kode + i]" :isi="isi" />
             </li>
