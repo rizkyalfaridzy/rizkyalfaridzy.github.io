@@ -1,0 +1,138 @@
+#!/bin/bash
+# Satu pintu untuk semua perintah. Jalankan tanpa kata tambahan untuk melihat daftarnya.
+#
+# author: Rizky Alfaridzy
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+PORT=${PORT:-8443}
+dc() { docker compose "$@"; }
+kata() { printf '\033[1m%s\033[0m\n' "$*"; }
+acak() { openssl rand -hex "${1:-20}"; }
+
+alamat_luar() {
+  if [ "${CODESPACES:-}" = true ]; then
+    echo "https://${CODESPACE_NAME}-${PORT}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+  else
+    echo "https://localhost:${PORT}"
+  fi
+}
+
+# Semua kata sandi dibuat acak di komputer ini waktu pertama kali. Tidak ada sandi bawaan di Git.
+siapkan() {
+  mkdir -p nas/masuk nas/lakehouse nas/cadangan rahasia
+  if [ ! -f .env ]; then
+    local k=rahasia/kunci-cadangan.txt
+    if [ ! -f "$k" ]; then
+      docker run --rm alpine:3.23 sh -c 'apk add -q --no-cache age >/dev/null 2>&1 && age-keygen 2>/dev/null' > "$k"
+      chmod 600 "$k"
+    fi
+    {
+      echo "# dibuat otomatis oleh jalan.sh, jangan disimpan ke Git"
+      echo "PORT=$PORT"
+      echo "ALAMAT=$(alamat_luar)"
+      # di Codespaces HTTPS-nya sudah dipasang GitHub, di tempat lain dipasang Nginx
+      [ "${CODESPACES:-}" = true ] && echo "MODE_TLS=" || echo "MODE_TLS=ssl"
+      echo "SANDI_DEMO=$(printf 'danau-%s-%s' "$(acak 2)" "$(acak 2)")"
+      for s in POSTGRES KATALOG LOKET AIRFLOW SUPERSET KEYCLOAK MLFLOW CLICKHOUSE CH_SUPERSET CH_TRINO CH_LOKET KEYCLOAK_ADMIN; do
+        echo "SANDI_$s=$(acak 16)"
+      done
+      for s in LOKET AIRFLOW SUPERSET JENKINS; do echo "KLIEN_$s=$(acak 20)"; done
+      echo "KUNCI_AIRFLOW=$(acak 32)"
+      echo "KUNCI_JWT_AIRFLOW=$(acak 32)"
+      echo "KUNCI_SUPERSET=$(acak 32)"
+      echo "KUNCI_COOKIE=$(openssl rand -base64 32 | tr '+/' '-_')"
+      echo "KUNCI_FERNET=$(openssl rand -base64 32 | tr '+/' '-_')"
+      echo "GEMBOK_CADANGAN=$(sed -n 's/^# public key: //p' "$k")"
+    } > .env
+    chmod 600 .env
+    kata "Sandi acak dibuat di .env"
+  fi
+}
+
+ambil() {
+  kata "Mengambil image dan membangun yang perlu ditambah isinya"
+  dc pull --quiet --ignore-buildable
+  dc build --quiet
+}
+
+nyala() {
+  siapkan
+  kata "Menyalakan rumahnya. Yang pertama kali memakan waktu beberapa menit."
+  dc up --detach --wait --wait-timeout 600 --quiet-pull 2>&1 | grep -vE 'Waiting|Healthy|Started|Created|Exited' || true
+  tunggu_isi
+  akun
+}
+
+# Rumahnya baru dianggap siap kalau isinya sudah ada, bukan cuma alatnya menyala.
+tunggu_isi() {
+  kata "Menunggu data pertama selesai dihitung"
+  local i
+  for i in $(seq 1 90); do
+    if [ "$(tanya_trino "SELECT count(*) FROM rumah.emas.saldo_nasabah" 2>/dev/null)" -gt 0 ] 2>/dev/null; then
+      return 0
+    fi
+    sleep 5
+  done
+  echo "Laporan pertama belum jadi setelah $((i * 5)) detik. Lihat: ./jalan.sh catatan airflow-jadwal"
+  return 1
+}
+
+tanya_trino() { dc exec -T trino trino --user "${PENGGUNA:-dbt}" --output-format TSV --execute "$1" 2>/dev/null; }
+tanya_clickhouse() { dc exec -T clickhouse sh -c 'clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --query "$1"' _ "$1"; }
+
+akun() {
+  # shellcheck disable=SC1091
+  . ./.env
+  cat <<AKUN
+
+  Alamat   $ALAMAT
+  Sandi    $SANDI_DEMO  (sama untuk ketiga akun)
+
+  budi     teller, mencari saldo dan menerima setoran
+  sari     analis, membuka dashboard, nama nasabah disamarkan
+  dewi     admin data, membuka semua alat dan ruang coba
+
+AKUN
+}
+
+sql() {
+  case "${1:-trino}" in
+    trino) dc exec trino trino --user "${PENGGUNA:-admin-data}" --catalog rumah ;;
+    clickhouse) dc exec clickhouse sh -c 'clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" --database etalase' ;;
+    spark) dc exec spark /opt/spark/bin/spark-sql --master 'local[1]' --conf spark.ui.enabled=false ;;
+    postgres) dc exec postgres psql -U postgres "${2:-loket}" ;;
+    *) echo "pilihannya: trino, clickhouse, spark, postgres"; return 1 ;;
+  esac
+}
+
+bantuan() {
+  cat <<'B'
+./jalan.sh nyala              menyalakan semuanya
+./jalan.sh akun               alamat dan akun untuk masuk
+./jalan.sh cek                memeriksa alurnya dari ujung ke ujung
+./jalan.sh sql trino          bertanya langsung (trino, clickhouse, spark, postgres)
+./jalan.sh catatan flink-jobmanager   melihat catatan satu alat
+./jalan.sh padam              mematikan, datanya tetap ada
+./jalan.sh hapus              mematikan dan menghapus semua datanya
+B
+}
+
+case "${1:-bantuan}" in
+  siapkan) siapkan ;;
+  ambil) siapkan; ambil ;;
+  nyala) nyala ;;
+  akun) akun ;;
+  cek) ./uji/cek.sh ;;
+  sql) shift; sql "$@" ;;
+  catatan) dc logs --tail 100 --follow "${2:?sebutkan nama alatnya}" ;;
+  padam) dc down ;;
+  hapus)
+    dc down --volumes --remove-orphans
+    docker run --rm -v "$PWD/nas:/nas" alpine:3.23 sh -c 'rm -rf /nas/* /nas/.[!.]*'
+    rm -rf .env rahasia
+    ;;
+  tanya) tanya_trino "$2" ;;
+  tanya-clickhouse) tanya_clickhouse "$2" ;;
+  *) bantuan ;;
+esac

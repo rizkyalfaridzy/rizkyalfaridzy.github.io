@@ -1,0 +1,9 @@
+.env
+rahasia/
+nas/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+target/
+logs/

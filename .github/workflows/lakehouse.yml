@@ -1,0 +1,38 @@
+name: Lakehouse
+on:
+  push:
+    branches: [codespaces, main]
+    paths: ["lakehouse/**", ".github/workflows/lakehouse.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: lakehouse-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  nyala:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: lakehouse
+    steps:
+      - uses: actions/checkout@v6
+      - name: Sandi acak dan image
+        run: |
+          docker version --format '{{.Server.Version}}'; docker compose version
+          time ./jalan.sh ambil
+          docker images --format '{{.Size}}\t{{.Repository}}:{{.Tag}}' | sort -h | tail -20
+      - name: Nyalakan
+        run: time ./jalan.sh nyala
+      - name: Periksa dari ujung ke ujung
+        run: ./jalan.sh cek
+      - name: Pemakaian memori
+        if: always()
+        run: |
+          docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}'
+          free -m
+      - name: Catatan kalau ada yang gagal
+        if: failure()
+        run: |
+          docker compose ps --all
+          for s in $(docker compose ps --all --services); do echo "::group::$s"; docker compose logs --no-color --tail 60 "$s"; echo "::endgroup::"; done

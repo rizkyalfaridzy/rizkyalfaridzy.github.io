@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: perunggu
+    description: Data mentah, persis seperti waktu datang.
+    schema: perunggu
+    tables:
+      - name: pembayaran
+        description: Transaksi dari Flink dan dari berkas NAS.
+        columns:
+          - name: id
+            data_tests: [not_null]
+          - name: nominal
+            data_tests: [not_null]
+      - name: nasabah
+        description: Daftar nasabah dari NAS, kiriman lengkap.
+      - name: karantina
+        description: Transaksi yang ditolak Flink beserta alasannya.

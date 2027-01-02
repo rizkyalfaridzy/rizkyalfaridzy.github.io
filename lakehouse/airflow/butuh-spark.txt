@@ -1,0 +1,2 @@
+pyspark-client==4.1.4
+trino==0.341.0

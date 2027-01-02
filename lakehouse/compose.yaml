@@ -1,0 +1,369 @@
+# Rumah data: semua alatnya asli, dalam satu komputer.
+# Yang terbuka ke luar cuma Nginx. Alat lain hidup di jaringan dalam dan tidak punya jalan ke internet.
+#
+# author: Rizky Alfaridzy
+name: rumah
+
+x-dasar: &dasar
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: 5m, max-file: "2"}
+
+x-sekali: &sekali
+  security_opt: ["no-new-privileges:true"]
+  restart: "no"
+
+x-airflow: &airflow
+  <<: *dasar
+  build: {context: ., dockerfile: airflow/Dockerfile}
+  image: rumah/airflow
+  user: "1000:0"
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DEFAULT_TIMEZONE: Asia/Jakarta
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api:8080/airflow/execution/
+    AIRFLOW__CORE__FERNET_KEY: ${KUNCI_FERNET:?jalankan ./jalan.sh siapkan}
+    AIRFLOW__API__BASE_URL: ${ALAMAT}/airflow
+    AIRFLOW__API__SECRET_KEY: ${KUNCI_AIRFLOW}
+    AIRFLOW__API__WORKERS: "1"
+    AIRFLOW__API_AUTH__JWT_SECRET: ${KUNCI_JWT_AIRFLOW}
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${SANDI_AIRFLOW}@postgres:5432/airflow
+    AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL: "60"
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW__USAGE_DATA_COLLECTION__ENABLED: "false"
+    FORWARDED_ALLOW_IPS: "*"
+    ALAMAT: ${ALAMAT}
+    KLIEN_AIRFLOW: ${KLIEN_AIRFLOW}
+    TRINO: http://trino:8080
+    SPARK: sc://spark:15002
+    GEMBOK_CADANGAN: ${GEMBOK_CADANGAN}
+    PGPASSWORD_SEMUA: ${SANDI_POSTGRES}
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags:ro
+    - ./airflow/kerja:/opt/airflow/kerja:ro
+    - ./dbt:/opt/airflow/dbt:ro
+    - ./cadangan:/opt/airflow/cadangan:ro
+    - ./ml:/opt/airflow/ml:ro
+    - airflow-catatan:/opt/airflow/logs
+    - ./nas:/nas
+  networks: [aplikasi, data]
+
+networks:
+  pintu: {}
+  aplikasi: {internal: true}
+  data: {internal: true}
+
+volumes:
+  postgres: {}
+  kafka: {}
+  clickhouse: {}
+  checkpoint: {}
+  airflow-catatan: {}
+  sertifikat: {}
+  kunci-ca: {}
+
+services:
+  # ---------------------------------------------------------------- pondasi
+  siapkan-nas:
+    <<: *sekali
+    image: alpine:3.23
+    command: ["sh", "-c", "mkdir -p /nas/masuk /nas/lakehouse /nas/cadangan /checkpoint && chown 1000:1000 /nas /nas/masuk /nas/lakehouse /nas/cadangan /checkpoint && chmod 2775 /nas/masuk /nas/lakehouse /nas/cadangan"]
+    volumes: [./nas:/nas, checkpoint:/checkpoint]
+    network_mode: none
+
+  isi-nas:
+    <<: *sekali
+    build: ./pembayaran
+    image: rumah/pembayaran
+    command: ["python", "-u", "siapkan_nas.py"]
+    volumes: [./nas:/nas]
+    network_mode: none
+    depends_on:
+      siapkan-nas: {condition: service_completed_successfully}
+
+  postgres:
+    <<: *dasar
+    image: postgres:17.12-alpine
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=200", "-c", "password_encryption=scram-sha-256"]
+    environment:
+      POSTGRES_PASSWORD: ${SANDI_POSTGRES:?jalankan ./jalan.sh siapkan}
+      SANDI_KATALOG: ${SANDI_KATALOG}
+      SANDI_LOKET: ${SANDI_LOKET}
+      SANDI_AIRFLOW: ${SANDI_AIRFLOW}
+      SANDI_SUPERSET: ${SANDI_SUPERSET}
+      SANDI_KEYCLOAK: ${SANDI_KEYCLOAK}
+      SANDI_MLFLOW: ${SANDI_MLFLOW}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./postgres/awal.sh:/docker-entrypoint-initdb.d/awal.sh:ro
+    networks: [data]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mlflow"]
+      interval: 3s
+      retries: 40
+
+  redis:
+    <<: *dasar
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [aplikasi]
+    mem_limit: 96m
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20}
+
+  # ---------------------------------------------------------------- antrean dan pengolahnya
+  kafka:
+    <<: *dasar
+    image: apache/kafka:4.3.2
+    environment:
+      CLUSTER_ID: cnVtYWgtZGF0YS1rYWZrYQ
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: DALAM://:9092,KONTROL://:9093
+      KAFKA_ADVERTISED_LISTENERS: DALAM://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: DALAM:PLAINTEXT,KONTROL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DALAM
+      KAFKA_CONTROLLER_LISTENER_NAMES: KONTROL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 10
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_LOG_RETENTION_BYTES: 536870912
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx384m
+    volumes: [kafka:/var/lib/kafka/data]
+    networks: [data]
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 15s
+      start_period: 40s
+      start_interval: 5s
+      retries: 20
+
+  kafka-topik:
+    <<: *sekali
+    image: apache/kafka:4.3.2
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for topik in pembayaran etalase; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic "$$topik" --partitions 3 --replication-factor 1
+        done
+    networks: [data]
+    depends_on:
+      kafka: {condition: service_healthy}
+
+  pembayaran:
+    <<: *dasar
+    image: rumah/pembayaran
+    build: ./pembayaran
+    environment: {KAFKA: "kafka:9092", PER_DETIK: "${PER_DETIK:-12}"}
+    read_only: true
+    cap_drop: [ALL]
+    networks: [data]
+    mem_limit: 96m
+    depends_on:
+      kafka-topik: {condition: service_completed_successfully}
+
+  flink-jobmanager: &flink
+    <<: *dasar
+    build: ./flink
+    image: rumah/flink
+    command: ["jobmanager"]
+    environment: &flink-env
+      JOB_MANAGER_RPC_ADDRESS: flink-jobmanager
+      FLINK_PROPERTIES: |
+        rest.address: flink-jobmanager
+        jobmanager.memory.process.size: 960m
+        taskmanager.memory.process.size: 1152m
+        taskmanager.memory.managed.size: 32m
+        taskmanager.memory.network.min: 48m
+        taskmanager.memory.network.max: 48m
+        taskmanager.memory.jvm-metaspace.size: 224m
+        taskmanager.numberOfTaskSlots: 2
+        parallelism.default: 2
+        execution.checkpointing.interval: 10s
+        execution.checkpointing.mode: EXACTLY_ONCE
+        execution.checkpointing.dir: file:///checkpoint
+        execution.checkpointing.num-retained: 3
+        execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+        restart-strategy.type: exponential-delay
+        heartbeat.timeout: 20000
+        web.cancel.enable: false
+        web.submit.enable: false
+    volumes: [checkpoint:/checkpoint, ./nas:/nas]
+    networks: [aplikasi, data]
+    mem_limit: 1100m
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://flink-jobmanager:8081/overview"]
+      interval: 5s
+      start_period: 40s
+      retries: 30
+    depends_on:
+      siapkan-nas: {condition: service_completed_successfully}
+
+  flink-taskmanager:
+    <<: *flink
+    command: ["taskmanager"]
+    deploy: {replicas: 2}
+    networks: [data]
+    mem_limit: 1300m
+    healthcheck: {disable: true}
+    depends_on:
+      flink-jobmanager: {condition: service_healthy}
+
+  flink-kirim:
+    <<: *sekali
+    image: rumah/flink
+    command: ["/kerja/kirim.sh"]
+    environment: *flink-env
+    volumes: [checkpoint:/checkpoint, ./nas:/nas]
+    networks: [data]
+    depends_on:
+      flink-taskmanager: {condition: service_started}
+      gudang: {condition: service_completed_successfully}
+      kafka-topik: {condition: service_completed_successfully}
+
+  # ---------------------------------------------------------------- rak
+  katalog:
+    <<: *dasar
+    build: ./katalog
+    image: rumah/katalog
+    environment:
+      CATALOG_CATALOG__IMPL: org.apache.iceberg.jdbc.JdbcCatalog
+      CATALOG_URI: jdbc:postgresql://postgres:5432/katalog
+      CATALOG_JDBC_USER: katalog
+      CATALOG_JDBC_PASSWORD: ${SANDI_KATALOG}
+      CATALOG_JDBC_SCHEMA__VERSION: V1
+      CATALOG_WAREHOUSE: file:///nas/lakehouse
+      CATALOG_IO__IMPL: org.apache.iceberg.hadoop.HadoopFileIO
+    volumes: [./nas:/nas]
+    networks: [data]
+    mem_limit: 448m
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8181/v1/config"]
+      interval: 5s
+      start_period: 30s
+      retries: 30
+    depends_on:
+      postgres: {condition: service_healthy}
+      siapkan-nas: {condition: service_completed_successfully}
+
+  gudang:
+    <<: *sekali
+    image: trinodb/trino:484
+    entrypoint: ["trino", "--server", "http://trino:8080", "--user", "dbt", "--file", "/gudang/tabel.sql"]
+    volumes: [./gudang:/gudang:ro]
+    networks: [data]
+    depends_on:
+      trino: {condition: service_healthy}
+
+  trino:
+    <<: *dasar
+    image: trinodb/trino:484
+    environment: {SANDI_CH_TRINO: "${SANDI_CH_TRINO}"}
+    volumes: [./trino:/etc/trino:ro, ./nas:/nas]
+    networks: [aplikasi, data]
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "/usr/lib/trino/bin/health-check"]
+      interval: 5s
+      start_period: 90s
+      retries: 30
+    depends_on:
+      katalog: {condition: service_healthy}
+
+  spark:
+    <<: *dasar
+    build: ./spark
+    image: rumah/spark
+    hostname: spark
+    volumes: [./nas:/nas]
+    networks: [aplikasi, data]
+    mem_limit: 1900m
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/15002'"]
+      interval: 5s
+      start_period: 60s
+      retries: 30
+    depends_on:
+      katalog: {condition: service_healthy}
+
+  clickhouse:
+    <<: *dasar
+    image: clickhouse/clickhouse-server:26.8.61.11
+    environment:
+      CLICKHOUSE_USER: admin
+      CLICKHOUSE_PASSWORD: ${SANDI_CLICKHOUSE}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      SANDI_CH_SUPERSET: ${SANDI_CH_SUPERSET}
+      SANDI_CH_TRINO: ${SANDI_CH_TRINO}
+      SANDI_CH_LOKET: ${SANDI_CH_LOKET}
+    volumes:
+      - clickhouse:/var/lib/clickhouse
+      - ./clickhouse/etalase.sql:/docker-entrypoint-initdb.d/etalase.sql:ro
+      - ./clickhouse/hemat.xml:/etc/clickhouse-server/config.d/hemat.xml:ro
+      - ./clickhouse/pengguna.xml:/etc/clickhouse-server/users.d/pengguna.xml:ro
+      - ./nas/lakehouse:/nas/lakehouse:ro
+    networks: [data]
+    mem_limit: 1400m
+    ulimits: {nofile: {soft: 65536, hard: 65536}}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8123/ping"]
+      interval: 5s
+      start_period: 40s
+      retries: 30
+    depends_on:
+      kafka-topik: {condition: service_completed_successfully}
+      siapkan-nas: {condition: service_completed_successfully}
+
+  # ---------------------------------------------------------------- jam dinding
+  airflow-siap:
+    <<: *airflow
+    restart: "no"
+    command: ["bash", "-c", "airflow db migrate && airflow dags reserialize && for d in impor_nas tutup_buku rawat_gudang cadangan uji_pulih; do airflow dags unpause --yes $$d; done"]
+    networks: [data]
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  airflow-api:
+    <<: *airflow
+    command: ["api-server"]
+    mem_limit: 900m
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/airflow/api/v2/version"]
+      interval: 10s
+      start_period: 90s
+      start_interval: 5s
+      retries: 20
+    depends_on:
+      airflow-siap: {condition: service_completed_successfully}
+
+  airflow-dag:
+    <<: *airflow
+    command: ["dag-processor"]
+    mem_limit: 500m
+    networks: [data]
+    depends_on:
+      airflow-siap: {condition: service_completed_successfully}
+
+  airflow-jadwal:
+    <<: *airflow
+    command: ["scheduler"]
+    mem_limit: 1400m
+    depends_on:
+      airflow-api: {condition: service_healthy}
+      gudang: {condition: service_completed_successfully}
+      isi-nas: {condition: service_completed_successfully}
+      spark: {condition: service_healthy}
