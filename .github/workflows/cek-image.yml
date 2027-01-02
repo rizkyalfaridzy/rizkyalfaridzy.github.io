@@ -9,28 +9,15 @@ jobs:
   cek:
     runs-on: ubuntu-24.04
     steps:
-      - name: Versi dan sidik jari pustaka Java
+      - name: Versi pustaka Spark untuk Iceberg
         run: |
-          echo "TAG $(curl -s 'https://hub.docker.com/v2/repositories/apache/iceberg-rest-fixture/tags?page_size=30' | jq -c '[.results[] | {(.name): .last_updated[0:10]}] | add')"
           M=https://repo1.maven.org/maven2
-          versi(){ curl -s $M/$1/maven-metadata.xml | grep -oP '(?<=<version>)[^<]+' | tail -${2:-6} | tr '\n' ' '; }
-          for a in org/postgresql/postgresql org/apache/hadoop/hadoop-client-api org/apache/hadoop/hadoop-client-runtime org/apache/flink/flink-sql-connector-kafka org/apache/iceberg/iceberg-flink-runtime-2.2 org/apache/iceberg/iceberg-spark-runtime-4.2_2.13 org/apache/iceberg/iceberg-aws-bundle com/clickhouse/flink/flink-connector-clickhouse-2.0.0 org/apache/flink/flink-sql-connector-postgres-cdc; do echo "VERSI $a: $(versi $a)"; done
-          for f in org/apache/flink/flink-sql-connector-kafka/5.1.0-2.2/flink-sql-connector-kafka-5.1.0-2.2.jar org/apache/iceberg/iceberg-flink-runtime-2.2/1.12.0/iceberg-flink-runtime-2.2-1.12.0.jar org/apache/iceberg/iceberg-spark-runtime-4.2_2.13/1.12.0/iceberg-spark-runtime-4.2_2.13-1.12.0.jar; do
-            curl -sfL -o j.jar $M/$f && echo "SIDIK $(sha256sum j.jar | cut -d' ' -f1) $(stat -c %s j.jar) $f" || echo "GAGAL $f"
+          curl -s $M/org/apache/iceberg/ | grep -oP 'iceberg-(spark-runtime|flink-runtime|bundled|postgres|open)[^/"<]*' | sort -u | tr '\n' ' ' | sed 's/^/DAFTAR /'; echo
+          for s in 4.0 4.1 4.2; do
+            echo "VERSI $s: $(curl -s $M/org/apache/iceberg/iceberg-spark-runtime-${s}_2.13/maven-metadata.xml | grep -oP '(?<=<version>)[^<]+' | tail -4 | tr '\n' ' ')"
           done
-          PG=$(curl -s $M/org/postgresql/postgresql/maven-metadata.xml | grep -oP '(?<=<version>)42[0-9.]+(?=<)' | tail -1)
-          HD=$(curl -s $M/org/apache/hadoop/hadoop-client-api/maven-metadata.xml | grep -oP '(?<=<version>)3\.4\.[0-9]+(?=<)' | tail -1)
-          for f in org/postgresql/postgresql/$PG/postgresql-$PG.jar org/apache/hadoop/hadoop-client-api/$HD/hadoop-client-api-$HD.jar org/apache/hadoop/hadoop-client-runtime/$HD/hadoop-client-runtime-$HD.jar; do
-            curl -sfL -o j.jar $M/$f && echo "SIDIK $(sha256sum j.jar | cut -d' ' -f1) $(stat -c %s j.jar) $f" || echo "GAGAL $f"
-          done
-      - name: Isi image yang perlu diketahui
-        run: |
-          docker run --rm --entrypoint sh flink:2.2.2-java17 -c 'id flink; ls /opt/flink /opt/flink/lib; sed -n 1,200p /docker-entrypoint.sh' | sed 's/^/FLINK /'
-          docker run --rm --entrypoint sh spark:4.2.1-java21-python3 -c 'id; ls /opt/spark/jars | grep -E "connect|hadoop-client|postgres"; python3 --version; cat /opt/spark/sbin/start-connect-server.sh | tail -20' | sed 's/^/SPARK /'
-          docker run --rm --entrypoint bash trinodb/trino:484 -c 'cat /etc/trino/config.properties /etc/trino/jvm.config /etc/trino/node.properties; cat /usr/lib/trino/bin/health-check; ls /usr/lib/trino/plugin | tr "\n" " "' | sed 's/^/TRINO /'
-          docker run --rm --entrypoint sh apache/kafka:4.3.2 -c 'id; ls -la /var/lib/kafka; ls /opt/kafka/bin | tr "\n" " "' | sed 's/^/KAFKA /'
-          docker run --rm --entrypoint bash apache/airflow:slim-3.4.1-python3.12 -c 'id; pip list 2>/dev/null | grep -iE "airflow|psycopg|asyncpg|authlib|flask" ; df -h / | tail -1' | sed 's/^/AIRFLOW /'
-          docker run --rm --entrypoint bash apache/superset:6.1.0 -c 'id; python --version; which uv pip; ls -la /app | head -40; cat /app/docker/entrypoints/run-server.sh | tail -20' | sed 's/^/SUPERSET /'
-          docker run --rm --entrypoint sh nginx:1.30.9-alpine -c 'which openssl curl; id nginx; ls /docker-entrypoint.d' | sed 's/^/NGINX /'
-          docker run --rm --entrypoint sh quay.io/keycloak/keycloak:26.8.4 -c 'id; which curl bash' | sed 's/^/KEYCLOAK /'
-          docker run --rm --entrypoint sh clickhouse/clickhouse-server:26.8.61.11 -c 'id clickhouse; which curl wget clickhouse-client' | sed 's/^/CLICKHOUSE /'
+          for s in 4.0 4.1; do f=org/apache/iceberg/iceberg-spark-runtime-${s}_2.13/1.12.0/iceberg-spark-runtime-${s}_2.13-1.12.0.jar; curl -sfL -o j.jar $M/$f && echo "SIDIK $(sha256sum j.jar | cut -d' ' -f1) $f"; done
+          docker run --rm --entrypoint sh apache/iceberg-rest-fixture:latest -c 'id; ls -la /usr/lib/iceberg-rest; java -version 2>&1; curl --version | head -1' | sed 's/^/KATALOG /'
+          docker run --rm --entrypoint sh apache/iceberg-rest-fixture:1.10.1 -c 'ls -la /usr/lib/iceberg-rest; cat /usr/lib/iceberg-rest/entrypoint.sh 2>/dev/null | tail -5' | sed 's/^/KATALOG1101 /'
+          docker run --rm --entrypoint bash quay.io/keycloak/keycloak:26.8.4 -c 'echo bash ada; type grep timeout sed 2>&1' | sed 's/^/KEYCLOAK /'
+          docker buildx imagetools inspect apache/iceberg-rest-fixture:latest | head -4 | sed 's/^/DIGEST /'
