@@ -69,8 +69,17 @@ nyala() {
   fi
   tunggu_isi
   kata "Memasang dashboard"
-  dc wait superset-papan >/dev/null || { dc logs --tail 20 superset-papan; return 1; }
+  tunggu_selesai superset-papan 300
   akun
+}
+
+# Asisten AI lokal. Modelnya 2,7 GB, diambil sekali saja.
+ai() {
+  kata "Menyalakan asisten. Yang pertama kali mengambil modelnya dulu, 2,7 GB."
+  dc --profile ai up --detach --quiet-pull asisten
+  # shellcheck disable=SC1091
+  . ./.env
+  echo "Buka $ALAMAT/#tanya"
 }
 
 # Rumahnya baru dianggap siap kalau isinya sudah ada, bukan cuma alatnya menyala.
@@ -84,6 +93,20 @@ tunggu_isi() {
     sleep 5
   done
   echo "Laporan pertama belum jadi setelah $((i * 5)) detik. Lihat: ./jalan.sh catatan airflow-jadwal"
+  return 1
+}
+
+# Menunggu container sekali jalan sampai selesai, dan berhenti kalau ia gagal.
+tunggu_selesai() {
+  local i isi
+  for i in $(seq 1 $(($2 / 3))); do
+    isi=$(docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' "$(dc ps --all --quiet "$1")")
+    [ "$isi" = "exited 0" ] && return 0
+    case "$isi" in exited*) dc logs --tail 20 "$1"; return 1 ;; esac
+    sleep 3
+  done
+  echo "$1 belum selesai setelah $((i * 3)) detik"
+  dc logs --tail 20 "$1"
   return 1
 }
 
@@ -126,6 +149,7 @@ bantuan() {
 ./jalan.sh akun               alamat dan akun untuk masuk
 ./jalan.sh cek                memeriksa alurnya dari ujung ke ujung
 ./jalan.sh ganggu             mematikan alatnya satu per satu, lalu memastikan tidak ada uang yang hilang
+./jalan.sh ai                 menyalakan asisten AI lokal yang membaca dashboard
 ./jalan.sh sql trino          bertanya langsung (trino, clickhouse, spark, postgres)
 ./jalan.sh catatan flink-jobmanager   melihat catatan satu alat
 ./jalan.sh padam              mematikan, datanya tetap ada
@@ -137,14 +161,15 @@ case "${1:-bantuan}" in
   siapkan) siapkan ;;
   ambil) siapkan; ambil ;;
   nyala) nyala ;;
+  ai) ai ;;
   akun) akun ;;
   cek) ./uji/cek.sh && python3 uji/masuk.py ;;
   ganggu) ./uji/ganggu.sh ;;
   sql) shift; sql "$@" ;;
   catatan) dc logs --tail 100 --follow "${2:?sebutkan nama alatnya}" ;;
-  padam) dc down ;;
+  padam) dc --profile ai down ;;
   hapus)
-    dc down --volumes --remove-orphans
+    dc --profile ai down --volumes --remove-orphans
     docker run --rm -v "$PWD/nas:/nas" alpine:3.23 sh -c 'rm -rf /nas/* /nas/.[!.]*'
     rm -rf .env rahasia
     ;;

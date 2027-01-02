@@ -67,6 +67,7 @@ volumes:
   airflow-catatan: {}
   sertifikat: {}
   kunci-ca: {}
+  model: {}
 
 services:
   # ---------------------------------------------------------------- pondasi
@@ -545,3 +546,63 @@ services:
       superset-siap: {condition: service_completed_successfully}
       trino: {condition: service_healthy}
       clickhouse: {condition: service_healthy}
+
+  # ---------------------------------------------------------------- asisten, dinyalakan dengan ./jalan.sh ai
+  superset-mcp:
+    <<: *superset
+    command: ["python", "/app/rumah/pintu_mcp.py"]
+    profiles: [ai]
+    networks: [data, aplikasi]
+    mem_limit: 700m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost:5008/mcp | grep -q 401"]
+      interval: 10s
+      start_period: 60s
+      start_interval: 3s
+      retries: 12
+
+  # satu-satunya yang boleh ke internet, dan cuma untuk mengambil berkas modelnya
+  model-ambil:
+    <<: *sekali
+    build: ./model
+    image: rumah/model-ambil
+    profiles: [ai]
+    volumes: [model:/model]
+    networks: [pintu]
+
+  # modelnya sendiri tidak punya jalan keluar, jadi data yang ia baca tidak bisa ke mana-mana
+  model:
+    <<: *dasar
+    image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
+    command: ["--model", "/model/gemma-4-E2B-it-Q4_0.gguf", "--alias", "gemma-4-E2B-it", "--host", "0.0.0.0", "--port", "8080", "--ctx-size", "6144", "--parallel", "1", "--threads", "${INTI_MODEL:-4}", "--reasoning", "off", "--no-webui"]
+    profiles: [ai]
+    volumes: [model:/model:ro]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    networks: [aplikasi]
+    mem_limit: 4500m
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/health"]
+      interval: 10s
+      start_period: 120s
+      start_interval: 3s
+      retries: 12
+    depends_on:
+      model-ambil: {condition: service_completed_successfully}
+
+  asisten:
+    <<: *dasar
+    build: {context: ./loket/server, args: {BUTUH: requirements-asisten.txt}}
+    image: rumah/asisten
+    command: ["uvicorn", "app.asisten:app", "--host", "0.0.0.0", "--port", "8000", "--no-server-header"]
+    environment: {ALAMAT: "${ALAMAT}"}
+    profiles: [ai]
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs: ["/tmp"]
+    networks: [aplikasi]
+    mem_limit: 256m
+    depends_on:
+      model: {condition: service_healthy}
+      superset-mcp: {condition: service_healthy}

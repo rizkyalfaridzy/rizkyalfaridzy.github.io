@@ -19,11 +19,20 @@ TEMPAT = {"Jakarta": (-6.2, 106.8), "Surabaya": (-7.3, 112.7), "Bandung": (-6.9,
           "Yogyakarta": (-7.8, 110.4), "Denpasar": (-8.7, 115.2), "Balikpapan": (-1.3, 116.8)}
 KANAL = {"qris": 0, "mobile": 1, "atm": 2, "transfer": 3}
 CIRI = ["jam", "kali_biasa", "bagian_saldo", "kecepatan", "jeda_menit", "sepuluh_menit", "penerima_baru", "kanal"]
-NAMA_CIRI = {
-    "jam": "jamnya tidak biasa", "kali_biasa": "jauh lebih besar dari biasanya", "bagian_saldo": "menghabiskan sebagian besar saldo",
-    "kecepatan": "pindah kota terlalu cepat", "jeda_menit": "jaraknya terlalu dekat dengan transaksi sebelumnya",
-    "sepuluh_menit": "banyak transaksi beruntun", "penerima_baru": "penerimanya belum pernah dikirimi", "kanal": "kanalnya",
-}
+
+
+def alasan(ciri: str, b) -> str:
+    """Kalimat yang dibaca petugas, mengikuti nilai sebenarnya di transaksi itu."""
+    return {
+        "jam": "jamnya tidak biasa untuk orang ini",
+        "kali_biasa": "jauh lebih kecil dari biasanya, seperti sedang mencoba" if b.kali_biasa < 0.5 else f"{b.kali_biasa:.0f} kali lipat dari biasanya" if b.kali_biasa >= 2 else "besarnya tidak biasa",
+        "bagian_saldo": f"menghabiskan {b.bagian_saldo:.0%} saldonya",
+        "kecepatan": "kotanya pindah lebih cepat dari pesawat" if b.kecepatan > 250 else "sedang di kota lain",
+        "jeda_menit": f"cuma berjarak {max(1, round(b.jeda_menit))} menit dari transaksi sebelumnya" if b.jeda_menit < 30 else "jedanya tidak biasa",
+        "sepuluh_menit": f"transaksi ke-{b.sepuluh_menit:.0f} dalam sepuluh menit",
+        "penerima_baru": "penerimanya belum pernah dikirimi",
+        "kanal": "jarang memakai kanal ini",
+    }[ciri]
 
 
 def jarak_km(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -75,7 +84,9 @@ def karang(mulai: datetime, orang: int = 1500, hari: int = 90, pencurian: int = 
         baris.append(pd.DataFrame({"orang": o, "menit": menit, "kota": tempat, "kanal": jenis, "nominal": nilai,
                                    "penerima_baru": baru, "janggal": 1, "cara": cara}))
     d = pd.concat(baris, ignore_index=True).sort_values(["orang", "menit"], ignore_index=True)
-    d["nominal"] = np.maximum(1000, (d["nominal"] / 500).round() * 500)
+    # mesin ATM cuma mengeluarkan kelipatan lima puluh ribu
+    bulat = np.where(d["kanal"] == KANAL["atm"], 50_000, 500)
+    d["nominal"] = np.maximum(np.maximum(1000, bulat * (bulat > 500)), (d["nominal"] / bulat).round() * bulat)
     d["saldo"], d["waktu"] = saldo[d["orang"]], pd.Timestamp(mulai) + pd.to_timedelta(d["menit"], unit="m")
     d["nama_kota"] = np.array(kota)[d["kota"]]
     return d

@@ -16,9 +16,6 @@ import numpy as np
 import pandas as pd
 
 CIRI = ["umur", "gambut", "pupuk", "kering_lalu", "hujan_kini", "musim_sin", "musim_cos"]
-NAMA_CIRI = {"umur": "umur pohon", "gambut": "jenis tanah", "pupuk": "pupuk setahun terakhir",
-             "kering_lalu": "kemarau 6 sampai 10 bulan lalu", "hujan_kini": "hujan bulan ini",
-             "musim_sin": "musim", "musim_cos": "musim"}
 HUJAN_BIASA = np.array([285, 240, 275, 260, 205, 150, 125, 120, 165, 240, 300, 310])
 
 

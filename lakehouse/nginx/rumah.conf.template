@@ -64,6 +64,18 @@ server {
     proxy_set_header Authorization "Bearer $token";
     proxy_read_timeout 180s;
   }
+  location /asisten-api/ {
+    set $izin "";
+    include /etc/nginx/rumah/periksa.inc;
+    error_page 401 = @belum_login;
+    error_page 502 503 504 = @api_mati;
+    set $tujuan http://asisten:8000;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+    proxy_set_header Authorization "Bearer $token";
+    proxy_read_timeout 300s;
+    proxy_buffering off;
+  }
   location @belum_login {
     default_type application/json;
     return 401 '{"pesan":"Belum masuk, atau waktunya habis."}';
