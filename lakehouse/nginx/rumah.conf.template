@@ -47,7 +47,7 @@ server {
     include /etc/nginx/rumah/periksa.inc;
     error_page 401 = @belum_login;
     error_page 502 503 504 = @api_mati;
-    set $tujuan http://loket:8000;
+    set $tujuan http://loket${BELAKANG_NAMA}:8000;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
     proxy_set_header Authorization "Bearer $token";
@@ -58,7 +58,7 @@ server {
     include /etc/nginx/rumah/periksa.inc;
     error_page 401 = @belum_login;
     error_page 502 503 504 = @api_mati;
-    set $tujuan http://coba:8000;
+    set $tujuan http://coba${BELAKANG_NAMA}:8000;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
     proxy_set_header Authorization "Bearer $token";
@@ -69,7 +69,7 @@ server {
     include /etc/nginx/rumah/periksa.inc;
     error_page 401 = @belum_login;
     error_page 502 503 504 = @api_mati;
-    set $tujuan http://asisten:8000;
+    set $tujuan http://asisten${BELAKANG_NAMA}:8000;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
     proxy_set_header Authorization "Bearer $token";
@@ -88,7 +88,7 @@ server {
 
   # ------------------------------------------------ penjaga pintu
   location /oauth2/ {
-    set $tujuan http://oauth2-proxy:4180;
+    set $tujuan http://oauth2-proxy${BELAKANG_NAMA}:4180;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
     proxy_set_header X-Auth-Request-Redirect $request_uri;
@@ -96,7 +96,7 @@ server {
   location = /oauth2/auth {
     internal;
     # namanya dibedakan, karena variabel dipakai bersama dengan permintaan utamanya
-    set $penjaga http://oauth2-proxy:4180;
+    set $penjaga http://oauth2-proxy${BELAKANG_NAMA}:4180;
     proxy_pass $penjaga/oauth2/auth?allowed_groups=$izin;
     include /etc/nginx/rumah/teruskan.inc;
     proxy_set_header Content-Length "";
@@ -106,13 +106,13 @@ server {
     return 302 /oauth2/start?rd=$request_uri;
   }
   location /masuk/ {
-    set $tujuan http://keycloak:8080;
+    set $tujuan http://keycloak${BELAKANG_NAMA}:8080;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
   }
   location ~ ^/masuk/realms/[^/]+/login-actions/ {
     limit_req zone=login burst=10 nodelay;
-    set $tujuan http://keycloak:8080;
+    set $tujuan http://keycloak${BELAKANG_NAMA}:8080;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
   }
@@ -123,7 +123,7 @@ server {
     allow 192.168.0.0/16;
     allow 127.0.0.1;
     deny all;
-    set $tujuan http://keycloak:8080;
+    set $tujuan http://keycloak${BELAKANG_NAMA}:8080;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
   }
@@ -131,7 +131,7 @@ server {
 
   # ------------------------------------------------ alat yang punya login sendiri lewat Keycloak
   location /airflow/ {
-    set $tujuan http://airflow-api:8080;
+    set $tujuan http://airflow-api${BELAKANG_NAMA}:8080;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
     proxy_read_timeout 300s;
@@ -144,13 +144,13 @@ server {
     return 302 /dasbor/login/keycloak$is_args$args;
   }
   location /dasbor/ {
-    set $tujuan http://superset:8088;
+    set $tujuan http://superset${BELAKANG_NAMA}:8088;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
     proxy_read_timeout 120s;
   }
   location /jenkins/ {
-    set $tujuan http://jenkins:8080;
+    set $tujuan http://jenkins${BELAKANG_NAMA}:8080;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
     proxy_read_timeout 120s;
@@ -163,7 +163,7 @@ server {
     error_page 401 = @antar_login;
     error_page 403 = @dilarang;
     error_page 502 503 504 = @belum_siap;
-    set $tujuan http://flink-jobmanager:8081;
+    set $tujuan http://flink-jobmanager${BELAKANG_NAMA}:8081;
     rewrite ^/flink/(.*)$ /$1 break;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
@@ -174,7 +174,7 @@ server {
     error_page 401 = @antar_login;
     error_page 403 = @dilarang;
     error_page 502 503 504 = @belum_siap;
-    set $tujuan http://spark:4040;
+    set $tujuan http://spark${BELAKANG_NAMA}:4040;
     rewrite ^/spark/(.*)$ /$1 break;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
@@ -186,7 +186,7 @@ server {
     error_page 401 = @antar_login;
     error_page 403 = @dilarang;
     error_page 502 503 504 = @belum_siap;
-    set $tujuan http://trino:8080;
+    set $tujuan http://trino${BELAKANG_NAMA}:8080;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
   }

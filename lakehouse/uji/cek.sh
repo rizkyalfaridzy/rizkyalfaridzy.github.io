@@ -16,7 +16,6 @@ hasil() {
   fi
 }
 trino() { ./jalan.sh tanya "$1" | tr -d '"'; }
-etalase() { ./jalan.sh tanya-clickhouse "$1"; }
 angka() { [[ "${1:-}" =~ ^[0-9]+$ ]]; }
 
 echo "Antrean sampai rak"
@@ -50,7 +49,7 @@ hasil $? "dari $semua pesan, $bolong tidak dicatat karena kiriman dobel (batas u
 echo "Rak dan etalase"
 jendela="current_timestamp - INTERVAL '4' MINUTE AND current_timestamp - INTERVAL '1' MINUTE"
 rak=$(trino "SELECT count(*) FROM rumah.perunggu.pembayaran WHERE asal <> 'riwayat' AND waktu BETWEEN $jendela")
-kaca=$(trino "SELECT count(DISTINCT id) FROM etalase.etalase.pembayaran WHERE waktu BETWEEN localtimestamp - INTERVAL '4' MINUTE AND localtimestamp - INTERVAL '1' MINUTE")
+kaca=$(trino "SELECT count(DISTINCT id) FROM etalase.etalase.untuk_trino WHERE waktu BETWEEN $jendela")
 angka "$rak" && angka "$kaca" && [ "$rak" -gt 0 ] && [ $((rak > kaca ? rak - kaca : kaca - rak)) -le $((rak / 20 + 3)) ]
 hasil $? "tiga menit yang sama: $rak di Iceberg, $kaca di ClickHouse"
 

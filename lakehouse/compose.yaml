@@ -58,6 +58,8 @@ networks:
   pintu: {}
   aplikasi: {internal: true}
   data: {internal: true}
+  # jaringan cluster Kubernetes kecil, dibuat oleh kubernetes/klaster.sh
+  kind: {external: true}
 
 volumes:
   postgres: {}
@@ -68,6 +70,7 @@ volumes:
   sertifikat: {}
   kunci-ca: {}
   model: {}
+  jenkins: {}
 
 services:
   # ---------------------------------------------------------------- pondasi
@@ -442,7 +445,8 @@ services:
       MODE_TLS: ${MODE_TLS-ssl}
       HOST_LUAR: ${HOST_LUAR}
       PENUNJUK_ALAMAT: 127.0.0.11
-      NGINX_ENVSUBST_FILTER: ^(MODE_TLS|HOST_LUAR|PENUNJUK_ALAMAT)$$
+      BELAKANG_NAMA: ""
+      NGINX_ENVSUBST_FILTER: ^(MODE_TLS|HOST_LUAR|PENUNJUK_ALAMAT|BELAKANG_NAMA)$$
     ports: ["${DENGAR:-127.0.0.1}:${PORT:-8443}:8443"]
     volumes: [sertifikat:/sertifikat:ro]
     read_only: true
@@ -600,3 +604,24 @@ services:
     depends_on:
       model: {condition: service_healthy}
       superset-mcp: {condition: service_healthy}
+
+  # ---------------------------------------------------------------- bengkel, dinyalakan dengan ./jalan.sh bengkel
+  jenkins:
+    <<: *dasar
+    build: {context: ., dockerfile: jenkins/Dockerfile}
+    image: rumah/jenkins
+    profiles: [bengkel]
+    environment:
+      ALAMAT: ${ALAMAT}
+      KLIEN_JENKINS: ${KLIEN_JENKINS}
+      LANGSUNG: ${LANGSUNG:-}
+    group_add: ["${GID_DOCKER:-999}"]
+    volumes:
+      - jenkins:/var/jenkins_home
+      - ..:/sumber:ro
+      - ./rahasia/kube:/kube:ro
+      # soket Docker setara akses root. Di sini Jenkins menumpang satu komputer dengan aplikasinya,
+      # di server sungguhan agennya harus di mesin terpisah.
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [pintu, aplikasi, kind]
+    mem_limit: 1100m

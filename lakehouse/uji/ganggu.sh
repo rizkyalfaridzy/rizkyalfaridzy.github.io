@@ -57,7 +57,11 @@ echo "Semuanya dimatikan, lalu dinyalakan lagi"
 sebelum=$(baru)
 docker compose stop flink-taskmanager flink-jobmanager >/dev/null 2>&1
 docker compose up --detach --no-build flink-jobmanager flink-taskmanager flink-kirim >/dev/null 2>&1
-docker compose logs --tail 200 flink-kirim | grep -q "melanjutkan dari file\|melanjutkan dari /checkpoint"
+for i in $(seq 1 40); do
+  [ "$(docker inspect --format '{{.State.Status}}' "$(docker compose ps --all --quiet flink-kirim)")" = exited ] && break
+  sleep 2
+done
+[[ "$(docker compose logs --no-log-prefix --tail 70 flink-kirim 2>&1)" == *"melanjutkan dari /checkpoint"* ]]
 hasil $? "pekerjaan Flink dilanjutkan dari checkpoint, bukan dari awal antrean"
 lama=$(tunggu_lebih "$((sebelum + 50))" 150)
 hasil $? "transaksi masuk lagi dalam ${lama:-?} detik"
@@ -73,7 +77,7 @@ docker compose exec -T airflow-jadwal /opt/airflow/cadangan/kunci_offline.sh
 hasil $? "salinan offline dikunci"
 kunci=$(docker run --rm -v "$PWD/nas:/nas:ro" -v "$PWD/rahasia:/rahasia:ro" alpine:3.23 sh -c '
   apk add -q --no-cache age >/dev/null 2>&1
-  age --decrypt --identity /rahasia/kunci-cadangan.txt "$(ls -t /nas/cadangan/offline/*.age | head -1)" | tar tz | grep -c metadata.json')
+  age --decrypt --identity /rahasia/kunci-cadangan.txt "$(ls -t /nas/cadangan/offline/*.age | head -1)" | tar t | grep -c metadata.json')
 [ "${kunci:-0}" -gt 0 ]
 hasil $? "salinan offline bisa dibuka dengan kunci yang dipegang orang ($kunci catatan tabel di dalamnya)"
 

@@ -23,18 +23,22 @@ jobs:
           time ./jalan.sh ambil
           docker images --format '{{.Size}}\t{{.Repository}}:{{.Tag}}' | sort -h | tail -20
       - name: Nyalakan
+        id: nyala
         timeout-minutes: 14
         run: time ./jalan.sh nyala
       - name: Periksa dari ujung ke ujung
+        timeout-minutes: 12
         run: ./jalan.sh cek
       - name: Asisten AI lokal
+        if: always() && steps.nyala.outcome == 'success'
         timeout-minutes: 20
         run: |
           time ./jalan.sh ai
           python3 uji/asisten.py
           docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}' | grep -E "NAME|model|mcp|asisten"
       - name: Ganggu, lalu pastikan tidak ada yang hilang
-        if: always()
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 12
         run: ./jalan.sh ganggu
       - name: Pemakaian memori
         if: always()

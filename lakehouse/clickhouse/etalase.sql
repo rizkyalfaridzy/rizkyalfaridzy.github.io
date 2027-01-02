@@ -76,3 +76,8 @@ GROUP BY menit, kota, kanal, arah;
 CREATE VIEW IF NOT EXISTS etalase.langsung AS
 SELECT toDateTime(formatDateTime(menit, '%F %T'), 'UTC') AS jam, kota, kanal, arah, jumlah, nominal
 FROM etalase.per_menit;
+
+-- Trino belum mengenal jam dengan pecahan detik dari ClickHouse, jadi dibulatkan ke detik
+CREATE VIEW IF NOT EXISTS etalase.untuk_trino AS
+SELECT id, toDateTime(waktu, 'Asia/Jakarta') AS waktu, nasabah, kota, kanal, arah, nominal
+FROM etalase.pembayaran FINAL;
