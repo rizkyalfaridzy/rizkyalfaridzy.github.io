@@ -73,9 +73,9 @@ nyala() {
   akun
 }
 
-# Asisten AI lokal. Modelnya 2,7 GB, diambil sekali saja.
+# Asisten AI lokal. Modelnya 4,6 GB, diambil sekali saja.
 ai() {
-  kata "Menyalakan asisten. Yang pertama kali mengambil modelnya dulu, 2,7 GB."
+  kata "Menyalakan asisten. Yang pertama kali mengambil modelnya dulu, 4,6 GB."
   dc --profile ai up --detach --quiet-pull asisten
   tunggu_sehat asisten 90
   # shellcheck disable=SC1091

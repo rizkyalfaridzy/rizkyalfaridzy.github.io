@@ -31,6 +31,8 @@ log = logging.getLogger("asisten")
 MODEL = os.environ.get("MODEL", "http://model:8080")
 MCP = os.environ.get("MCP", "http://superset-mcp:5008/mcp")
 MAKS_GRAFIK = 3
+# makin panjang yang dibaca model, makin lama ia menjawab
+MAKS_FAKTA = 14
 
 
 @asynccontextmanager
@@ -48,15 +50,15 @@ async def tolak(_: Request, galat: HTTPException):
     return JSONResponse({"pesan": galat.detail}, galat.status_code)
 
 
-async def tulis(klien: httpx.AsyncClient, perintah: str, isi: str, maks: int, bentuk: dict | None = None) -> tuple[str, dict]:
-    """Satu permintaan ke model lokal. Kalau bentuknya ditentukan, model tidak bisa menjawab di luar bentuk itu."""
+async def tulis(klien: httpx.AsyncClient, perintah: str, isi: str, maks: int, tata: str | None = None) -> tuple[str, dict]:
+    """Satu permintaan ke model lokal. Kalau tata bahasanya ditentukan, model tidak bisa menjawab di luar itu."""
     badan = {
         "messages": [{"role": "system", "content": perintah}, {"role": "user", "content": isi}],
         "max_tokens": maks, "temperature": 0.2, "top_p": 0.9, "seed": 7, "cache_prompt": True,
         "chat_template_kwargs": {"enable_thinking": False},
     }
-    if bentuk:
-        badan["response_format"] = {"type": "json_schema", "json_schema": {"name": "jawaban", "strict": True, "schema": bentuk}}
+    if tata:
+        badan["grammar"] = tata
     jawab = await klien.post("/v1/chat/completions", json=badan)
     jawab.raise_for_status()
     data = jawab.json()
@@ -64,18 +66,16 @@ async def tulis(klien: httpx.AsyncClient, perintah: str, isi: str, maks: int, be
 
 
 async def pilih_grafik(klien: httpx.AsyncClient, tanya: str, daftar: list[dict]) -> list[dict]:
-    menu = "\n".join(f"{g['id']}. {g['slice_name']}" for g in daftar)
-    nomor = [g["id"] for g in daftar]
+    menu = "\n".join(f"{i}. {g['slice_name']}" for i, g in enumerate(daftar, 1))
+    nomor = " | ".join(f'"{i}"' for i in range(1, len(daftar) + 1))
     jawab, _ = await tulis(
         klien,
         "Anda memilih grafik yang bisa menjawab pertanyaan. Pilih satu sampai tiga nomor, yang paling tepat di depan.",
         f"Grafik yang tersedia:\n{menu}\n\nPertanyaan: {tanya}",
-        60,
-        {"type": "object", "required": ["nomor"], "additionalProperties": False,
-         "properties": {"nomor": {"type": "array", "minItems": 1, "maxItems": MAKS_GRAFIK, "items": {"enum": nomor}}}},
+        20,
+        "root ::= nomor" + ' (", " nomor)?' * (MAKS_GRAFIK - 1) + f"\nnomor ::= {nomor}",
     )
-    dipilih = list(dict.fromkeys(json.loads(jawab)["nomor"]))
-    return [g for n in dipilih for g in daftar if g["id"] == n]
+    return [daftar[int(n) - 1] for n in dict.fromkeys(jawab.split(", "))]
 
 
 PERINTAH_TULIS = """Anda menjelaskan data ke orang yang tidak mengerti data, dalam bahasa Indonesia sehari-hari.
@@ -110,6 +110,7 @@ async def jalankan(app: FastAPI, tanya: str, token: str, orang: Orang):
             for g in dipilih:
                 jawab = await superset.call_tool("get_chart_data", {"request": {"identifier": g["id"], "limit": 1000, "format": "json"}})
                 fakta += rangkum(g["slice_name"], json.loads(jawab.content[0].text))
+            fakta = fakta[:MAKS_FAKTA]
             yield kirim("hitung", isi=fakta)
     except Exception as galat:
         log.warning("gagal mengambil data: %s", galat)

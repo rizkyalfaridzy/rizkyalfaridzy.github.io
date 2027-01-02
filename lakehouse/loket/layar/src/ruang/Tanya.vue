@@ -42,7 +42,7 @@ async function kirim(teks) {
   <section class="isi tanya">
     <h1>Tanya dashboardnya</h1>
     <p class="redup">Asistennya jalan di komputer ini sendiri<template v-if="model?.siap">, memakai {{ model.nama }}</template>. Ia membuka Superset dengan hak akses Anda, jadi tidak bisa menjawab hal yang memang tidak boleh Anda lihat.</p>
-    <p v-if="model && !model.siap" class="salah">Modelnya belum dinyalakan. Di terminal, ketik <code>./jalan.sh ai</code>, lalu muat ulang halaman ini. Ukurannya 2,7 GB, jadi pertama kali agak lama.</p>
+    <p v-if="model && !model.siap" class="salah">Modelnya belum dinyalakan. Di terminal, ketik <code>./jalan.sh ai</code>, lalu muat ulang halaman ini. Ukurannya 4,6 GB, jadi pertama kali agak lama.</p>
     <form @submit.prevent="kirim()"><label class="sembunyi" for="t">Pertanyaan</label><input id="t" v-model="isian" maxlength="300" placeholder="Tulis pertanyaan" autocomplete="off" :disabled="!model?.siap"><button class="utama" :disabled="sibuk || !model?.siap || !isian.trim()">Tanya</button></form>
     <p class="contoh"><button v-for="c in CONTOH" :key="c" type="button" :disabled="sibuk || !model?.siap" @click="kirim(c)">{{ c }}</button></p>
 

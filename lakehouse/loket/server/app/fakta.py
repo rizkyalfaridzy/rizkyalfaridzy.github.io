@@ -24,6 +24,8 @@ def tulis(nilai: float, satuan: str) -> str:
         return f"Rp{titik(nilai, 0)}"
     if satuan in SATUAN:
         return f"Rp{titik(nilai, 1)} {satuan}"
+    if satuan in ("ton", "persen"):
+        return f"{titik(nilai, 1)} {satuan}"
     return titik(nilai, 0 if float(nilai).is_integer() else 1)
 
 
@@ -33,6 +35,9 @@ def satuan_dari(judul: str, kolom: str) -> str:
         return "miliar"
     if "juta" in teks:
         return "juta"
+    for s in ("ton", "persen"):
+        if re.search(rf"\b{s}\b", teks.replace("_", " ")):
+            return s
     return "rupiah" if "rupiah" in teks or "saldo" in teks else ""
 
 
@@ -49,7 +54,8 @@ def waktu(nilai) -> datetime | None:
 
 def nama_ukuran(kolom: str) -> str:
     return {"masuk": "uang masuk", "keluar": "uang keluar", "saldo": "simpanan", "jumlah_transaksi": "transaksi",
-            "jumlah_nasabah": "nasabah"}.get(re.sub(r"_(juta|miliar|rupiah)$", "", kolom), kolom.replace("_", " "))
+            "jumlah_nasabah": "nasabah", "nyata": "yang terjadi", "tebakan": "perkiraan", "ramalan": "perkiraan",
+            "disiapkan": "yang disiapkan"}.get(re.sub(r"_(juta|miliar|rupiah|ton|persen)$", "", kolom), kolom.replace("_", " "))
 
 
 def rangkum(judul: str, isi: dict, maks: int = 14) -> list[str]:

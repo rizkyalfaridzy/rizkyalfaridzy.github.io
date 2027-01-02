@@ -577,14 +577,14 @@ services:
   model:
     <<: *dasar
     image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
-    command: ["--model", "/model/gemma-4-E2B-it-Q4_0.gguf", "--alias", "gemma-4-E2B-it", "--host", "0.0.0.0", "--port", "8080", "--ctx-size", "6144", "--parallel", "1", "--threads", "${INTI_MODEL:-4}", "--reasoning", "off", "--no-webui"]
+    command: ["--model", "/model/gemma-4-E4B-it-Q4_0.gguf", "--alias", "gemma-4-E4B-it", "--host", "0.0.0.0", "--port", "8080", "--ctx-size", "6144", "--parallel", "1", "--threads", "${INTI_MODEL:-4}", "--reasoning", "off", "--no-webui"]
     profiles: [ai]
     volumes: [model:/model:ro]
     read_only: true
     tmpfs: ["/tmp"]
     cap_drop: [ALL]
     networks: [aplikasi]
-    mem_limit: 4500m
+    mem_limit: 5500m
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:8080/health"]
       interval: 10s
