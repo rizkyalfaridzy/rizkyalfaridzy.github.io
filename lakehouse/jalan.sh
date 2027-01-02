@@ -87,7 +87,7 @@ tunggu_isi() {
   kata "Menunggu data pertama selesai dihitung"
   local i
   for i in $(seq 1 90); do
-    if [ "$(tanya_trino "SELECT count(*) FROM rumah.emas.saldo_nasabah" 2>/dev/null)" -gt 0 ] 2>/dev/null; then
+    if [ "$(tanya_trino "SELECT count(*) FROM rumah.emas.arus_kanal" 2>/dev/null)" -gt 0 ] 2>/dev/null; then
       return 0
     fi
     sleep 5

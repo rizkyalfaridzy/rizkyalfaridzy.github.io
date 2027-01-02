@@ -4,8 +4,11 @@
     properties={'partitioning': "ARRAY['day(waktu)']"} if target.type == 'trino' else {}
 ) }}
 
--- Cuma yang baru yang ditambahkan. Dimundurkan sepuluh menit untuk menjemput yang datang terlambat,
+-- Cuma yang baru yang ditambahkan. Dimundurkan satu jam untuk menjemput yang datang terlambat,
 -- lalu yang sudah ada dilewati, jadi tidak ada yang tercatat dua kali.
+{% set batas %}
+coalesce((select max(diterima) from {{ this }}), timestamp '2000-01-01 00:00:00 UTC') - interval '1' hour
+{% endset %}
 select
     p.id,
     p.waktu,
@@ -20,9 +23,6 @@ select
     p.diterima
 from {{ terkunci('pembayaran') }} as p
 {% if is_incremental() %}
-where p.diterima > (select max(diterima) - interval '10' minute from {{ this }})
-  and p.id not in (
-      select id from {{ this }}
-      where diterima > (select max(diterima) - interval '10' minute from {{ this }})
-  )
+where p.diterima > {{ batas }}
+  and p.id not in (select id from {{ this }} where diterima > {{ batas }})
 {% endif %}

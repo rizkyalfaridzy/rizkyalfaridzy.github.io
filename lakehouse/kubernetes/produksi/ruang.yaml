@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rumah-produksi
+  labels:
+    # pod yang minta jadi root atau minta hak lebih, langsung ditolak
+    pod-security.kubernetes.io/enforce: restricted

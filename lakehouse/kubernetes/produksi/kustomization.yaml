@@ -1,0 +1,14 @@
+# author: Rizky Alfaridzy
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: rumah-produksi
+resources:
+  - ruang.yaml
+  - ../dasar
+configMapGenerator:
+  - name: alamat
+    envs: [alamat.env]
+images:
+  - {name: rumah/loket, newName: localhost:5001/loket, newTag: awal}
+  - {name: rumah/nginx, newName: localhost:5001/nginx, newTag: awal}
+  - {name: rumah/keycloak, newName: localhost:5001/keycloak, newTag: awal}
