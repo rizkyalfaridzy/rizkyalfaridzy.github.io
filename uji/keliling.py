@@ -6,7 +6,7 @@ with sync_playwright() as p:
     b = p.webkit.launch()
     for n, k in (("l", {"viewport": {"width": 1440, "height": 900}}), ("h", p.devices["iPhone 15"])):
         h = b.new_page(**k); h.on("pageerror", lambda e: print("GALAT", n, str(e)[:200]))
-        h.goto(A, wait_until="load"); h.wait_for_timeout(5000); h.screenshot(path=f"potret/{n}_0depan.png")
+        h.set_default_timeout(120000); h.goto(A, wait_until="domcontentloaded", timeout=120000); h.wait_for_timeout(9000); h.screenshot(path=f"potret/{n}_0depan.png")
         h.evaluate("document.querySelector('#titip').scrollIntoView()"); h.wait_for_timeout(1200); h.fill("#nama", "Budi"); h.click("#form-titip button"); h.wait_for_timeout(1500); h.screenshot(path=f"potret/{n}_1titip.png")
         h.evaluate("document.querySelector('#dermaga').scrollIntoView()"); h.wait_for_selector(".lawan"); h.wait_for_timeout(1500); h.screenshot(path=f"potret/{n}_2dermaga.png")
         for i in (2, 5):

@@ -5,7 +5,7 @@ jobs:
   keliling:
     runs-on: ${{ matrix.mesin }}
     timeout-minutes: 25
-    strategy: {fail-fast: false, matrix: {mesin: [macos-26, macos-15-intel]}}
+    strategy: {fail-fast: false, matrix: {mesin: [macos-26, macos-15, macos-15-intel]}}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/checkout@v6
