@@ -100,6 +100,28 @@ bengkel() {
   echo "Hasilnya dipasang di $ALAMAT_KUBE"
 }
 
+# Tiga model dilatih lewat Airflow, dicatat di MLflow, lalu ramalannya dipasang di dashboard.
+belajar() {
+  kata "Menyalakan MLflow"
+  dc --profile ml up --detach --quiet-pull mlflow
+  tunggu_sehat mlflow 150
+  kata "Melatih tiga model lewat Airflow"
+  local jalan isi i
+  jalan=belajar-$(date +%s)
+  dc exec -T airflow-api airflow dags unpause --yes belajar > /dev/null
+  dc exec -T airflow-api airflow dags trigger belajar --run-id "$jalan" ${1:+--conf "$1"} > /dev/null
+  for i in $(seq 1 120); do
+    isi=$(dc exec -T airflow-api airflow dags state belajar --run-id "$jalan" 2>/dev/null | tail -1 || true)
+    case "$isi" in *success*) break ;; *failed*) echo "Ada yang gagal. Lihat DAG belajar di Airflow."; return 1 ;; esac
+    sleep 5
+  done
+  kata "Memasang dashboard ramalannya"
+  dc run --rm --no-deps superset-papan 2>&1 | tail -1
+  # shellcheck disable=SC1091
+  . ./.env
+  echo "Buka $ALAMAT/dasbor/superset/dashboard/ramalan/ dan $ALAMAT/mlflow/"
+}
+
 # Rumahnya baru dianggap siap kalau isinya sudah ada, bukan cuma alatnya menyala.
 tunggu_isi() {
   kata "Menunggu data pertama selesai dihitung"
@@ -180,6 +202,7 @@ bantuan() {
 ./jalan.sh cek                memeriksa alurnya dari ujung ke ujung
 ./jalan.sh ganggu             mematikan alatnya satu per satu, lalu memastikan tidak ada uang yang hilang
 ./jalan.sh ai                 menyalakan asisten AI lokal yang membaca dashboard
+./jalan.sh belajar            melatih tiga model peramal dan memasang dashboard-nya
 ./jalan.sh bengkel            menyalakan Jenkins dan Kubernetes, tempat versi baru diuji
 ./jalan.sh terowongan         membuktikan admin bisa masuk lewat WireGuard, dan yang lain tidak
 ./jalan.sh sql trino          bertanya langsung (trino, clickhouse, spark, postgres)
@@ -194,6 +217,7 @@ case "${1:-bantuan}" in
   ambil) siapkan; ambil ;;
   nyala) nyala ;;
   ai) ai ;;
+  belajar) shift; belajar "$@" ;;
   bengkel) siapkan; bengkel ;;
   terowongan) dc --profile terowongan up --detach --build --quiet-pull wireguard laptop-admin && ./uji/terowongan.sh ;;
   akun) akun ;;
@@ -202,11 +226,11 @@ case "${1:-bantuan}" in
   sql) shift; sql "$@" ;;
   catatan) dc logs --tail 100 --follow "${2:?sebutkan nama alatnya}" ;;
   padam)
-    dc --profile ai --profile bengkel --profile terowongan stop
+    dc --profile "*" stop
     docker stop rumah-control-plane rumah-registri 2>/dev/null || true
     ;;
   hapus)
-    dc --profile ai --profile bengkel --profile terowongan down --volumes --remove-orphans
+    dc --profile "*" down --volumes --remove-orphans
     docker rm --force --volumes rumah-control-plane rumah-registri 2>/dev/null || true
     docker run --rm -v "$PWD/nas:/nas" alpine:3.23 sh -c 'rm -rf /nas/* /nas/.[!.]*'
     rm -rf .env rahasia

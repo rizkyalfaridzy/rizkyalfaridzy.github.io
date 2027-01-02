@@ -11,7 +11,7 @@ concurrency:
 jobs:
   nyala:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 75
     defaults:
       run:
         working-directory: lakehouse
@@ -40,6 +40,10 @@ jobs:
           time ./jalan.sh ai
           python3 uji/asisten.py
           docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}' | grep -E "NAME|model|mcp|asisten"
+      - name: Belajar, lalu coba pasang model yang jelek
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 15
+        run: ./uji/belajar.sh
       - name: Ganggu, lalu pastikan tidak ada yang hilang
         if: always() && steps.nyala.outcome == 'success'
         timeout-minutes: 12
@@ -53,4 +57,4 @@ jobs:
         if: failure() || cancelled()
         run: |
           docker compose ps --all
-          for s in $(docker compose --profile ai --profile terowongan ps --all --services); do echo "::group::$s"; docker compose --profile ai --profile terowongan logs --no-color --tail 60 "$s"; echo "::endgroup::"; done
+          for s in $(docker compose --profile "*" ps --all --services); do echo "::group::$s"; docker compose --profile "*" logs --no-color --tail 60 "$s"; echo "::endgroup::"; done

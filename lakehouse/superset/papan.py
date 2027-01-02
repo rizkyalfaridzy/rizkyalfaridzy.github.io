@@ -80,8 +80,8 @@ def batang(kelompok: str, ukuran: list[str], *, batas: int, naik: bool = False, 
 def daftar(kelompok: list[str], ukuran: list[str], saringan: list | None = None) -> dict:
     return {
         "viz_type": "table", "query_mode": "aggregate", "groupby": kelompok, "metrics": ukuran, "row_limit": 1000,
-        "adhoc_filters": saringan or [], "time_range": "No filter", "order_desc": True, "table_timestamp_format": "smart_date",
-        "show_cell_bars": True, "server_page_length": 20, "page_length": 20, "include_search": True,
+        "adhoc_filters": saringan or [], "time_range": "No filter", "order_desc": True, "table_timestamp_format": "%d-%m-%Y",
+        "show_cell_bars": False, "server_page_length": 20, "page_length": 20, "include_search": True,
         "column_config": {u: {"d3NumberFormat": ",.0f", "horizontalAlign": "right"} for u in ukuran},
     }
 

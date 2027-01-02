@@ -179,6 +179,16 @@ server {
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;
   }
+  location /mlflow/ {
+    set $izin admin-data;
+    include /etc/nginx/rumah/periksa.inc;
+    error_page 401 = @antar_login;
+    error_page 403 = @dilarang;
+    error_page 502 503 504 = @belum_siap;
+    set $tujuan http://mlflow${BELAKANG_NAMA}:5000;
+    proxy_pass $tujuan;
+    include /etc/nginx/rumah/teruskan.inc;
+  }
   # layar Trino selalu hidup di /ui/, jadi jalurnya dibiarkan apa adanya
   location /ui/ {
     set $izin admin-data;

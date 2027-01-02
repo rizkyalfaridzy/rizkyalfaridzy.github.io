@@ -17,4 +17,4 @@ ignore = ["S104", "S311", "S608", "B008", "SIM905"]
 
 [lint.isort]
 # nama foldernya sama dengan nama pustakanya
-known-third-party = ["airflow", "superset", "trino"]
+known-third-party = ["airflow", "mlflow", "superset", "trino"]

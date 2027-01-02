@@ -40,6 +40,9 @@ def tunggu_laporan(alamat: str, menit: int = 15) -> None:
 
 def main() -> None:
     from papan import ETALASE, GRAFIK, PAPAN, RAK, TABEL
+    from ramalan import GRAFIK as GRAFIK_RAMALAN
+    from ramalan import PAPAN as PAPAN_RAMALAN
+    from ramalan import TABEL as ramalan
     from sqlalchemy import text
     from superset import db, security_manager
     from superset.connectors.sqla.models import RowLevelSecurityFilter, SqlaTable, SqlMetric
@@ -56,6 +59,8 @@ def main() -> None:
     }
 
     tunggu_laporan(alamat[RAK])
+    if ramalan.keys() <= tabel_ramalan(alamat[RAK]):
+        TABEL, GRAFIK, PAPAN = {**TABEL, **ramalan}, {**GRAFIK, **GRAFIK_RAMALAN}, {**PAPAN, **PAPAN_RAMALAN}
     sambungan = {}
     for nama, uri in alamat.items():
         d = s.query(Database).filter_by(database_name=nama).one_or_none() or Database(database_name=nama)
@@ -113,7 +118,10 @@ def main() -> None:
     # ------------------------------------------------ peran
     for nama in ("Analis", "Cabang Bandung"):
         peran = security_manager.add_role(nama)
-        for t in tabel.values():
+        for kode, t in tabel.items():
+            # petugas cabang tidak perlu melihat ramalan kantor pusat
+            if nama == "Cabang Bandung" and kode in ramalan:
+                continue
             izin = security_manager.add_permission_view_menu("datasource_access", t.get_perm())
             if izin not in peran.permissions:
                 security_manager.add_permission_role(peran, izin)
@@ -127,11 +135,19 @@ def main() -> None:
     aturan.clause = "kota = 'Bandung'"
     aturan.description = "Petugas cabang cuma melihat angka kotanya sendiri"
     aturan.roles = [security_manager.find_role("Cabang Bandung")]
-    aturan.tables = list(tabel.values())
+    aturan.tables = [t for t in tabel.values() if "kota" in t.column_names]
     s.add(aturan)
     s.commit()
     s.execute(text("SELECT 1"))
     print(f"{len(tabel)} tabel, {len(grafik)} grafik, {len(PAPAN)} dashboard siap")
+
+
+def tabel_ramalan(uri: str) -> set[str]:
+    """Kosong kalau modelnya belum pernah dilatih."""
+    from sqlalchemy import create_engine, text
+
+    with create_engine(uri).connect() as db:
+        return {b[0] for b in db.execute(text("SELECT table_name FROM information_schema.tables WHERE table_schema = 'ramalan'"))}
 
 
 def pertanyaan(tabel: int, susunan: dict) -> dict:
@@ -144,7 +160,7 @@ def pertanyaan(tabel: int, susunan: dict) -> dict:
         urut = [[sumbu, True]]
     else:
         kolom = [sumbu] if sumbu else susunan["groupby"]
-        urut = [[ukuran[0], False]]
+        urut = [[ukuran[0], not susunan.get("order_desc", True)]]
     saringan = [{"col": a["subject"], "op": a["operator"]} for a in susunan.get("adhoc_filters", [])]
     rentang = susunan.get("time_range", "No filter")
     if rentang != "No filter":

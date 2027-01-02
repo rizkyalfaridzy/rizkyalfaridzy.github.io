@@ -42,6 +42,9 @@ x-airflow: &airflow
     KLIEN_AIRFLOW: ${KLIEN_AIRFLOW}
     TRINO: http://trino:8080
     SPARK: sc://spark:15002
+    MLFLOW_TRACKING_URI: http://mlflow:5000/mlflow
+    MLFLOW_DISABLE_TELEMETRY: "true"
+    MLFLOW_DISABLE_AGENT_HINT: "1"
     GEMBOK_CADANGAN: ${GEMBOK_CADANGAN}
     PGPASSWORD_SEMUA: ${SANDI_POSTGRES}
   volumes:
@@ -78,7 +81,7 @@ services:
   siapkan-nas:
     <<: *sekali
     image: alpine:3.23
-    command: ["sh", "-c", "mkdir -p /nas/masuk /nas/lakehouse /nas/cadangan /checkpoint && chown 1000:1000 /nas /nas/masuk /nas/lakehouse /nas/cadangan /checkpoint && chmod 2775 /nas/masuk /nas/lakehouse /nas/cadangan"]
+    command: ["sh", "-c", "mkdir -p /nas/masuk /nas/lakehouse /nas/cadangan /nas/mlflow /checkpoint && chown 1000:1000 /nas /nas/masuk /nas/lakehouse /nas/cadangan /nas/mlflow /checkpoint && chmod 2775 /nas/masuk /nas/lakehouse /nas/cadangan"]
     volumes: [./nas:/nas, checkpoint:/checkpoint]
     network_mode: none
 
@@ -630,6 +633,29 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     networks: [pintu, aplikasi, kind]
     mem_limit: 1100m
+
+  # ---------------------------------------------------------------- catatan model, dinyalakan dengan ./jalan.sh belajar
+  mlflow:
+    <<: *dasar
+    build: ./mlflow
+    image: rumah/mlflow
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--workers", "1", "--static-prefix", "/mlflow", "--artifacts-destination", "/nas/mlflow"]
+    profiles: [ml]
+    environment:
+      MLFLOW_BACKEND_STORE_URI: postgresql+psycopg2://mlflow:${SANDI_MLFLOW}@postgres:5432/mlflow
+      # yang boleh memanggilnya cuma Airflow dari dalam dan Nginx dari luar
+      MLFLOW_SERVER_ALLOWED_HOSTS: mlflow:5000,${HOST_LUAR},localhost:5000
+      MLFLOW_SERVER_CORS_ALLOWED_ORIGINS: ${ALAMAT}
+    volumes: [./nas:/nas]
+    networks: [aplikasi, data]
+    mem_limit: 900m
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/mlflow/health', timeout=4)"]
+      interval: 10s
+      start_period: 90s
+      start_interval: 3s
 
   # ---------------------------------------------------------------- terowongan untuk admin, ./jalan.sh terowongan
   wireguard:
