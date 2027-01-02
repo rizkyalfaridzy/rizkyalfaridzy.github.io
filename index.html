@@ -2,18 +2,18 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Rizky Alfaridzy, data engineer</title>
+<title>Rizky Alfaridzy, Data &amp; AI Platform Engineer</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Lakehouse dijelaskan lewat rumah di tepi danau. Titipkan uang, coba hilangkan, lalu lihat alat aslinya bekerja.">
+<meta name="description" content="Data &amp; AI Platform Engineer. Di sini Anda bisa mencoba sendiri bagaimana data perusahaan dijaga supaya tidak hilang dan angkanya tetap benar.">
 <meta name="theme-color" content="#070a14">
-<meta property="og:title" content="Rizky Alfaridzy, data engineer">
-<meta property="og:description" content="Saya membangun rumah untuk data.">
+<meta property="og:title" content="Rizky Alfaridzy, Data &amp; AI Platform Engineer">
+<meta property="og:description" content="Cara menjaga data perusahaan supaya tidak hilang dan angkanya tetap benar. Bisa dicoba langsung.">
 <meta property="og:image" content="https://rizkyalfaridzy.github.io/gambar/bagikan.jpg">
 <meta property="og:url" content="https://rizkyalfaridzy.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="ikon.svg" type="image/svg+xml">
 <link rel="preload" href="huruf/mona.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="gaya.css">
+<link rel="stylesheet" href="gaya.css?v=21bfd503">
 </head>
 <body>
 <img id="diam" src="gambar/diam.webp" alt="Rumah kaca di tepi danau waktu senja">
@@ -22,7 +22,7 @@
 
 <header class="atas">
   <a class="nama" href="#pembuka">Rizky Alfaridzy</a>
-  <nav aria-label="Bagian halaman"><a href="#dermaga">Coba</a><a href="#denah">Denah</a><a href="#ramal">Model</a><a href="#karya">Karya</a><a href="#kontak">Kontak</a></nav>
+  <nav aria-label="Bagian halaman"><a href="#dermaga">Coba</a><a href="#denah">Sistem</a><a href="#ramal">Model</a><a href="#karya">Pekerjaan</a><a href="#kontak">Kontak</a></nav>
   <button class="suara" id="suara" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>Suara</button>
 </header>
 
@@ -32,16 +32,17 @@
 <section id="pembuka" data-jam="17.52">
   <div class="bawah">
     <h1>Saya membangun<br>rumah untuk data.</h1>
+    <p class="siapa">Saya Rizky, Data &amp; AI Platform Engineer. Saya membangun sistem yang membuat data perusahaan rapi, angkanya benar, dan siap dipakai untuk laporan, machine learning, sampai AI.</p>
     <button class="saklar" id="saklar" type="button" aria-pressed="false"><span aria-hidden="true"><i></i></span><span><b>Nyalakan lampunya</b><small>Ada suaranya</small></span></button>
   </div>
 </section>
 
 <section id="danau" data-jam="18.05">
   <div class="lengket">
-    <button class="tarik" id="tarik" type="button" role="slider" aria-label="Geser untuk membandingkan danau tanpa rumah dan dengan rumah" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 8l-6 6 6 6M19 8l6 6-6 6"/></svg></button>
+    <button class="tarik" id="tarik" type="button" role="slider" aria-label="Geser untuk membandingkan data lake dan lakehouse" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 8l-6 6 6 6M19 8l6 6-6 6"/></svg></button>
     <div class="bawah dua">
-      <div id="tanpa"><h2>Tanpa rumah, datanya hanyut.</h2><p>Menyimpan data di danau itu murah, tinggal dilempar. Susahnya waktu Anda mencari satu lembar, atau ada yang rusak dan tidak ada yang tahu sejak kapan.</p><span class="istilah">data lake</span></div>
-      <div id="dengan"><h2>Dengan rumah, semua ada di raknya.</h2><p>Danaunya sama, jadi tetap murah. Bedanya ada yang mencatat apa disimpan di mana, siapa yang mengubah, dan kapan.</p><span class="istilah">lakehouse</span></div>
+      <div id="tanpa"><h2>Data yang cuma ditumpuk lama-lama berantakan.</h2><p>Menaruh semua berkas di satu tempat memang murah. Masalahnya baru terasa waktu ada yang hilang atau berubah, dan tidak ada yang tahu sejak kapan.</p><span class="istilah">data lake</span></div>
+      <div id="dengan"><h2>Kalau semuanya dicatat, selalu bisa dicari lagi.</h2><p>Tempatnya sama dan tetap murah. Bedanya, sekarang ada catatan apa yang disimpan, siapa yang mengubah, dan kapan. Kalau ada yang salah, tinggal dikembalikan.</p><span class="istilah">lakehouse</span></div>
     </div>
   </div>
 </section>
@@ -49,8 +50,8 @@
 <section id="titip" data-jam="18.31">
   <div class="bawah titip">
     <div id="titip-isi">
-      <h2>Kamar atas masih kosong.</h2>
-      <p>Titipkan uang Anda di sana. Uangnya mainan, tapi tabel yang menyimpannya sungguhan.</p>
+      <h2>Coba titipkan uang dulu.</h2>
+      <p>Uangnya cuma mainan, tapi tabel yang mencatatnya sungguhan dan jalan di browser Anda.</p>
       <form id="form-titip" autocomplete="off">
         <label>Nama Anda<input id="nama" name="nama" maxlength="18" required placeholder="Budi"></label>
         <fieldset><legend>Jumlahnya</legend><label><input type="radio" name="uang" value="250000"><span>Rp250.000</span></label><label><input type="radio" name="uang" value="1000000" checked><span>Rp1.000.000</span></label><label><input type="radio" name="uang" value="25000000"><span>Rp25.000.000</span></label></fieldset>
@@ -58,59 +59,98 @@
       </form>
     </div>
     <div id="titip-jadi" hidden aria-live="polite">
-      <h2>Lampu di atas itu uang <span id="titip-nama">Anda</span>.</h2>
-      <p>Selama menyala, uangnya aman. Di dermaga ada tujuh lampu yang masih mati. Tiap lampu satu cara untuk menghilangkan uang Anda. Silakan dicoba.</p>
+      <h2>Uang <span id="titip-nama">Anda</span> sudah tercatat.</h2>
+      <p>Lampu di lantai atas itu tandanya. Selama menyala, uangnya aman. Sekarang coba tujuh kejadian yang sering menimpa data perusahaan, dari pekerjaan yang gagal di tengah jalan sampai salah hapus. Kita lihat uangnya hilang atau tidak.</p>
       <p class="bukti" id="titip-bukti"></p>
-      <a class="utama" href="#dermaga">Ke dermaga</a>
+      <a class="utama" href="#dermaga">Mulai dari yang pertama</a>
     </div>
   </div>
 </section>
 
 <section id="dermaga" data-jam="19.00">
   <div class="lab" id="lab">
-    <ol class="lampu7" id="lampu7" aria-label="Tujuh percobaan"></ol>
+    <ol class="lampu7" id="lampu7" aria-label="Tujuh kejadian"></ol>
     <div id="lab-isi"></div>
   </div>
 </section>
 
-<section id="fajar" data-jam="05.20"><div class="bawah"><h2 id="fajar-judul">Lampunya masih menyala.</h2><p class="tanya" id="fajar-isi">Semua cara tadi bisa dipakai di bank, pabrik, atau jalan tol. Sekarang sudah pagi, silakan lihat isi rumahnya.</p></div></section>
+<section id="fajar" data-jam="05.20"><div class="bawah"><h2 id="fajar-judul">Uangnya masih utuh.</h2><p class="tanya" id="fajar-isi">Kejadian seperti tadi bisa menimpa bank, pabrik, sampai pengelola jalan tol, dan cara mengatasinya sama. Di bawah ini saya tunjukkan sistem di belakangnya.</p></div></section>
+
+<section id="banding" class="kertasnya" data-jam="07.10">
+  <h2>Bagaimana kalau pakai database lain?</h2>
+  <p class="antar">Folder biasa memang lawan yang terlalu mudah. Jadi kejadian yang sama saya jalankan juga di DuckDB, ClickHouse, dan PostgreSQL versi terbaru. Netezza berbayar, jadi isinya saya ambil dari dokumentasi IBM. Klik salah satu kotaknya untuk melihat apa yang terjadi.</p>
+  <p class="jejer-arti" id="jejer-arti"></p>
+  <div class="jejer-bungkus"><table class="jejer" id="jejer"></table></div>
+  <div class="jejer-isi" id="jejer-isi" aria-live="polite"></div>
+  <h3 class="anak">Soal cepat dan hemat, ceritanya lain.</h3>
+  <p class="antar">Lakehouse tidak selalu menang. Untuk mengubah satu baris, database biasa jauh lebih cepat. Untuk menjumlah jutaan baris, hasilnya tergantung alat apa yang dipakai membacanya.</p>
+  <div class="jejer-ukur" id="jejer-ukur"></div>
+  <h3 class="anak">Jadi pakai yang mana?</h3>
+  <p class="antar">Tidak harus pilih satu. Di sistem yang saya buat di bawah ini, empat yang pertama dipakai bersama, masing-masing sesuai keahliannya.</p>
+  <dl class="riwayat pakai">
+    <div><dt>PostgreSQL</dt><dd>Mencatat setoran dan penarikan di aplikasi, satu per satu, saat itu juga.</dd></div>
+    <div><dt>Lakehouse</dt><dd>Menyimpan semua datanya sekali, lengkap dengan riwayatnya, dan dibaca semua alat yang lain.</dd></div>
+    <div><dt>ClickHouse</dt><dd>Menjawab dashboard yang dibuka banyak orang, dalam hitungan milidetik.</dd></div>
+    <div><dt>DuckDB</dt><dd>Mengolah data di laptop, atau di browser seperti di bawah nanti, tanpa server.</dd></div>
+    <div><dt>Netezza</dt><dd>Tetap berguna kalau kantornya sudah punya. Sekarang Netezza juga bisa membaca dan menulis tabel Iceberg, jadi pindahnya bisa sedikit demi sedikit.</dd></div>
+  </dl>
+  <p class="catatan-kaki"><span id="jejer-kapan"></span> Kode ujinya bisa dibaca dan dijalankan sendiri: <a href="https://github.com/rizkyalfaridzy/rizkyalfaridzy.github.io/blob/main/banding/uji.py">uji.py</a> dan <a href="https://github.com/rizkyalfaridzy/rizkyalfaridzy.github.io/blob/main/banding/hasil.json">hasil mentahnya</a>.</p>
+</section>
 
 <section id="denah" class="kertasnya" data-jam="08.00">
-  <h2>Denah rumahnya.</h2>
-  <p class="antar">Satu transaksi masuk dari dermaga dan berakhir jadi angka di jendela. Titik jingga itu jalannya. Pilih satu ruangan untuk melihat isinya.</p>
+  <h2>Begini sistemnya disusun.</h2>
+  <p class="antar">Ikuti titik jingga: satu transaksi masuk dari kiri, diolah, lalu muncul sebagai angka di dashboard. Klik salah satu alat untuk melihat cara kerjanya.</p>
   <div class="rumahnya" id="rumahnya"></div>
   <div class="pilihan" id="pilihan" role="tablist" aria-label="Pilih alat"></div>
   <article class="isi-alat" id="isi-alat" aria-live="polite"></article>
 </section>
 
 <section id="jalur" class="kertasnya lanjutan">
-  <h2>Coba loloskan versi yang rusak.</h2>
-  <p class="antar">Begini cara perubahan masuk ke rumah ini. Pilih satu kerusakan, lalu lihat siapa yang menangkapnya.</p>
-  <div class="rusak" id="rusak" role="radiogroup" aria-label="Pilih isi perubahannya"></div>
+  <h2>Bagaimana kalau kode barunya salah?</h2>
+  <p class="antar">Sebelum dipakai orang, setiap perubahan kode diperiksa otomatis dulu. Pilih salah satu kesalahan di bawah ini, lalu lihat kesalahannya ketahuan di pemeriksaan yang mana.</p>
+  <div class="rusak" id="rusak" role="radiogroup" aria-label="Pilih kesalahannya"></div>
   <ol class="tahap" id="tahap"></ol>
   <div class="layar-hitam" id="catatan" aria-live="polite"></div>
+  <p class="catatan-kaki">Tulisan di layar hitam ini diambil dari hasil yang sebenarnya. Semua pemeriksaannya bisa dibaca di <a href="https://github.com/rizkyalfaridzy/rizkyalfaridzy.github.io/blob/main/lakehouse/Jenkinsfile">Jenkinsfile</a>.</p>
 </section>
 <section id="meja" class="kertasnya lanjutan">
-  <h2>Yang ini alat aslinya.</h2>
-  <p class="antar">dbt, PySpark, dan DuckDB sungguhan, jalan di browser Anda tanpa memasang apa pun. Rumusnya sama dengan versi lengkapnya. Silakan diubah, silakan dirusak.</p>
+  <h2>Coba alatnya langsung di sini.</h2>
+  <p class="antar">Ini dbt, PySpark, dan DuckDB yang asli, jalan di browser Anda tanpa perlu memasang apa-apa. Coba ubah satu rumus jadi salah, lalu lihat bagaimana kesalahannya ketahuan sebelum masuk ke laporan.</p>
   <div id="meja-isi"></div>
 </section>
+<section id="lengkap" class="kertasnya lanjutan">
+  <div class="duaan lengkap">
+    <img src="gambar/layar/loket.webp" width="1440" height="1100" alt="Halaman loket: satu setoran diikuti dari PostgreSQL sampai Iceberg" loading="lazy">
+    <div>
+      <h2>Mau coba sistem lengkapnya?</h2>
+      <p class="antar">Kafka, Flink, Spark, Airflow, Superset, dan alat lain di gambar tadi bisa Anda jalankan sendiri. Masuk sebagai teller, analis, atau admin data. Coba hapus tabelnya, atau matikan Kafka waktu sedang dipakai, lalu periksa apakah uangnya masih utuh.</p>
+      <p class="aksi"><a class="utama" href="https://codespaces.new/rizkyalfaridzy/rizkyalfaridzy.github.io?quickstart=1">Buka di GitHub Codespaces</a><a class="kedua" href="https://github.com/rizkyalfaridzy/rizkyalfaridzy.github.io/tree/main/lakehouse">Lihat kodenya</a></p>
+      <p class="kecil">Gratis, cukup punya akun GitHub. Siap dalam sekitar sepuluh menit. Bisa juga dijalankan di laptop sendiri, asal ada Docker dan memori 16 GB.</p>
+    </div>
+  </div>
+</section>
 <section id="ramal" class="kertasnya lanjutan">
-  <h2>Sekarang rumahnya ikut menebak.</h2>
-  <p class="antar">Kalau datanya sudah rapi, yang belum terjadi pun bisa diperkirakan. Ini tiga model yang saya latih. Silakan dilawan.</p>
+  <h2>Data yang rapi bisa dipakai untuk memperkirakan.</h2>
+  <p class="antar">Ini tiga model yang saya latih. Coba tebak dulu sendiri, baru bandingkan dengan perkiraan modelnya.</p>
   <div class="pilihan" id="pilih-ramal" role="tablist" aria-label="Pilih model"><button type="button" role="tab" data-k="tunai" aria-selected="true">Uang tunai bank</button><button type="button" role="tab" data-k="janggal" aria-selected="false">Kartu yang dicuri</button><button type="button" role="tab" data-k="sawit" aria-selected="false">Panen sawit</button></div>
   <div id="ramalan"></div>
+</section>
+<section id="kamera" class="kertasnya lanjutan">
+  <h2>Video juga bisa jadi tabel.</h2>
+  <p class="antar">AI menonton videonya, lalu mencatat apa yang terlihat dan di detik berapa. Catatannya disimpan di tabel yang sama seperti data lain, jadi setiap angkanya bisa diperiksa lagi ke videonya.</p>
+  <div class="pilihan" id="pilih-kamera" role="tablist" aria-label="Pilih video"><button type="button" role="tab" data-k="kebun" aria-selected="true">Drone kebun sawit</button><button type="button" role="tab" data-k="antrean" aria-selected="false">Antrean bank</button></div>
+  <div id="rekaman"></div>
 </section>
 
 <section id="karya" class="kertasnya" data-jam="09.30">
   <h2>Yang sudah saya kerjakan.</h2>
   <dl class="riwayat">
-    <div><dt>Sekarang, sebuah bank</dt><dd>Memindahkan proses data harian dari Talend ke Apache Airflow dan membuatnya jalan bersamaan. Waktu olahnya turun lebih dari 60%. Sehari-hari mengurus permintaan laporan dari kebutuhan, pengujian, sampai rilis, lalu dashboard untuk direksi.</dd></div>
-    <div><dt>Sebelumnya, operator jalan tol</dt><dd>Membangun aliran data gerbang dengan Kafka dan Flink, jadi jumlah kendaraan per jam terlihat hampir saat itu juga.</dd></div>
-    <div><dt>Mengajar</dt><dd>Pelatihan data lake untuk perusahaan energi: Hadoop, Spark, dan Airflow, langsung praktik.</dd></div>
+    <div><dt>Sekarang, sebuah bank</dt><dd>Saya memindahkan proses data harian dari Talend ke Apache Airflow dan membuatnya jalan bersamaan, sehingga waktu prosesnya turun lebih dari 60%. Saya juga menangani permintaan laporan, dari mengumpulkan kebutuhan, menguji, sampai rilis, dan membuat dashboard untuk direksi.</dd></div>
+    <div><dt>Sebelumnya, operator jalan tol</dt><dd>Saya mengolah data gerbang tol dengan Kafka dan Flink, sehingga jumlah kendaraan per jam bisa dilihat hampir saat itu juga.</dd></div>
+    <div><dt>Mengajar</dt><dd>Saya pernah melatih tim perusahaan energi memakai Hadoop, Spark, dan Airflow untuk data lake, langsung dengan praktik.</dd></div>
   </dl>
   <h3 class="anak">Sebelas dashboard</h3>
-  <p class="antar">Semuanya bisa dibuka. Nama dan angkanya karangan, cara bacanya asli.</p>
+  <p class="antar">Semuanya bisa dibuka dan dicoba. Nama dan angkanya karangan.</p>
   <ul class="galeri">
     <li><a href="bank/#posisi-kas"><img src="gambar/posisi-kas.webp" width="880" height="550" alt="" loading="lazy"><b>Posisi Kas</b><span>Berapa uang tunai yang ada, di mana letaknya, dan kantor mana yang menyimpan terlalu banyak.</span></a></li>
     <li><a href="bank/#arus-dana-bank"><img src="gambar/arus-dana.webp" width="880" height="550" alt="" loading="lazy"><b>Arus Dana</b><span>Uang masuk dan keluar tiap hari: lewat apa, dari bank mana, dan ke bank mana.</span></a></li>
@@ -127,20 +167,25 @@
 </section>
 
 <section id="kontak" data-jam="10.00">
-  <div class="bawah"><h2>Ada data yang perlu dibuatkan rumah?</h2><p class="tautan"><a href="https://www.linkedin.com/in/rizky-alfaridzy">LinkedIn</a><a href="https://github.com/rizkyalfaridzy">GitHub</a></p>
-  <p class="kecil">Nama, kota, dan semua angka di halaman ini karangan. Gambar danaunya dirender dengan Blender, suaranya dibuat dari rumus.</p></div>
+  <div class="bawah"><h2>Ada pekerjaan data yang bisa saya bantu?</h2><p class="tautan"><a href="https://www.linkedin.com/in/rizky-alfaridzy">LinkedIn</a><a href="https://github.com/rizkyalfaridzy">GitHub</a></p>
+  <p class="kecil">Semua nama, kota, dan angka di halaman ini karangan. Gambar danaunya dibuat dengan Blender.</p></div>
 </section>
 </main>
 
-<script src="mesin/film.js"></script>
-<script src="mesin/suara.js"></script>
-<script src="mesin/gudang.js" defer></script>
-<script src="mesin/lab.js" defer></script>
-<script src="mesin/mesin.js" defer></script>
-<script src="mesin/denah.js" defer></script>
-<script src="mesin/jalur.js" defer></script>
-<script src="mesin/meja.js" defer></script>
-<script src="mesin/ramal.js" defer></script>
-<script src="mesin/halaman.js" defer></script>
+<script src="mesin/film.js?v=c8f84ea7"></script>
+<script src="mesin/suara.js?v=2a168301"></script>
+<script src="mesin/gudang.js?v=b0426253" defer></script>
+<script src="mesin/banding.js?v=8263d34b" defer></script>
+<script src="mesin/lab.js?v=e1395f92" defer></script>
+<script src="mesin/mesin.js?v=0b666d28" defer></script>
+<script src="mesin/berkas.js?v=c6439575" defer></script>
+<script src="mesin/layar.js?v=a6ab7874" defer></script>
+<script src="mesin/jejer.js?v=cb9d3e4f" defer></script>
+<script src="mesin/denah.js?v=72d2e9f6" defer></script>
+<script src="mesin/jalur.js?v=0162fb33" defer></script>
+<script src="mesin/meja.js?v=b2f2c548" defer></script>
+<script src="mesin/ramal.js?v=1610b023" defer></script>
+<script src="mesin/kamera.js?v=d7bda5fa" defer></script>
+<script src="mesin/halaman.js?v=de798e67" defer></script>
 </body>
 </html>
