@@ -122,6 +122,12 @@ input[type=range]{width:100%;accent-color:var(--lampu);height:44px;cursor:pointe
 .tautan{display:flex;gap:28px;margin-top:22px;font-size:24px;font-weight:560;letter-spacing:-.02em}.tautan a{text-underline-offset:6px;text-decoration-thickness:2px;text-decoration-color:var(--lampu);padding:8px 0}
 .kecil{margin-top:28px;font-size:16px;color:var(--teks);max-width:62ch}
 
+/* layar laptop yang pendek: percobaannya tetap muat satu layar */
+@media (min-width:901px) and (max-height:860px){
+  #dermaga{padding-top:66px;padding-bottom:16px}.lampu7{margin-bottom:6px}.lab h2{font-size:clamp(27px,2.35vw,38px)}.tanya{margin-top:8px}.aksi,.lembar{margin-top:13px}
+  .geserjam{margin-top:4px}.geserjam output{font-size:36px}.simpulan{margin-top:9px}.kertas{padding:12px 16px 10px}.saldo{margin:8px 0 5px}.ket{min-height:2.8em}.rinci{margin-top:8px;padding-top:6px}.perintah{margin-top:8px;padding:9px 16px}
+}
+
 @media (max-width:900px){
   html{font-size:16px}.jam{display:none}.atas nav{display:none}
   #redam{background:linear-gradient(to top,rgba(5,7,15,.9),rgba(5,7,15,.6) 46%,rgba(5,7,15,0) 76%)}.diDermaga #redam{background:linear-gradient(to top,rgba(5,7,15,.95),rgba(5,7,15,.76) 62%,rgba(5,7,15,0) 90%)}
