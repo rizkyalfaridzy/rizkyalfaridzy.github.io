@@ -569,7 +569,7 @@ services:
     <<: *sekali
     build: ./model
     image: rumah/model-ambil
-    profiles: [ai]
+    profiles: [ai-lokal]
     volumes: [model:/model]
     networks: [pintu]
 
@@ -577,8 +577,8 @@ services:
   model:
     <<: *dasar
     image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
-    command: ["--model", "/model/gemma-4-E4B-it-Q4_0.gguf", "--alias", "gemma-4-E4B-it", "--host", "0.0.0.0", "--port", "8080", "--ctx-size", "6144", "--parallel", "1", "--threads", "${INTI_MODEL:-4}", "--reasoning", "off", "--no-webui"]
-    profiles: [ai]
+    command: ["--model", "/model/gemma-4-E4B-it-Q4_0.gguf", "--alias", "gemma-4-E4B-it", "--host", "0.0.0.0", "--port", "8080", "--ctx-size", "12288", "--parallel", "2", "--threads", "${INTI_MODEL:-4}", "--reasoning", "off", "--no-webui"]
+    profiles: [ai-lokal]
     volumes: [model:/model:ro]
     read_only: true
     tmpfs: ["/tmp"]
@@ -594,12 +594,38 @@ services:
     depends_on:
       model-ambil: {condition: service_completed_successfully}
 
+  # Pilihan kedua: model yang lebih pintar di luar. Ini jalan keluar satu-satunya untuk asisten, cuma ke satu alamat,
+  # dan kuncinya dipasang di sini, jadi asistennya sendiri tidak pernah memegang kunci itu.
+  model-luar:
+    <<: *dasar
+    image: rumah/nginx
+    environment:
+      MODEL_ALAMAT: ${MODEL_ALAMAT:-https://generativelanguage.googleapis.com/v1beta/openai}
+      MODEL_KUNCI: ${MODEL_KUNCI:-}
+      NGINX_ENVSUBST_FILTER: ^MODEL_
+    profiles: [ai-luar]
+    volumes: ["./model/luar:/etc/nginx/templates:ro"]
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs: ["/tmp", "/etc/nginx/conf.d:uid=101,gid=101"]
+    networks: [aplikasi, pintu]
+    mem_limit: 48m
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8080/sehat"]
+      interval: 10s
+      start_period: 20s
+      start_interval: 2s
+      retries: 5
+
   asisten:
     <<: *dasar
     build: {context: ./loket/server, args: {BUTUH: requirements-asisten.txt}}
     image: rumah/asisten
     command: ["uvicorn", "app.asisten:app", "--host", "0.0.0.0", "--port", "8000", "--no-server-header"]
-    environment: {ALAMAT: "${ALAMAT}"}
+    environment:
+      ALAMAT: ${ALAMAT}
+      MODEL: ${ASISTEN_MODEL:-http://model:8080}
+      MODEL_LUAR: ${MODEL_LUAR:-}
     profiles: [ai]
     read_only: true
     cap_drop: [ALL]
@@ -607,7 +633,6 @@ services:
     networks: [aplikasi]
     mem_limit: 256m
     depends_on:
-      model: {condition: service_healthy}
       superset-mcp: {condition: service_healthy}
 
   # ---------------------------------------------------------------- bengkel, dinyalakan dengan ./jalan.sh bengkel

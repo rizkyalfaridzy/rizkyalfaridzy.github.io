@@ -1,4 +1,4 @@
-// Menjalankan pekerjaan naik begitu Jenkins menyala, kalau diminta lewat LANGSUNG. Dipakai waktu menguji bengkelnya.
+// Menjalankan pekerjaan rilis begitu Jenkins menyala, kalau diminta lewat LANGSUNG. Cuma dipakai waktu menguji.
 //
 // author: Rizky Alfaridzy
 import hudson.model.ParametersAction
@@ -15,11 +15,11 @@ if (minta) {
       def kerja = null
       for (int i = 0; i < 120 && kerja == null; i++) {
         sleep 1000
-        kerja = Jenkins.get().getItemByFullName('naik')
+        kerja = Jenkins.get().getItemByFullName('rilis')
       }
-      minta.split(',').each { rusak ->
-        def antre = kerja?.scheduleBuild2(0, new ParametersAction(new StringParameterValue('RUSAK', rusak.trim())))
-        println "naik, ${rusak.trim()}: ${antre ? 'masuk antrean' : 'tidak bisa dijalankan'}"
+      minta.split(',').each { salah ->
+        def antre = kerja?.scheduleBuild2(0, new ParametersAction(new StringParameterValue('KESALAHAN', salah.trim())))
+        println "rilis, ${salah.trim()}: ${antre ? 'masuk antrean' : 'tidak bisa dijalankan'}"
       }
     } finally {
       izin.close()

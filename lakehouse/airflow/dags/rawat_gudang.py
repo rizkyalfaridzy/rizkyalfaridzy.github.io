@@ -11,6 +11,7 @@ from datetime import timedelta
 import pendulum
 from airflow.providers.standard.operators.bash import BashOperator
 from airflow.sdk import DAG
+from airflow.timetables.trigger import CronTriggerTimetable
 
 WIB = pendulum.timezone("Asia/Jakarta")
 
@@ -18,8 +19,7 @@ with DAG(
     dag_id="rawat_gudang",
     description="Menggabungkan berkas kecil dan membuang versi lama",
     doc_md=__doc__,
-    schedule="40 * * * *",
-    start_date=pendulum.datetime(2027, 1, 1, tz=WIB),
+    schedule=CronTriggerTimetable("40 * * * *", timezone=WIB),
     catchup=False,
     max_active_runs=1,
     default_args={"retries": 1, "retry_delay": timedelta(minutes=2), "execution_timeout": timedelta(minutes=30)},

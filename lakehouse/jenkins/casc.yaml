@@ -3,7 +3,7 @@
 #
 # author: Rizky Alfaridzy
 jenkins:
-  systemMessage: "Bengkel rumah data. Pilih pekerjaan naik, lalu Build with Parameters."
+  systemMessage: "Buka pekerjaan rilis, klik Build with Parameters, lalu pilih satu kesalahan. Lihat di tahap mana kesalahannya ketahuan."
   numExecutors: 1
   quietPeriod: 0
   securityRealm:
@@ -36,11 +36,11 @@ unclassified:
 
 jobs:
   - script: |
-      pipelineJob('naik') {
-        description('Menaikkan versi baru loket: diperiksa, dicoba, diserang, baru dipakai orang.')
+      pipelineJob('rilis') {
+        description('Merilis versi baru aplikasi loket. Kodenya diperiksa, dipasang di tempat uji, dicoba diserang, baru dipakai orang.')
         parameters {
-          choiceParam('RUSAK', ['tidak ada', 'rumus saldo', 'paket bercelah', 'sandi di kode', 'pengaman dicopot', 'tidak mau menyala'],
-                      'Sengaja merusak satu hal, lalu lihat tahap mana yang menangkapnya.')
+          choiceParam('KESALAHAN', ['tidak ada', 'rumus saldo salah', 'paket Python punya celah', 'kunci rahasia di kode', 'pengaman halaman dicopot', 'aplikasi tidak mau menyala'],
+                      'Kesalahan yang sengaja dibuat. Kode aslinya di Git tidak berubah.')
         }
         logRotator { numToKeep(20) }
         properties { disableConcurrentBuilds() }

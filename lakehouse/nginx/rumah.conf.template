@@ -144,6 +144,9 @@ server {
     return 302 /dasbor/login/keycloak$is_args$args;
   }
   location /dasbor/ {
+    # Superset menyisipkan gambar penghitung pengunjung dari luar. Di sini gambarnya cuma boleh dari alamat sendiri
+    include /etc/nginx/rumah/pengaman.inc;
+    add_header Content-Security-Policy "img-src 'self' data: blob:" always;
     set $tujuan http://superset${BELAKANG_NAMA}:8088;
     proxy_pass $tujuan;
     include /etc/nginx/rumah/teruskan.inc;

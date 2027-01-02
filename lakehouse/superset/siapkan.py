@@ -21,6 +21,13 @@ def kode_tetap(*nama: str) -> uuid.UUID:
     return uuid.uuid5(RUMAH, "/".join(nama))
 
 
+def pembuat():
+    """Semua yang dipasang di sini tercatat atas nama admin datanya, bukan tanpa nama."""
+    from superset import security_manager as akun
+
+    return akun.find_user("dewi") or akun.add_user("dewi", "Dewi", "Lestari", "dewi@rumah.test", akun.find_role("Admin"))
+
+
 def tunggu_laporan(alamat: str, menit: int = 15) -> None:
     """Grafiknya dipasang di atas tabel dbt, jadi ditunggu sampai tutup buku pertama selesai."""
     from sqlalchemy import create_engine, text
@@ -39,7 +46,8 @@ def tunggu_laporan(alamat: str, menit: int = 15) -> None:
 
 
 def main() -> None:
-    from papan import ETALASE, GRAFIK, PAPAN, RAK, TABEL
+    from papan import ARTI, ETALASE, GRAFIK, PAPAN, RAK, TABEL, WARNA
+    from ramalan import ARTI as ARTI_RAMALAN
     from ramalan import GRAFIK as GRAFIK_RAMALAN
     from ramalan import PAPAN as PAPAN_RAMALAN
     from ramalan import TABEL as ramalan
@@ -92,10 +100,11 @@ def main() -> None:
         tabel[nama] = t
     s.commit()
 
-    grafik = {}
+    grafik, arti = {}, {**ARTI, **ARTI_RAMALAN}
     for kode, (judul, nama, susunan) in GRAFIK.items():
         g = s.query(Slice).filter_by(uuid=kode_tetap("grafik", kode)).one_or_none() or Slice(uuid=kode_tetap("grafik", kode))
         g.slice_name, g.datasource_type, g.datasource_id, g.viz_type = judul, "table", tabel[nama].id, susunan["viz_type"]
+        g.description = arti[kode]
         g.params = json.dumps({**susunan, "datasource": f"{tabel[nama].id}__table"})
         g.query_context = json.dumps(pertanyaan(tabel[nama].id, susunan))
         s.add(g)
@@ -108,7 +117,7 @@ def main() -> None:
         letak, dipakai = susun(judul, tab, grafik)
         p.position_json = json.dumps(letak)
         p.json_metadata = json.dumps({
-            "refresh_frequency": segar, "cross_filters_enabled": True,
+            "refresh_frequency": segar, "cross_filters_enabled": True, "color_scheme": "rumah", "label_colors": WARNA,
             "native_filter_configuration": [], "chart_configuration": {}, "timed_refresh_immune_slices": [],
         })
         p.slices = dipakai
@@ -161,10 +170,8 @@ def pertanyaan(tabel: int, susunan: dict) -> dict:
     else:
         kolom = [sumbu] if sumbu else susunan["groupby"]
         urut = [[ukuran[0], not susunan.get("order_desc", True)]]
-    saringan = [{"col": a["subject"], "op": a["operator"]} for a in susunan.get("adhoc_filters", [])]
-    rentang = susunan.get("time_range", "No filter")
-    if rentang != "No filter":
-        saringan.append({"col": sumbu, "op": "TEMPORAL_RANGE", "val": rentang})
+    saringan = [{"col": a["subject"], "op": a["operator"], **({"val": a["comparator"]} if a["comparator"] else {})}
+                for a in susunan.get("adhoc_filters", [])]
     return {
         "datasource": {"id": tabel, "type": "table"},
         "force": False,
@@ -217,4 +224,7 @@ def susun(judul: str, tab: dict, grafik: dict) -> tuple[dict, list]:
 if __name__ == "__main__":
     aplikasi = create_app()
     with aplikasi.app_context():
-        main()
+        from superset.utils.core import override_user
+
+        with override_user(pembuat()):
+            main()

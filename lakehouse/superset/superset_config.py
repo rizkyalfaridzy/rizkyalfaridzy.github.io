@@ -73,6 +73,13 @@ RATELIMIT_STORAGE_URI = f"{REDIS}/2"
 # ---------------------------------------------------------------- tampilan
 APP_NAME = "Rumah data"
 D3_FORMAT = {"decimal": ",", "thousands": ".", "grouping": [3], "currency": ["Rp", ""]}
+D3_TIME_FORMAT = {
+    "dateTime": "%-d %b %Y, %H:%M", "date": "%-d %b %Y", "time": "%H:%M:%S", "periods": ["AM", "PM"],
+    "days": ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"],
+    "shortDays": ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"],
+    "months": ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"],
+    "shortMonths": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
+}
 CURRENCIES = ["IDR"]
 DEFAULT_TIME_FILTER = "No filter"
 ROW_LIMIT = 5000
@@ -85,8 +92,6 @@ EXTRA_CATEGORICAL_COLOR_SCHEMES = [
         "isDefault": True,
         "colors": ["#2b62b0", "#d97a1f", "#5b3f8c", "#138a8a", "#b5396a", "#6f7687", "#8a5a12", "#3f7fd6"],
     },
-    # warna dibagikan menurut abjad: keluar dulu, baru masuk
-    {"id": "arus", "label": "Uang masuk dan keluar", "colors": ["#d97a1f", "#2b62b0"]},
 ]
 EXTRA_SEQUENTIAL_COLOR_SCHEMES = []
 THEME_DEFAULT = {
@@ -101,7 +106,9 @@ THEME_DEFAULT = {
         "colorLink": "#2b62b0",
         "borderRadius": 4,
         "fontFamily": "Inter, system-ui, sans-serif",
-    }
+    },
+    # tombol "semua" dan "kebalikannya" di sebelah legenda tidak dipakai
+    "echartsOptionsOverrides": {"legend": {"selector": False}},
 }
 THEME_DARK = {**THEME_DEFAULT, "algorithm": "dark"}
 ENABLE_UI_THEME_ADMINISTRATION = False
@@ -115,3 +122,6 @@ MCP_JWT_ALGORITHM = "RS256"
 MCP_JWKS_URI = f"{KEYCLOAK}/{REALM}/openid-connect/certs"
 MCP_JWT_ISSUER = f"{ALAMAT}/masuk/realms/rumah"
 MCP_JWT_AUDIENCE = "loket-api"
+# Batas bawaannya dibuat untuk model yang membaca datanya mentah-mentah. Di sini yang membaca
+# dan menghitung itu Python, modelnya cuma menerima belasan kalimat, jadi tabelnya boleh utuh.
+MCP_RESPONSE_SIZE_CONFIG = {"enabled": True, "token_limit": 250_000, "warn_threshold_pct": 80, "excluded_tools": []}

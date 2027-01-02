@@ -1,4 +1,4 @@
-// Jalur naik ke produksi. Satu tahap gagal, sisanya tidak jalan.
+// Urutan pemeriksaan sebelum versi baru dirilis. Kalau satu tahap gagal, sisanya tidak dijalankan.
 // Image-nya dibangun sekali. Yang dipakai orang adalah image yang sama persis dengan yang tadi diuji.
 //
 // author: Rizky Alfaridzy
@@ -27,7 +27,7 @@ pipeline {
     stage('Siapkan') {
       steps {
         dir('lakehouse') {
-          sh "./jenkins/rusakkan.sh '${params.RUSAK ?: 'tidak ada'}'"
+          sh "./jenkins/buat_kesalahan.sh '${params.KESALAHAN ?: 'tidak ada'}'"
           sh 'docker build --quiet --tag rumah/alat jenkins/alat'
         }
       }
@@ -40,7 +40,7 @@ pipeline {
             yamllint --strict --config-file jenkins/yamllint.yaml .
             find . -name Dockerfile -exec hadolint --config jenkins/hadolint.yaml {} +
             find . -name '*.sh' -exec shellcheck {} +
-            echo 'kode rapi'
+            echo 'kodenya rapi'
           ''')
         }
       }
@@ -84,7 +84,7 @@ pipeline {
       steps {
         script {
           alat('ghcr.io/aquasecurity/trivy:0.77.0', '''
-            echo '== sandi yang tertinggal di kode'
+            echo '== kunci rahasia yang tertinggal di kode'
             trivy fs --quiet --scanners secret --exit-code 1 .
             echo '== setelan Kubernetes dan Dockerfile'
             trivy config --quiet --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml --exit-code 1 .
@@ -96,7 +96,7 @@ pipeline {
         }
       }
     }
-    stage('Pasang uji') {
+    stage('Pasang di tempat uji') {
       steps {
         sh 'lakehouse/kubernetes/pasang.sh uji $VERSI'
       }
@@ -114,19 +114,19 @@ pipeline {
       }
       post { always { sh 'docker rm --force --volumes zap >/dev/null 2>&1 || true' } }
     }
-    stage('Naik') {
+    stage('Rilis') {
       steps {
         sh 'lakehouse/kubernetes/pasang.sh produksi $VERSI'
       }
     }
-    stage('Cek sehat') {
+    stage('Cek setelah rilis') {
       steps {
         sh 'lakehouse/kubernetes/cek_sehat.sh produksi'
       }
     }
   }
   post {
-    success { echo "Versi ${env.BUILD_NUMBER} terpasang." }
+    success { echo "Versi ${env.BUILD_NUMBER} sudah dirilis." }
     failure { echo 'Berhenti di sini. Yang dipakai orang masih versi sebelumnya.' }
     cleanup { deleteDir() }
   }

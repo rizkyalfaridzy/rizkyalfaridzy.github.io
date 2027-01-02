@@ -22,7 +22,6 @@ with DAG(
     description="Melatih tiga model dan memasang yang lebih baik",
     doc_md=__doc__,
     schedule=CronTriggerTimetable("0 2 * * 0", timezone=WIB),
-    start_date=pendulum.datetime(2027, 1, 1, tz=WIB),
     catchup=False,
     max_active_runs=1,
     # satu per satu, supaya memorinya tidak berebut dengan alat lain

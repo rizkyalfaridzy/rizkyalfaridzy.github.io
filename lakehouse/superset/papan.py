@@ -35,11 +35,21 @@ TABEL = {
 }
 
 SATU = ",.1f"
-SATU_JAM = "DATEADD(DATETIME('now'), -1, HOUR) : now"
+# menit yang sedang berjalan belum penuh, jadi belum digambar
+SATU_JAM = "DATEADD(DATETIME('now'), -1, HOUR) : DATETRUNC(DATETIME('now'), MINUTE)"
+# uang masuk selalu biru dan uang keluar selalu jingga, di grafik mana pun
+WARNA = {"masuk_juta": "#2b62b0", "keluar_juta": "#d97a1f"}
 
 
 def cuma(kolom: str) -> list[dict]:
     return [{"expressionType": "SIMPLE", "clause": "WHERE", "subject": kolom, "operator": "IS TRUE", "comparator": None}]
+
+
+def selama(kolom: str, rentang: str) -> list[dict]:
+    return [{"expressionType": "SIMPLE", "clause": "WHERE", "subject": kolom, "operator": "TEMPORAL_RANGE", "comparator": rentang}]
+
+
+JAM = {"PT1M": "%H:%M", "P1D": "%-d %b", "P1M": "%b %Y"}
 
 
 def angka(ukuran: str, dibanding: str, saringan: list | None = None) -> dict:
@@ -51,19 +61,14 @@ def angka(ukuran: str, dibanding: str, saringan: list | None = None) -> dict:
     }
 
 
-def warna(ukuran: list[str]) -> str:
-    """Uang masuk selalu biru dan uang keluar selalu jingga, di grafik mana pun."""
-    return "arus" if "keluar_juta" in ukuran else "rumah"
-
-
-def garis(waktu: str, tiap: str, ukuran: list[str], *, dari_nol: bool, rumus: str = SATU, rentang: str = "No filter") -> dict:
+def garis(waktu: str, tiap: str, ukuran: list[str], *, dari_nol: bool, rumus: str = SATU, saringan: list | None = None) -> dict:
     return {
         "viz_type": "echarts_timeseries_line", "x_axis": waktu, "time_grain_sqla": tiap, "metrics": ukuran, "groupby": [],
         "row_limit": 5000, "truncate_metric": True, "show_legend": len(ukuran) > 1, "legendType": "plain",
-        "legendOrientation": "top", "rich_tooltip": True, "tooltipTimeFormat": "smart_date", "y_axis_format": rumus,
+        "legendOrientation": "top", "rich_tooltip": True, "tooltipTimeFormat": JAM[tiap], "y_axis_format": rumus,
         "truncateYAxis": not dari_nol, "y_axis_bounds": [0 if dari_nol else None, None], "seriesType": "line",
-        "markerEnabled": False, "color_scheme": warna(ukuran), "time_range": rentang, "x_axis_time_format": "smart_date",
-        "minorTicks": False, "zoomable": False,
+        "markerEnabled": False, "color_scheme": "rumah", "x_axis_time_format": JAM[tiap],
+        "adhoc_filters": saringan or [], "minorTicks": False, "zoomable": False,
     }
 
 
@@ -71,7 +76,7 @@ def batang(kelompok: str, ukuran: list[str], *, batas: int, naik: bool = False, 
     return {
         "viz_type": "echarts_timeseries_bar", "orientation": "horizontal", "x_axis": kelompok, "metrics": ukuran, "groupby": [],
         "row_limit": batas, "x_axis_sort": ukuran[0], "x_axis_sort_asc": not naik, "show_legend": len(ukuran) > 1,
-        "legendOrientation": "top", "show_value": len(ukuran) == 1, "y_axis_format": SATU, "color_scheme": warna(ukuran),
+        "legendOrientation": "top", "show_value": len(ukuran) == 1, "y_axis_format": SATU, "color_scheme": "rumah",
         "adhoc_filters": saringan or [], "time_range": "No filter", "rich_tooltip": True, "truncate_metric": True,
         "xAxisForceCategorical": True, "sort_series_type": "sum", "order_desc": not naik,
     }
@@ -93,18 +98,33 @@ GRAFIK = {
     "keluar": ("Uang keluar kemarin, juta rupiah", "saldo_harian", angka("keluar_juta", "dari sehari sebelumnya", cuma("lengkap"))),
     "saldo_hari": ("Simpanan tiap hari, miliar rupiah", "saldo_harian", garis("tanggal", "P1D", ["saldo_miliar"], dari_nol=False)),
     "arus_hari": ("Uang masuk dan keluar tiap hari, juta rupiah", "saldo_harian",
-                  {**garis("tanggal", "P1D", ["masuk_juta", "keluar_juta"], dari_nol=True), "adhoc_filters": cuma("lengkap")}),
+                  garis("tanggal", "P1D", ["masuk_juta", "keluar_juta"], dari_nol=True, saringan=cuma("lengkap"))),
     "lima_kota": ("Lima kota terbesar, miliar rupiah", "saldo_harian",
                   batang("kota", ["saldo_miliar"], batas=5, saringan=cuma("terakhir"))),
-    "kanal": ("Lewat mana uangnya bergerak, juta rupiah", "arus_kanal", batang("kanal", ["masuk_juta", "keluar_juta"], batas=10)),
+    "kanal": ("Lewat mana uangnya masuk dan keluar, juta rupiah", "arus_kanal", batang("kanal", ["masuk_juta", "keluar_juta"], batas=10)),
     "semua_kota": ("Semua kota, hari terakhir", "saldo_harian",
                    daftar(["kota"], ["saldo_rupiah", "masuk_rupiah", "keluar_rupiah", "jumlah_transaksi", "jumlah_nasabah"], cuma("terakhir"))),
     "semua_hari": ("Semua hari", "saldo_harian",
                    daftar(["tanggal"], ["saldo_rupiah", "masuk_rupiah", "keluar_rupiah", "jumlah_transaksi"])),
     "langsung_arus": ("Uang masuk dan keluar tiap menit, juta rupiah", "langsung",
-                      garis("jam", "PT1M", ["masuk_juta", "keluar_juta"], dari_nol=True, rentang=SATU_JAM)),
+                      garis("jam", "PT1M", ["masuk_juta", "keluar_juta"], dari_nol=True, saringan=selama("jam", SATU_JAM))),
     "langsung_jumlah": ("Transaksi tiap menit", "langsung",
-                        garis("jam", "PT1M", ["jumlah_transaksi"], dari_nol=True, rumus=",.0f", rentang=SATU_JAM)),
+                        garis("jam", "PT1M", ["jumlah_transaksi"], dari_nol=True, rumus=",.0f", saringan=selama("jam", SATU_JAM))),
+}
+
+# Dibaca orang di daftar grafik, dan dibaca asisten AI waktu memilih grafik mana yang bisa menjawab.
+ARTI = {
+    "saldo": "Jumlah simpanan semua nasabah hari ini, dibanding kemarin",
+    "masuk": "Jumlah uang yang disetor dan diterima nasabah kemarin, semua kota",
+    "keluar": "Jumlah uang yang ditarik dan dibelanjakan nasabah kemarin, semua kota",
+    "saldo_hari": "Naik turunnya simpanan dari hari ke hari, sekitar sebulan terakhir",
+    "arus_hari": "Uang masuk dibanding uang keluar dari hari ke hari, sekitar sebulan terakhir",
+    "lima_kota": "Lima kota dengan simpanan terbesar",
+    "kanal": "Uang masuk dan uang keluar menurut caranya: mobile, transfer, teller, QRIS, ATM",
+    "semua_kota": "Simpanan, uang masuk, uang keluar, transaksi, dan jumlah nasabah tiap kota",
+    "semua_hari": "Simpanan, uang masuk, uang keluar, dan transaksi tiap tanggal",
+    "langsung_arus": "Uang masuk dan keluar tiap menit, selama satu jam terakhir",
+    "langsung_jumlah": "Banyaknya transaksi tiap menit, selama satu jam terakhir",
 }
 
 CARA_HITUNG = """### Cara menghitungnya

@@ -33,4 +33,4 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata: {name: jenkins-memasang}
 roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: pemasang}
-subjects: [{kind: ServiceAccount, name: naik, namespace: bengkel}]
+subjects: [{kind: ServiceAccount, name: jenkins, namespace: bengkel}]

@@ -57,11 +57,11 @@ clusters:
       server: https://rumah-control-plane:6443
       certificate-authority-data: $(docker exec rumah-control-plane base64 -w0 /etc/kubernetes/pki/ca.crt)
 users:
-  - name: naik
-    user: {token: $(k create token naik --namespace bengkel --duration 720h)}
+  - name: jenkins
+    user: {token: $(k create token jenkins --namespace bengkel --duration 720h)}
 contexts:
   - name: rumah
-    context: {cluster: rumah, user: naik}
+    context: {cluster: rumah, user: jenkins}
 current-context: rumah
 K
 chmod 700 "$RAHASIA"

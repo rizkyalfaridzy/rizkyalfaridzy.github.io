@@ -9,5 +9,7 @@
 #kc-header-wrapper{font-family:Mona,system-ui,sans-serif;text-transform:none!important;letter-spacing:-.045em!important;font-weight:620;font-size:40px!important;color:#fff}
 #kc-page-title{font-family:Mona,system-ui,sans-serif;font-weight:620;letter-spacing:-.035em}
 .pf-v5-c-form__label-text{font-weight:500}.pf-v5-c-button.pf-m-primary{background:#10131c;min-height:48px;font-weight:600;font-size:17px;border-radius:5px}
-.pf-v5-c-button.pf-m-primary:hover{background:#2a3044}.pf-v5-c-form-control{min-height:46px;font-size:17px;border-radius:4px}
+.pf-v5-c-button.pf-m-primary:hover{background:#2a3044}.pf-v5-c-form-control{min-height:46px;font-size:17px;border:1px solid #9aa3b5;border-radius:4px}
+.pf-v5-c-form-control::before,.pf-v5-c-form-control::after{border:0!important}.pf-v5-c-form-control>input:focus-visible{outline:0}
+.pf-v5-c-form-control:focus-within{border-color:#10131c;box-shadow:0 0 0 1px #10131c}
 .pf-v5-c-login__main-header-utilities{display:none}

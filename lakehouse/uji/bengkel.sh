@@ -1,13 +1,14 @@
 #!/bin/bash
-# Menjalankan jalur naik dengan kode yang benar, lalu lima kali dengan kode yang sengaja dirusak.
-# Tiap kerusakan harus berhenti di tahap yang memang bertugas menangkapnya.
-# Terakhir naik sekali lagi dengan kode yang benar, untuk menghitung ada tidaknya permintaan yang gagal selama pergantian.
+# Merilis kode yang benar, lalu lima kali dengan kode yang sengaja dibuat salah.
+# Tiap kesalahan harus ketahuan di tahap yang memang memeriksanya.
+# Terakhir merilis sekali lagi kode yang benar, untuk menghitung ada tidaknya permintaan yang gagal selama pergantian.
 #
 # author: Rizky Alfaridzy
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit
 
-RENCANA=('tidak ada|' 'rumus saldo|Uji data' 'paket bercelah|pip-audit' 'sandi di kode|Trivy' 'pengaman dicopot|OWASP ZAP' 'tidak mau menyala|Pasang uji' 'tidak ada|')
+RENCANA=('tidak ada|' 'rumus saldo salah|Uji data' 'paket Python punya celah|pip-audit' 'kunci rahasia di kode|Trivy'
+  'pengaman halaman dicopot|OWASP ZAP' 'aplikasi tidak mau menyala|Pasang di tempat uji' 'tidak ada|')
 di_jenkins() { docker compose --profile bengkel exec -T jenkins "$@"; }
 k() { docker exec rumah-control-plane kubectl --kubeconfig /etc/kubernetes/admin.conf "$@"; }
 
@@ -17,9 +18,9 @@ export LANGSUNG=${LANGSUNG%,}
 
 salah=0
 for n in $(seq 1 ${#RENCANA[@]}); do
-  rusak=${RENCANA[n - 1]%%|*}
+  apa=${RENCANA[n - 1]%%|*}
   harusnya=${RENCANA[n - 1]##*|}
-  catatan=/var/jenkins_home/jobs/naik/builds/$n
+  catatan=/var/jenkins_home/jobs/rilis/builds/$n
   for _ in $(seq 1 180); do
     di_jenkins grep -q '<completed>true' "$catatan/build.xml" 2>/dev/null && break
     sleep 5
@@ -30,9 +31,9 @@ for n in $(seq 1 ${#RENCANA[@]}); do
   tahap=$(sed -n 's/.*\[Pipeline\] { (\(.*\)).*/\1/p; s/.*Stage "\(.*\)" skipped due.*/lewat/p' <<< "$isi" \
     | awk '/^lewat$/{print lalu; ketemu=1; exit} /Declarative/{next} {lalu=kini; kini=$0} END{if (!ketemu) print kini}')
   if { [ -z "$harusnya" ] && [ "$hasil" = SUCCESS ]; } || { [ "$hasil" = FAILURE ] && [ "$tahap" = "$harusnya" ]; }; then
-    printf '  \033[32mlulus\033[0m  %s: %s\n' "$rusak" "${harusnya:+berhenti di }${harusnya:-naik sampai produksi}"
+    printf '  \033[32mlulus\033[0m  %s: %s\n' "$apa" "${harusnya:+berhenti di }${harusnya:-dirilis}"
   else
-    printf '  \033[31mgagal\033[0m  %s: %s di tahap %s, harusnya %s\n' "$rusak" "${hasil:-belum selesai}" "${tahap:-?}" "${harusnya:-berhasil}"
+    printf '  \033[31mgagal\033[0m  %s: %s di tahap %s, harusnya %s\n' "$apa" "${hasil:-belum selesai}" "${tahap:-?}" "${harusnya:-berhasil}"
     salah=1
   fi
   grep -ohE 'Selama versi .*' <<< "$isi" | sed 's/^/         /'

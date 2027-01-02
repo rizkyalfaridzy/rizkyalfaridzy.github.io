@@ -17,7 +17,7 @@ concurrency:
   group: bengkel-${{ github.sha }}
   cancel-in-progress: true
 jobs:
-  naik:
+  rilis:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     defaults:
@@ -25,7 +25,7 @@ jobs:
         working-directory: lakehouse
     steps:
       - uses: actions/checkout@v6
-      - name: Jalur naik, sekali benar dan lima kali dirusak
+      - name: Merilis kode yang benar, lalu lima kali dengan kode yang sengaja salah
         run: time ./uji/bengkel.sh
       - name: Catatan kalau ada yang gagal
         if: failure() || cancelled()

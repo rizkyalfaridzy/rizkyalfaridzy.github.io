@@ -6,8 +6,8 @@ import Ditolak from './Ditolak.vue'
 const TEMPAT = [
   ['postgres', 'PostgreSQL', 'catatan loket'],
   ['kafka', 'Kafka', 'antrean'],
-  ['clickhouse', 'ClickHouse', 'etalase cepat'],
-  ['iceberg', 'Iceberg', 'rak di NAS'],
+  ['clickhouse', 'ClickHouse', 'untuk dashboard langsung'],
+  ['iceberg', 'Iceberg', 'tersimpan di NAS'],
   ['laporan', 'Laporan', 'dihitung dbt']
 ]
 const nomor = ref(''), data = ref(null), galat = ref(null), sibuk = ref(false)
@@ -64,7 +64,7 @@ onBeforeUnmount(() => clearTimeout(jam))
           <p class="redup">{{ data.kota }}, nomor {{ data.nomor }}</p>
           <p class="besar">{{ rupiah(data.saldo_sekarang) }}</p>
           <p class="redup">
-            {{ rupiah(data.saldo) }} waktu tutup buku {{ tanggalJam(data.sampai) }} (Iceberg),
+            {{ rupiah(data.saldo) }} dari tutup buku {{ tanggalJam(data.sampai) }} (Iceberg),
             ditambah {{ data.sesudahnya.jumlah }} transaksi sesudahnya (ClickHouse).
           </p>
           <table>
@@ -76,7 +76,7 @@ onBeforeUnmount(() => clearTimeout(jam))
               </tr>
             </tbody>
           </table>
-          <p v-if="!data.terakhir.length" class="redup">Belum ada transaksi dalam tujuh hari terakhir di etalase.</p>
+          <p v-if="!data.terakhir.length" class="redup">Belum ada transaksi dalam tujuh hari terakhir.</p>
         </div>
 
         <div>

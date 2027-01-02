@@ -27,7 +27,7 @@ const batang = computed(() => {
     <Ditolak v-if="galat" :galat="galat" />
     <template v-else-if="data">
       <h1>Total simpanan {{ ringkas(totalnya) }}</h1>
-      <p class="redup">Tutup buku terakhir dari Iceberg, dibaca lewat Trino sebagai pengguna analis.</p>
+      <p class="redup">Angka tutup buku terakhir, diambil dari Iceberg lewat Trino.</p>
       <table class="kota">
         <thead><tr><th>Kota</th><th><span class="sembunyi">Perbandingan</span></th><th class="kanan">Saldo</th><th class="kanan">Masuk hari ini</th><th class="kanan">Keluar hari ini</th><th class="kanan">Nasabah</th></tr></thead>
         <tbody>

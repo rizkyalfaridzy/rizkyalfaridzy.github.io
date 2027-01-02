@@ -25,7 +25,6 @@ with DAG(
     schedule=AssetOrTimeSchedule(
         timetable=CronTriggerTimetable("*/15 * * * *", timezone=WIB), assets=[RAK_MENTAH]
     ),
-    start_date=pendulum.datetime(2027, 1, 1, tz=WIB),
     catchup=False,
     max_active_runs=1,
     default_args={"retries": 2, "retry_delay": timedelta(seconds=20), "execution_timeout": timedelta(minutes=15)},

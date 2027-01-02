@@ -29,21 +29,28 @@ awal as (
     select kota, sum(saldo_awal) as saldo_awal, count(*) as nasabah
     from {{ ref('nasabah') }}
     group by kota
+),
+
+-- Kota yang sedang sepi tetap punya saldo, jadi tiap kota dapat baris di tiap tanggal.
+kalender as (
+    select t.tanggal, a.kota, a.saldo_awal, a.nasabah
+    from (select distinct tanggal from harian) as t
+    cross join awal as a
 )
 
 select
-    p.tanggal,
-    p.kota,
-    cast(p.masuk as bigint) as masuk,
-    cast(p.keluar as bigint) as keluar,
-    cast(a.saldo_awal + sum(p.perubahan) over (
-        partition by p.kota order by p.tanggal rows between unbounded preceding and current row
+    k.tanggal,
+    k.kota,
+    cast(coalesce(p.masuk, 0) as bigint) as masuk,
+    cast(coalesce(p.keluar, 0) as bigint) as keluar,
+    cast(k.saldo_awal + sum(coalesce(p.perubahan, 0)) over (
+        partition by k.kota order by k.tanggal rows between unbounded preceding and current row
     ) as bigint) as saldo,
-    cast(p.transaksi as bigint) as transaksi,
-    p.nasabah_aktif,
-    a.nasabah,
-    p.tanggal = max(p.tanggal) over () as terakhir,
+    cast(coalesce(p.transaksi, 0) as bigint) as transaksi,
+    coalesce(p.nasabah_aktif, 0) as nasabah_aktif,
+    k.nasabah,
+    k.tanggal = max(k.tanggal) over () as terakhir,
     -- hari ini masih berjalan, jadi jangan dibandingkan dengan hari yang sudah penuh
-    p.tanggal < cast({{ wib('current_timestamp') }} as date) as lengkap
-from per_kota as p
-inner join awal as a on a.kota = p.kota
+    k.tanggal < cast({{ wib('current_timestamp') }} as date) as lengkap
+from kalender as k
+left join per_kota as p on p.tanggal = k.tanggal and p.kota = k.kota

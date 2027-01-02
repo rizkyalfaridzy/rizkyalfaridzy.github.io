@@ -10,8 +10,7 @@
   "rememberMe": false,
   "internationalizationEnabled": true,
   "supportedLocales": [
-    "id",
-    "en"
+    "id"
   ],
   "defaultLocale": "id",
   "bruteForceProtected": true,

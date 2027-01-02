@@ -27,7 +27,7 @@ class Orang:
 def siapa(authorization: Annotated[str, Header()] = "") -> Orang:
     jenis, _, token = authorization.partition(" ")
     if jenis.lower() != "bearer" or not token:
-        raise HTTPException(401, "Belum masuk.")
+        raise HTTPException(401, "Anda belum login.")
     try:
         isi = jwt.decode(
             token,
@@ -38,7 +38,7 @@ def siapa(authorization: Annotated[str, Header()] = "") -> Orang:
             options={"require": ["exp", "iat", "sub"]},
         )
     except jwt.PyJWTError as galat:
-        raise HTTPException(401, "Tokennya tidak berlaku.") from galat
+        raise HTTPException(401, "Login Anda sudah tidak berlaku. Coba login lagi.") from galat
     return Orang(
         nama=isi.get("name", isi["preferred_username"]),
         akun=isi["preferred_username"],
@@ -51,7 +51,7 @@ def boleh(*peran: str):
 
     def periksa(orang: Annotated[Orang, Depends(siapa)]) -> Orang:
         if not orang.peran & set(peran):
-            raise HTTPException(403, "Peran Anda tidak punya kunci ke sini.")
+            raise HTTPException(403, "Peran Anda tidak boleh membuka halaman ini.")
         return orang
 
     return periksa

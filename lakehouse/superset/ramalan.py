@@ -44,42 +44,53 @@ GRAFIK = {
     "tunai_depan": ("Yang perlu disiapkan tujuh hari ke depan, miliar rupiah", "uang_tunai",
                     {**daftar(["tanggal", "kota"], ["disiapkan_miliar", "tebakan_miliar"], benar("depan")),
                      "column_config": {u: {"d3NumberFormat": ",.1f", "horizontalAlign": "right"} for u in ("disiapkan_miliar", "tebakan_miliar")}}),
-    "tunai_rapor": ("Meleset berapa persen. Makin kecil makin baik", "rapor_tunai", banding()),
-    "kartu_telepon": ("Yang perlu ditelepon petugas", "kartu_dicuri",
+    "tunai_rapor": ("Perkiraan uang tunai meleset berapa persen", "rapor_tunai", banding()),
+    "kartu_telepon": ("Transaksi yang perlu diperiksa petugas", "kartu_dicuri",
                       {**daftar(["waktu", "nasabah", "kota", "lewat", "alasan"], ["rupiah", "yakin", "benar_dicuri"]),
                        "table_timestamp_format": "%d-%m-%Y %H:%M",
                        "column_config": {"rupiah": {"d3NumberFormat": ",.0f"}, "yakin": {"d3NumberFormat": ".0%"}}}),
-    "kartu_rapor": ("Pencurian yang ketahuan, persen. Makin besar makin baik", "rapor_janggal", banding()),
+    "kartu_rapor": ("Pencurian kartu yang ketahuan, persen", "rapor_janggal", banding()),
     "sawit_bulan": ("Panen sebulan dan perkiraannya, ton", "panen_sawit",
                     garis("bulan", "P1M", ["nyata_ton", "ramalan_ton"], dari_nol=False, rumus=",.0f")),
-    "sawit_blok": ("Semua blok bulan ini. Yang minusnya besar perlu didatangi", "panen_sawit",
+    "sawit_blok": ("Semua blok bulan ini, dari yang panennya paling jauh di bawah perkiraan", "panen_sawit",
                    {**daftar(["blok", "afdeling", "tahun_tanam"], ["selisih_persen", "nyata_ton", "ramalan_ton"], benar("terakhir")),
                     "order_desc": False, "timeseries_limit_metric": "selisih_persen",
                     "column_config": {"selisih_persen": {"d3NumberFormat": "+,.1f"}, "nyata_ton": {"d3NumberFormat": ",.0f"},
                                       "ramalan_ton": {"d3NumberFormat": ",.0f"}}}),
-    "sawit_rapor": ("Meleset berapa persen. Makin kecil makin baik", "rapor_sawit", banding()),
+    "sawit_rapor": ("Perkiraan panen meleset berapa persen", "rapor_sawit", banding()),
 }
 
-CARA = """### Cara membuktikannya
+ARTI = {
+    "tunai_hari": "Penarikan tunai bank tiap hari: yang terjadi, perkiraan modelnya, dan yang sebaiknya disiapkan",
+    "tunai_depan": "Uang tunai yang perlu disiapkan bank tujuh hari ke depan, tiap kota",
+    "tunai_rapor": "Seberapa jauh perkiraan uang tunai meleset, dibanding cara biasa",
+    "kartu_telepon": "Transaksi yang dicurigai memakai kartu curian, lengkap dengan alasannya",
+    "kartu_rapor": "Berapa persen kartu curian yang ketahuan, dibanding aturan biasa",
+    "sawit_bulan": "Panen sawit semua kebun tiap bulan dan perkiraannya",
+    "sawit_blok": "Panen sawit tiap blok bulan ini dibanding perkiraannya",
+    "sawit_rapor": "Seberapa jauh perkiraan panen sawit meleset, dibanding cara biasa",
+}
 
-**Diuji di masa lalu.** Modelnya berpura-pura berada di masa lalu, cuma boleh belajar dari yang sudah terjadi,
-lalu tebakannya dicocokkan dengan kenyataan.
+CARA = """### Cara mengujinya
 
-**Selalu ada lawannya.** Uang tunai dilawan "sama dengan minggu lalu", sawit dilawan "sama dengan bulan atau tahun lalu",
-kartu dicuri dilawan "curigai semua di atas sepuluh juta". Model yang kalah tidak dipasang.
+**Diuji dengan data lama.** Modelnya cuma boleh belajar dari data sampai tanggal tertentu, lalu disuruh menebak sesudahnya.
+Tebakannya dibandingkan dengan yang benar-benar terjadi.
 
-**Disiapkan** itu jumlah yang cukup untuk sembilan dari sepuluh hari. Sengaja di atas perkiraan tengah,
-karena ATM kosong lebih mahal daripada uang menganggur.
+**Dibandingkan dengan cara biasa.** Untuk uang tunai, cara biasanya "sama dengan minggu lalu". Untuk sawit, "sama dengan
+bulan lalu". Untuk kartu curian, "curigai semua transaksi di atas sepuluh juta". Kalau modelnya tidak lebih baik, modelnya tidak dipakai.
 
-**Yang dikirim ke petugas** paling banyak sepuluh transaksi sehari, lengkap dengan alasannya.
+**Yang perlu disiapkan** adalah jumlah yang cukup untuk sembilan dari sepuluh hari. Sengaja dibuat di atas perkiraan,
+karena ATM yang kosong lebih merugikan daripada uang yang menganggur.
 
-Semua datanya karangan, jadi angkanya membuktikan caranya, bukan kebun atau bank tertentu."""
+**Yang diperiksa petugas** paling banyak sepuluh transaksi sehari, lengkap dengan alasannya.
+
+Semua datanya karangan. Angkanya menunjukkan cara kerjanya, bukan hasil bank atau kebun tertentu."""
 
 PAPAN = {
-    "Ramalan": ("ramalan", {
+    "Perkiraan": ("ramalan", {
         "Uang tunai bank": [(60, [("tunai_hari", 8), ("tunai_rapor", 4)]), (70, [("tunai_depan", 12)])],
         "Kartu yang dicuri": [(80, [("kartu_telepon", 8), ("kartu_rapor", 4)])],
         "Panen sawit": [(60, [("sawit_bulan", 8), ("sawit_rapor", 4)]), (76, [("sawit_blok", 12)])],
-        "Cara membuktikannya": [(70, [(CARA, 8)])],
+        "Cara mengujinya": [(70, [(CARA, 8)])],
     }, 0),
 }

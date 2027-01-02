@@ -24,5 +24,5 @@ metadata:
 ---
 apiVersion: v1
 kind: ServiceAccount
-metadata: {name: naik, namespace: bengkel}
+metadata: {name: jenkins, namespace: bengkel}
 automountServiceAccountToken: false

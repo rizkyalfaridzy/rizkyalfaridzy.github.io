@@ -37,9 +37,13 @@ jobs:
         if: always() && steps.nyala.outcome == 'success'
         timeout-minutes: 20
         run: |
-          time ./jalan.sh ai
+          time ./jalan.sh ai lokal
           python3 uji/asisten.py
           docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}' | grep -E "NAME|model|mcp|asisten"
+      - name: Asisten dengan model di luar
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 6
+        run: python3 uji/model_luar.py
       - name: Belajar, lalu coba pasang model yang jelek
         if: always() && steps.nyala.outcome == 'success'
         timeout-minutes: 15

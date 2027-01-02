@@ -73,10 +73,44 @@ nyala() {
   akun
 }
 
-# Asisten AI lokal. Modelnya 4,6 GB, diambil sekali saja.
+# Mengganti satu baris di .env
+atur() {
+  sed -i "/^$1=/d" .env
+  printf "%s='%s'\n" "$1" "$2" >> .env
+}
+
+# Asisten AI. Modelnya bisa dipilih:
+#   lokal    Gemma 4 di komputer ini sendiri, diambil sekali, 4,6 GB
+#   gemini   Gemini dari Google. Lebih pintar dan tetap gratis, tapi perlu kunci dari aistudio.google.com/apikey
 ai() {
-  kata "Menyalakan asisten. Yang pertama kali mengambil modelnya dulu, 4,6 GB."
-  dc --profile ai up --detach --quiet-pull asisten
+  local pakai=${1:-} kunci=${GEMINI_API_KEY:-}
+  if [ -z "$pakai" ]; then [ -n "$kunci" ] && pakai=gemini || pakai=lokal; fi
+  case "$pakai" in
+    lokal)
+      kata "Menyalakan Gemma 4 di komputer ini. Yang pertama kali mengambil modelnya dulu, 4,6 GB."
+      atur ASISTEN_MODEL http://model:8080
+      atur MODEL_LUAR ""
+      dc --profile "*" stop model-luar
+      dc --profile ai --profile ai-lokal up --detach --quiet-pull model asisten
+      tunggu_sehat model 180
+      ;;
+    gemini)
+      if [ -z "$kunci" ]; then
+        read -rsp "Tempel kunci dari https://aistudio.google.com/apikey lalu tekan Enter: " kunci
+        echo
+      fi
+      [ -n "$kunci" ] || { echo "Kuncinya kosong."; return 1; }
+      kata "Menyambungkan asisten ke Gemini"
+      atur ASISTEN_MODEL http://model-luar:8080
+      atur MODEL_LUAR gemini-helium
+      atur MODEL_KUNCI "$kunci"
+      # modelnya tidak perlu lagi memakan memori di sini
+      dc --profile "*" stop model
+      dc --profile ai --profile ai-luar up --detach --quiet-pull model-luar asisten
+      tunggu_sehat model-luar 30
+      ;;
+    *) echo "Pilihannya: ./jalan.sh ai lokal, atau ./jalan.sh ai gemini"; return 1 ;;
+  esac
   tunggu_sehat asisten 90
   # shellcheck disable=SC1091
   . ./.env
@@ -96,7 +130,7 @@ bengkel() {
   dc --profile bengkel up --detach --quiet-pull jenkins
   # shellcheck disable=SC1091
   . ./.env
-  echo "Buka $ALAMAT/jenkins/job/naik/ sebagai dewi, lalu Build with Parameters."
+  echo "Buka $ALAMAT/jenkins/job/rilis/ sebagai dewi, lalu klik Build with Parameters."
   echo "Hasilnya dipasang di $ALAMAT_KUBE"
 }
 
@@ -200,12 +234,14 @@ bantuan() {
 ./jalan.sh nyala              menyalakan semuanya
 ./jalan.sh akun               alamat dan akun untuk masuk
 ./jalan.sh cek                memeriksa alurnya dari ujung ke ujung
-./jalan.sh ganggu             mematikan alatnya satu per satu, lalu memastikan tidak ada uang yang hilang
-./jalan.sh ai                 menyalakan asisten AI lokal yang membaca dashboard
-./jalan.sh belajar            melatih tiga model peramal dan memasang dashboard-nya
-./jalan.sh bengkel            menyalakan Jenkins dan Kubernetes, tempat versi baru diuji
+./jalan.sh ganggu             mematikan alatnya satu per satu, lalu memastikan datanya tetap utuh
+./jalan.sh matikan kafka      mematikan satu alat, untuk melihat apa yang terjadi
+./jalan.sh hidupkan kafka     menyalakannya lagi
+./jalan.sh ai                 asisten AI yang menjawab isi dashboard. Modelnya bisa dipilih: ai lokal, atau ai gemini
+./jalan.sh belajar            melatih tiga model dan memasang dashboard perkiraannya
+./jalan.sh bengkel            menyalakan Jenkins dan Kubernetes, tempat kode baru diperiksa sebelum dirilis
 ./jalan.sh terowongan         membuktikan admin bisa masuk lewat WireGuard, dan yang lain tidak
-./jalan.sh sql trino          bertanya langsung (trino, clickhouse, spark, postgres)
+./jalan.sh sql trino          menulis SQL langsung (trino, clickhouse, spark, postgres)
 ./jalan.sh catatan flink-jobmanager   melihat catatan satu alat
 ./jalan.sh padam              mematikan, datanya tetap ada
 ./jalan.sh hapus              mematikan dan menghapus semua datanya
@@ -216,7 +252,7 @@ case "${1:-bantuan}" in
   siapkan) siapkan ;;
   ambil) siapkan; ambil ;;
   nyala) nyala ;;
-  ai) ai ;;
+  ai) shift; ai "$@" ;;
   belajar) shift; belajar "$@" ;;
   bengkel) siapkan; bengkel ;;
   terowongan) dc --profile terowongan up --detach --build --quiet-pull wireguard laptop-admin && ./uji/terowongan.sh ;;
@@ -224,6 +260,8 @@ case "${1:-bantuan}" in
   cek) ./uji/cek.sh && python3 uji/masuk.py ;;
   ganggu) ./uji/ganggu.sh ;;
   sql) shift; sql "$@" ;;
+  matikan) dc --profile "*" stop "${2:?sebutkan nama alatnya, misalnya kafka}" ;;
+  hidupkan) dc --profile "*" start "${2:?sebutkan nama alatnya, misalnya kafka}" ;;
   catatan) dc logs --tail 100 --follow "${2:?sebutkan nama alatnya}" ;;
   padam)
     dc --profile "*" stop

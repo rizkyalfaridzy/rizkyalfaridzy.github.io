@@ -9,12 +9,12 @@ import Catatan from './ruang/Catatan.vue'
 import Tanya from './ruang/Tanya.vue'
 
 const RUANG = [
-  { kode: 'depan', nama: 'Depan', isi: Depan, untuk: null },
+  { kode: 'depan', nama: 'Beranda', isi: Depan, untuk: null },
   { kode: 'loket', nama: 'Loket', isi: Loket, untuk: ['teller', 'admin-data'] },
   { kode: 'total', nama: 'Total', isi: Total, untuk: ['analis', 'admin-data'] },
   { kode: 'tanya', nama: 'Tanya AI', isi: Tanya, untuk: null },
-  { kode: 'coba', nama: 'Ruang coba', isi: Coba, untuk: ['admin-data'] },
-  { kode: 'catatan', nama: 'Catatan akses', isi: Catatan, untuk: ['admin-data'] }
+  { kode: 'coba', nama: 'Uji coba', isi: Coba, untuk: ['admin-data'] },
+  { kode: 'catatan', nama: 'Riwayat akses', isi: Catatan, untuk: ['admin-data'] }
 ]
 const PERAN = { teller: 'teller', analis: 'analis', 'admin-data': 'admin data' }
 const orang = shallowRef(null)
@@ -29,7 +29,7 @@ onMounted(async () => { orang.value = await tanya('/api/saya') })
 <template>
   <header class="atas">
     <a class="merek" href="#depan">Rumah data</a>
-    <nav aria-label="Ruangan">
+    <nav aria-label="Halaman">
       <a v-for="r in RUANG" :key="r.kode" :href="'#' + r.kode" :aria-current="r.kode === ruang.kode ? 'page' : null">
         {{ r.nama }}<svg v-if="orang && !punyaKunci(r)" viewBox="0 0 12 14" aria-label="terkunci"><path d="M3 6V4a3 3 0 0 1 6 0v2M1.5 6h9v7h-9z" /></svg>
       </a>
