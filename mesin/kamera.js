@@ -22,10 +22,16 @@
       <div class="periksa" hidden></div><div class="putar"><button type="button" class="gelapkan" data-a="putar">Putar</button><input type="range" min="0" max="${lama}" step="0.01" value="0" aria-label="Geser videonya"><output></output></div>`;
     const v = el.querySelector('video'), c = el.querySelector('canvas'), x = c.getContext('2d'), geser = el.querySelector('input'), tombol = el.querySelector('[data-a=putar]'), bidik = el.querySelector('.bidik'), P = { v, c, x, hidup: true, otomatis: !hemat };
     const papan = el.querySelectorAll('.papan span,.papan b'), ket = el.querySelector('output'); let terakhir = -1;
-    P.lukis = () => { const t = v.currentTime; x.clearRect(0, 0, c.width, c.height); gambar(x, t, c.width, c.height, c.width / (c.clientWidth || c.width)); const [a, b] = tulis(t); papan[0].textContent = a; papan[1].textContent = b; ket.textContent = a; if (document.activeElement !== geser || !geser.matches(':active')) geser.value = t; };
+    P.lukis = () => { const t = v.currentTime; x.clearRect(0, 0, c.width, c.height); gambar(x, t, c.width, c.height, c.width / (c.clientWidth || c.width)); const [a, b] = tulis(t); papan[0].textContent = P.memuat ? 'memuat videonya' : a; papan[1].textContent = b; papan[1].hidden = !!P.memuat; ket.textContent = a; if (document.activeElement !== geser || !geser.matches(':active')) geser.value = t; };
     const jalan = () => { if (!P.hidup) return; if (v.currentTime !== terakhir || P.perlu) { terakhir = v.currentTime; P.perlu = false; P.lukis(); } requestAnimationFrame(jalan); };
     P.dekat = (u, w, kali = 2.3) => { bidik.style.transform = u == null ? '' : `scale(${kali}) translate(${jepit(50 - u * 100, -50 + 50 / kali, 50 - 50 / kali)}%,${jepit(50 - w * 100, -50 + 50 / kali, 50 - 50 / kali)}%)`; };
-    P.ke = async (t, diam = true) => { if (diam) v.pause(); if (v.readyState < 1) { v.preload = 'auto'; v.load(); await new Promise(r => v.addEventListener('loadedmetadata', r, { once: true })); } const siap = new Promise(r => v.addEventListener('seeked', r, { once: true })); v.currentTime = jepit(t, 0, lama - .02); await siap; P.perlu = true; };
+    const tunggu = n => new Promise(r => v.addEventListener(n, r, { once: true }));
+    P.ke = async (t, diam = true) => {
+      if (diam) v.pause(); const lambat = setTimeout(() => { P.memuat = P.perlu = true; }, 300);
+      // yang sedang diunduh tidak dimulai dari awal lagi
+      if (v.readyState < 1) { const ada = tunggu('loadedmetadata'); if (v.networkState !== 2) { v.preload = 'auto'; v.load(); } await ada; }
+      const siap = tunggu('seeked'); v.currentTime = jepit(t, 0, lama - .02); await siap; clearTimeout(lambat); P.memuat = false; P.perlu = true;
+    };
     P.main = () => { P.dekat(); if (v.currentTime > lama - .1) v.currentTime = 0; return v.play().catch(() => {}); };
     tombol.onclick = () => { P.otomatis = false; v.paused ? P.main() : v.pause(); };
     v.onplay = () => { tombol.textContent = 'Jeda'; P.dekat(); }; v.onpause = () => { tombol.textContent = v.currentTime > lama - .1 ? 'Putar lagi' : 'Putar'; };
@@ -136,8 +142,9 @@
     // letak kepala di gambar jadi letak berdiri di lantai, supaya bisa diketahui ada di jalur antrean atau tidak
     const K = D.kamera.matriks, f = D.kamera.lensa / 36, diJalur = (u, v) => { const a = (u - .5) / f, b = (.5 - v) * 9 / 16 / f, dx = K[0] * a + K[1] * b - K[2], dy = K[4] * a + K[5] * b - K[6], dz = K[8] * a + K[9] * b - K[10], s = (1.63 - K[11]) / dz, x = K[3] + dx * s, y = K[7] + dy * s; return x > D.daerah[0][0] && x < D.daerah[1][0] && y > D.daerah[0][1] && y < D.daerah[2][1]; };
     const skala = Math.max(...D.orang) + 2, X = m => kiri + m / M * (W - kiri), Y = n => dasar - n / skala * (dasar - 12);
-    // yang datang tiap menit dihitung dari perubahan antrean ditambah yang sudah dilayani
-    function andai(a, b) { const q = [orang[0]]; for (let m = 1; m < M; m++) { const layani = 2 / LAYAN, datang = Math.max(0, orang[m] - orang[m - 1] + (orang[m - 1] > 0 ? layani : Math.min(layani, .5))), jam = (B + m) / 60, n = jam >= a && jam < b ? 3 : 2; q.push(Math.max(0, q[m - 1] + datang - (q[m - 1] > 0 ? n / LAYAN : Math.min(n / LAYAN, datang)))); } return q; }
+    // hitungan tiap menit dihaluskan dulu, lalu naik turunnya dipakai apa adanya. Selama teller 3 buka, antreannya berkurang lebih cepat
+    const halus = q => q.map((_, m) => { const d = q.slice(Math.max(0, m - 3), m + 4); return d.reduce((a, b) => a + b, 0) / d.length; });
+    function andai(a, b) { const s = halus(orang), q = [s[0]]; for (let m = 1; m < M; m++) { const jam = (B + m) / 60; q.push(jepit(q[m - 1] + s[m] - s[m - 1] - (jam >= a && jam < b ? 1 / LAYAN : 0), 0, s[m])); } return q.map((x, m) => jepit(x + orang[m] - s[m], 0, orang[m])); }
     const tunggu = (q, a = 0, b = 0) => { let s = 0, n = 0; q.forEach((x, m) => { const jam = (B + m) / 60, t = jam >= a && jam < b ? 3 : 2; s += x * LAYAN / t; n++; }); return s / n; };
     const garis = (q, tutup) => `M${q.map((n, m) => `${X(m).toFixed(1)} ${Y(n).toFixed(1)}`).join('L')}${tutup ? `L${X(M - 1)} ${dasar}L${X(0)} ${dasar}Z` : ''}`;
     el.innerHTML = `<div class="tonton"><div class="judulnya"><h3>Jam berapa teller perlu ditambah?</h3><p class="antar">Satu hari di kantor cabang dipadatkan jadi ${Math.round(M / FPS)} detik. AI menghitung kepala di jalur antrean. Yang duduk, yang sedang dilayani, dan petugasnya tidak ikut dihitung.</p></div>

@@ -4,6 +4,7 @@ Membuka situsnya seperti pengunjung: menitipkan uang, menjalankan percobaan, lal
 author: Rizky Alfaridzy
 """
 
+import re
 import sys
 import time
 from pathlib import Path
@@ -94,6 +95,12 @@ with sync_playwright() as p:
         if tombol.get_attribute("aria-selected") != "true":
             tombol.click()
         h.wait_for_selector("#ai-jalan", timeout=30000)
+        if pilihan == "antrean":
+            h.click("#tiap-jam tr:nth-child(4) button")
+            h.wait_for_function("document.querySelector('#layar-antrean video').currentTime > 10", timeout=20000)
+            hasil("jam 11." in h.inner_text("#layar-antrean .papan"), h.inner_text("#layar-antrean .papan").replace("\n", ", "))
+            sebelum_buka, sesudah_buka = re.findall(r"\d+", h.inner_text("#akibat dd"))[:2]
+            hasil(int(sesudah_buka) < int(sebelum_buka), f"teller 3 memendekkan antrean dari {sebelum_buka} jadi {sesudah_buka} orang")
         h.click("#ai-jalan")
         h.wait_for_function("/^Selesai|belum bisa/.test(document.querySelector('#ai-kabar').textContent)", timeout=300000)
         kata = h.inner_text("#ai-kabar")

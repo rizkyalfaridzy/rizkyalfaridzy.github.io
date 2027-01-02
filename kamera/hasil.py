@@ -84,7 +84,7 @@ def antrean(a, mata, d):
         antre = (x > x0) & (x < x1) & (y > y0) & (y < y1)
         hasil.append(np.column_stack([np.round(u * 1e4), np.round(v * 1e4), antre]).astype(int).ravel().tolist())
         orang.append(int(antre.sum()))
-    asli = np.array([m["antre"] for m in d["menit"]])
+    asli = np.array([m["di_jalur"] for m in d["menit"]])
     beda = np.array(orang) - asli
     print("meleset rata-rata", np.abs(beda).mean().round(3), "| persis", (beda == 0).mean().round(3), "| paling banyak satu", (np.abs(beda) <= 1).mean().round(3), "| condong", beda.mean().round(3),
           "| terpanjang", max(orang), "menit", int(np.argmax(orang)), "asli", asli.max(), int(asli.argmax()))
