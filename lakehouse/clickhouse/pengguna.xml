@@ -30,5 +30,17 @@
             <quota>default</quota>
             <grants><query>GRANT SELECT ON etalase.*</query></grants>
         </loket>
+        <!-- ruang coba boleh membaca berkas Iceberg di NAS -->
+        <coba>
+            <password from_env="SANDI_CH_COBA"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>pembaca</profile>
+            <quota>default</quota>
+            <grants>
+                <query>GRANT SELECT ON etalase.*</query>
+                <query>GRANT CREATE TEMPORARY TABLE ON *.*</query>
+                <query>GRANT READ ON FILE</query>
+            </grants>
+        </coba>
     </users>
 </clickhouse>

@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: lakehouse-${{ github.ref }}
+  group: lakehouse-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   nyala:

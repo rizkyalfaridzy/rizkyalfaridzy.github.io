@@ -35,7 +35,7 @@ siapkan() {
       # di Codespaces HTTPS-nya sudah dipasang GitHub, di tempat lain dipasang Nginx
       [ "${CODESPACES:-}" = true ] && echo "MODE_TLS=" || echo "MODE_TLS=ssl"
       echo "SANDI_DEMO=$(printf 'danau-%s-%s' "$(acak 2)" "$(acak 2)")"
-      for s in POSTGRES KATALOG LOKET AIRFLOW SUPERSET KEYCLOAK MLFLOW CLICKHOUSE CH_SUPERSET CH_TRINO CH_LOKET KEYCLOAK_ADMIN; do
+      for s in POSTGRES KATALOG LOKET AIRFLOW SUPERSET KEYCLOAK MLFLOW CLICKHOUSE CH_SUPERSET CH_TRINO CH_LOKET CH_COBA KEYCLOAK_ADMIN; do
         echo "SANDI_$s=$(acak 16)"
       done
       for s in LOKET AIRFLOW SUPERSET JENKINS; do echo "KLIEN_$s=$(acak 20)"; done
@@ -60,7 +60,11 @@ ambil() {
 nyala() {
   siapkan
   kata "Menyalakan rumahnya. Yang pertama kali memakan waktu beberapa menit."
-  dc up --detach --wait --wait-timeout 600 --quiet-pull 2>&1 | grep -vE 'Waiting|Healthy|Started|Created|Exited' || true
+  if ! dc up --detach --quiet-pull --remove-orphans > /tmp/rumah-nyala.log 2>&1; then
+    tail -15 /tmp/rumah-nyala.log
+    dc ps --all --format 'table {{.Service}}\t{{.Status}}'
+    return 1
+  fi
   tunggu_isi
   akun
 }

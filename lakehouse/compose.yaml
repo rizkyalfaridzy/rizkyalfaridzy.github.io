@@ -311,6 +311,7 @@ services:
       SANDI_CH_SUPERSET: ${SANDI_CH_SUPERSET}
       SANDI_CH_TRINO: ${SANDI_CH_TRINO}
       SANDI_CH_LOKET: ${SANDI_CH_LOKET}
+      SANDI_CH_COBA: ${SANDI_CH_COBA}
     volumes:
       - clickhouse:/var/lib/clickhouse
       - ./clickhouse/etalase.sql:/docker-entrypoint-initdb.d/etalase.sql:ro
