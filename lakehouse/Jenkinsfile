@@ -106,7 +106,7 @@ pipeline {
         sh '''
           docker rm --force --volumes zap >/dev/null 2>&1 || true
           node=$(docker inspect --format '{{.NetworkSettings.Networks.kind.IPAddress}}' rumah-control-plane)
-          docker create --name zap --network kind --add-host "uji.rumah.test:$node" --volume /zap/wrk ghcr.io/zaproxy/zaproxy:2.17.0 \
+          docker create --name zap --network kind --add-host "uji.rumah.test:$node" --volume /zap/wrk ghcr.io/zaproxy/zaproxy:2.17.1 \
             zap-baseline.py -t https://uji.rumah.test:30444/ -c zap.conf -I -m 2 >/dev/null
           docker cp lakehouse/jenkins/zap.conf zap:/zap/wrk/zap.conf
           docker start --attach zap

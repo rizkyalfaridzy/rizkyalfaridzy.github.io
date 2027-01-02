@@ -23,10 +23,10 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 70, runAsGroup: 70, fsGroup: 70, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: postgres
-          image: postgres:17.12-alpine
+          image: postgres:19.0-alpine
           args: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=150", "-c", "password_encryption=scram-sha-256"]
           envFrom: [{secretRef: {name: sandi-database}}]
-          env: [{name: PGDATA, value: /var/lib/postgresql/data/isi}]
+          env: [{name: PGDATA, value: /var/lib/postgresql/isi}]
           ports: [{containerPort: 5432}]
           readinessProbe:
             exec: {command: ["pg_isready", "-U", "postgres", "-d", "mlflow"]}
@@ -38,7 +38,7 @@ spec:
           resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: "1", memory: 512Mi}}
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
           volumeMounts:
-            - {name: isi, mountPath: /var/lib/postgresql/data}
+            - {name: isi, mountPath: /var/lib/postgresql}
             - {name: soket, mountPath: /var/run/postgresql}
             - {name: sementara, mountPath: /tmp}
             - {name: awal, mountPath: /docker-entrypoint-initdb.d, readOnly: true}

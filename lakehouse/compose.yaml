@@ -97,7 +97,7 @@ services:
 
   postgres:
     <<: *dasar
-    image: postgres:17.12-alpine
+    image: postgres:19.0-alpine
     command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=200", "-c", "password_encryption=scram-sha-256"]
     environment:
       POSTGRES_PASSWORD: ${SANDI_POSTGRES:?jalankan ./jalan.sh siapkan}
@@ -108,7 +108,7 @@ services:
       SANDI_KEYCLOAK: ${SANDI_KEYCLOAK}
       SANDI_MLFLOW: ${SANDI_MLFLOW}
     volumes:
-      - postgres:/var/lib/postgresql/data
+      - postgres:/var/lib/postgresql
       - ./postgres/awal.sh:/docker-entrypoint-initdb.d/awal.sh:ro
     networks: [data]
     mem_limit: 512m
@@ -128,7 +128,7 @@ services:
   # ---------------------------------------------------------------- antrean dan pengolahnya
   kafka:
     <<: *dasar
-    image: apache/kafka:4.3.2
+    image: apache/kafka:4.4.0
     environment:
       CLUSTER_ID: cnVtYWgtZGF0YS1rYWZrYQ
       KAFKA_NODE_ID: 1
@@ -162,7 +162,7 @@ services:
 
   kafka-topik:
     <<: *sekali
-    image: apache/kafka:4.3.2
+    image: apache/kafka:4.4.0
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
@@ -312,7 +312,7 @@ services:
 
   clickhouse:
     <<: *dasar
-    image: clickhouse/clickhouse-server:26.8.61.11
+    image: clickhouse/clickhouse-server:26.12.15.4
     environment:
       CLICKHOUSE_USER: admin
       CLICKHOUSE_PASSWORD: ${SANDI_CLICKHOUSE}
@@ -424,7 +424,7 @@ services:
 
   oauth2-proxy:
     <<: *dasar
-    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.4
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
     command: ["--config=/penjaga/oauth2-proxy.cfg"]
     environment:
       OAUTH2_PROXY_OIDC_ISSUER_URL: ${ALAMAT}/masuk/realms/rumah

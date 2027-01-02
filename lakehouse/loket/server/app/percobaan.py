@@ -99,7 +99,7 @@ PERCOBAAN = [
                     "       count(*) AS berkas, sum(record_count) AS baris, sum(file_size_in_bytes) AS byte\n"
                     "FROM coba.\"saldo$files\" GROUP BY 1",
                     "Berkas besarnya tidak ditulis ulang. Yang ditambahkan cuma satu baris baru, "
-                    "dan catatan bahwa baris lamanya sudah tidak berlaku."),
+                    "dan catatan kecil bahwa baris lamanya sudah tidak berlaku. Ini deletion vector, bawaan Iceberg versi 3."),
         ],
     ),
     Percobaan(
