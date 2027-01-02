@@ -1,0 +1,34 @@
+name: Potret layar
+on: {push: {branches: [coba-layar]}}
+permissions: {contents: write}
+jobs:
+  potret:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix: {bagian: [utama, bengkel]}
+    steps:
+      - uses: actions/checkout@v6
+        with: {path: alat}
+      - uses: actions/checkout@v6
+        with: {ref: codespaces, path: rumah}
+      - name: Nyala
+        working-directory: rumah/lakehouse
+        run: ./jalan.sh ambil > /tmp/ambil.log 2>&1 || tail -40 /tmp/ambil.log; ./jalan.sh nyala
+      - name: Tambahan
+        working-directory: rumah/lakehouse
+        run: |
+          if [ ${{ matrix.bagian }} = utama ]; then ./jalan.sh belajar || true; ./jalan.sh ai 2>&1 | tail -3 || true
+          else LANGSUNG='tidak ada,rumus saldo' ./jalan.sh bengkel || true; sleep 560; fi
+      - name: Potret
+        run: |
+          pip install --quiet playwright==1.58.0 pillow
+          . rumah/lakehouse/.env; export SANDI_DEMO ALAMAT
+          mkdir -p hasil && timeout 900 python3 alat/potret.py ${{ matrix.bagian }} || true
+          ls -la hasil
+      - name: Simpan
+        run: |
+          cd hasil && git init -q && git config user.name potret && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git checkout -q -b layar-${{ matrix.bagian }} && git add -A && git commit -qm potret
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" layar-${{ matrix.bagian }}
