@@ -9,9 +9,7 @@ ADD --chmod=644 --checksum=sha256:6443332781f26a7199009d9517cd1eb013fbf54ca1c975
 ADD --chmod=644 --checksum=sha256:bd20267b0555766ae84697dd888f074ca326d8e2ec3c0008928a6ac2966c67de \
     https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-runtime/3.4.3/hadoop-client-runtime-3.4.3.jar /opt/flink/lib/
 # nomor pengguna disamakan dengan pemilik folder NAS
-RUN groupmod --gid 1000 flink \
-    && usermod --uid 1000 --gid 1000 flink \
-    && chown -R flink:flink /opt/flink/conf /opt/flink/log /opt/flink/plugins \
-    && install -d -o flink -g flink /checkpoint /kerja
-COPY --chown=flink:flink pembayaran.sql kirim.sh /kerja/
-USER flink
+RUN chown -R 1000:1000 /opt/flink/conf /opt/flink/log /opt/flink/plugins \
+    && install -d -o 1000 -g 1000 /checkpoint /kerja
+COPY --chown=1000:1000 pembayaran.sql kirim.sh /kerja/
+USER 1000:1000

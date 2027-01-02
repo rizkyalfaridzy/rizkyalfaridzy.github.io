@@ -31,6 +31,7 @@ siapkan() {
       echo "# dibuat otomatis oleh jalan.sh, jangan disimpan ke Git"
       echo "PORT=$PORT"
       echo "ALAMAT=$(alamat_luar)"
+      echo "HOST_LUAR=$(alamat_luar | sed 's#^https://##')"
       # di Codespaces HTTPS-nya sudah dipasang GitHub, di tempat lain dipasang Nginx
       [ "${CODESPACES:-}" = true ] && echo "MODE_TLS=" || echo "MODE_TLS=ssl"
       echo "SANDI_DEMO=$(printf 'danau-%s-%s' "$(acak 2)" "$(acak 2)")"
