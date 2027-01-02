@@ -16,7 +16,7 @@ import clickhouse_connect
 import duckdb
 from pyspark.sql import SparkSession
 
-from uji import BONUS, HITUNG, SALAH_KETIK, TITIPAN, galat, lama, median, ukuran
+from uji import BONUS, HITUNG, SALAH_KETIK, TITIPAN, galat, lama, median, satu_satu, ukuran
 
 ICEBERG = "1.12.0"
 JAR = f"org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:{ICEBERG}"
@@ -101,8 +101,9 @@ class Lakehouse:
 
     def satu(self) -> dict:
         sebelum = self.berkas()
-        ms = lama(lambda: self.s.sql(f"UPDATE bank.tabungan SET saldo = 7777000 WHERE nomor = {SALAH_KETIK}"))
+        self.s.sql(f"UPDATE bank.tabungan SET saldo = 7777000 WHERE nomor = {SALAH_KETIK}")
         baru = self.berkas() - sebelum
+        ms = satu_satu(lambda n: self.s.sql(f"UPDATE bank.tabungan SET saldo = saldo + 1000 WHERE nomor = {n}"))
         return {"ms": ms, "byte": sum(f.stat().st_size for f in baru), "berkas": sorted(f.suffix for f in baru)}
 
     def kolom(self) -> dict:

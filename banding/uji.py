@@ -49,6 +49,11 @@ def median(kerjakan, kali: int = 7) -> float:
     return round(statistics.median(lama(kerjakan) for _ in range(kali)), 1)
 
 
+def satu_satu(ubah) -> float:
+    """Tujuh orang dibetulkan satu per satu, lalu diambil mediannya."""
+    return round(statistics.median(lama(lambda i=i: ubah(SALAH_KETIK + i)) for i in range(1, 8)), 2)
+
+
 def galat(kerjakan) -> str | None:
     """Kalimat pertama dari pesan galatnya, persis seperti yang dikeluarkan alatnya."""
     try:
@@ -149,12 +154,13 @@ class Postgres:
     def satu(self) -> dict:
         """Yang pertama sesudah checkpoint lebih besar, karena PostgreSQL ikut mencatat satu halaman utuh."""
         self.db.execute("CHECKPOINT")
-        hasil = []
+        byte = []
         for saldo in (7_777_000, 7_778_000, 7_779_000):
             sebelum = self.db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
-            ms = lama(lambda saldo=saldo: self.db.execute("UPDATE tabungan SET saldo = %s WHERE nomor = %s", (saldo, SALAH_KETIK)))
-            hasil.append((ms, int(self.db.execute("SELECT pg_wal_lsn_diff(pg_current_wal_insert_lsn(), %s)", (sebelum,)).fetchone()[0])))
-        return {"ms": hasil[0][0], "byte": hasil[0][1], "byte_berikutnya": hasil[-1][1]}
+            self.db.execute("UPDATE tabungan SET saldo = %s WHERE nomor = %s", (saldo, SALAH_KETIK))
+            byte.append(int(self.db.execute("SELECT pg_wal_lsn_diff(pg_current_wal_insert_lsn(), %s)", (sebelum,)).fetchone()[0]))
+        ms = satu_satu(lambda n: self.db.execute("UPDATE tabungan SET saldo = saldo + 1000 WHERE nomor = %s", (n,)))
+        return {"ms": ms, "byte": byte[0], "byte_berikutnya": byte[-1]}
 
     def kolom(self) -> dict:
         letak = "SELECT pg_relation_filepath('tabungan')"
@@ -276,8 +282,9 @@ class ClickHouse:
         return {"galat": galat(lambda: self.db.query("SELECT sum(saldo) FROM tabungan FOR SYSTEM_TIME AS OF '2026-12-31 10:00'"))}
 
     def satu(self) -> dict:
-        ms = lama(lambda: self.db.command(f"UPDATE tabungan SET saldo = 7777000 WHERE nomor = {SALAH_KETIK}"))
+        self.db.command(f"UPDATE tabungan SET saldo = 7777000 WHERE nomor = {SALAH_KETIK}")
         byte = self.satu_nilai("SELECT sum(bytes_on_disk) FROM system.parts WHERE table = 'tabungan' AND active AND name LIKE 'patch%' AND rows = 1")
+        ms = satu_satu(lambda n: self.db.command(f"UPDATE tabungan SET saldo = saldo + 1000 WHERE nomor = {n}"))
         return {"ms": ms, "byte": byte}
 
     def kolom(self) -> dict:
@@ -364,8 +371,10 @@ class DuckDB:
 
     def satu(self) -> dict:
         self.db.execute("CHECKPOINT")
-        ms = lama(lambda: self.db.execute(f"UPDATE tabungan SET saldo = 7777000 WHERE nomor = {SALAH_KETIK}"))
-        return {"ms": ms, "byte": Path(f"{self.berkas}.wal").stat().st_size}
+        self.db.execute(f"UPDATE tabungan SET saldo = 7777000 WHERE nomor = {SALAH_KETIK}")
+        byte = Path(f"{self.berkas}.wal").stat().st_size
+        ms = satu_satu(lambda n: self.db.execute(f"UPDATE tabungan SET saldo = saldo + 1000 WHERE nomor = {n}"))
+        return {"ms": ms, "byte": byte}
 
     def kolom(self) -> dict:
         ms = lama(lambda: self.db.execute("ALTER TABLE tabungan ADD COLUMN perangkat VARCHAR"))
