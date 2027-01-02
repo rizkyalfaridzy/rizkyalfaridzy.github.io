@@ -1,0 +1,26 @@
+# Dua database yang diuji. DuckDB dan Spark tidak perlu server, jadi jalan langsung dari uji.py.
+# Semuanya memakai setelan bawaan, supaya adil.
+#
+# author: Rizky Alfaridzy
+name: banding
+
+services:
+  postgres:
+    image: postgres:19.0-alpine
+    container_name: banding-postgres
+    environment: {POSTGRES_HOST_AUTH_METHOD: trust}
+    ports: ["127.0.0.1:5491:5432"]
+    shm_size: 1g
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.12.15.4
+    container_name: banding-clickhouse
+    ports: ["127.0.0.1:18491:8123"]
+    ulimits: {nofile: 262144}
+    volumes:
+      - ./clickhouse.xml:/etc/clickhouse-server/config.d/banding.xml:ro
+      # alamatnya sama dengan di luar, karena tabel Iceberg mencatat alamat lengkap berkasnya
+      - ${KERJA}:${KERJA}
+    environment:
+      CLICKHOUSE_SKIP_USER_SETUP: "1"
+      KERJA: ${KERJA}

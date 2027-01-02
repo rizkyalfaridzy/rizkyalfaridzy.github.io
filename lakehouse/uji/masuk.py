@@ -154,8 +154,9 @@ def percobaan(dewi: Tamu) -> None:
         hasil(isi["balik", 2]["baris"] != isi["balik", 4]["baris"] and isi["balik", 4]["baris"][0][0] == 20_000,
               f"yang terhapus kembali lengkap: {isi['balik', 2]['baris'][0][0]} jadi {isi['balik', 4]['baris'][0][0]} nasabah")
         hasil(isi["acid", 0]["baris"] == isi["acid", 2]["baris"], "penulisan yang gagal tidak meninggalkan bekas")
-        asli, cabang = (b[1] for b in sorted(isi["cabang", 2]["baris"], reverse=True))
-        hasil(cabang > asli, f"di cabang {cabang:,}, yang dilihat orang masih {asli:,}".replace(",", "."))
+        total = dict(isi["cabang", 2]["baris"])
+        hasil(total["percobaan"] > total["data asli"],
+              "di branch {percobaan:,}, sedangkan yang dilihat orang tetap {asli:,}".format(asli=total["data asli"], **total).replace(",", "."))
         hasil(isi["alat", 0]["baris"] == isi["alat", 1]["baris"] == isi["alat", 2]["baris"],
               f"Trino, Spark, dan ClickHouse menjawab sama: {isi['alat', 0]['baris'][0]}")
     except (KeyError, IndexError, TypeError) as galat:

@@ -1,0 +1,5 @@
+duckdb==2.0.1
+psycopg[binary]==3.3.11
+clickhouse-connect==1.14.0
+pyspark==4.1.4
+pyarrow==27.0.0

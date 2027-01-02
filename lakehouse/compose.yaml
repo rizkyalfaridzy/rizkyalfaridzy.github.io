@@ -187,7 +187,7 @@ services:
 
   flink-jobmanager: &flink
     <<: *dasar
-    build: ./flink
+    build: {context: ./flink, additional_contexts: {maven: ./maven}}
     image: rumah/flink
     command: ["jobmanager"]
     environment: &flink-env
@@ -234,7 +234,7 @@ services:
 
   flink-kirim:
     <<: *sekali
-    build: ./flink
+    build: {context: ./flink, additional_contexts: {maven: ./maven}}
     image: rumah/flink
     command: ["/kerja/kirim.sh"]
     environment: *flink-env
@@ -248,7 +248,7 @@ services:
   # ---------------------------------------------------------------- rak
   katalog:
     <<: *dasar
-    build: ./katalog
+    build: {context: ./katalog, additional_contexts: {maven: ./maven}}
     image: rumah/katalog
     environment:
       CATALOG_CATALOG__IMPL: org.apache.iceberg.jdbc.JdbcCatalog
@@ -296,7 +296,7 @@ services:
 
   spark:
     <<: *dasar
-    build: ./spark
+    build: {context: ./spark, additional_contexts: {maven: ./maven}}
     image: rumah/spark
     hostname: spark
     volumes: [./nas:/nas]
