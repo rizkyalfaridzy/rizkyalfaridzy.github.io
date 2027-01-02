@@ -144,11 +144,14 @@ class Postgres:
         return {"galat": galat(lambda: self.db.execute("SELECT sum(saldo) FROM tabungan FOR SYSTEM_TIME AS OF '2026-12-31 10:00'"))}
 
     def satu(self) -> dict:
+        """Yang pertama sesudah checkpoint lebih besar, karena PostgreSQL ikut mencatat satu halaman utuh."""
         self.db.execute("CHECKPOINT")
-        sebelum = self.db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
-        ms = lama(lambda: self.db.execute("UPDATE tabungan SET saldo = 7777000 WHERE nomor = %s", (SALAH_KETIK,)))
-        byte = self.db.execute("SELECT pg_wal_lsn_diff(pg_current_wal_insert_lsn(), %s)", (sebelum,)).fetchone()[0]
-        return {"ms": ms, "byte": int(byte)}
+        hasil = []
+        for saldo in (7_777_000, 7_778_000, 7_779_000):
+            sebelum = self.db.execute("SELECT pg_current_wal_insert_lsn()").fetchone()[0]
+            ms = lama(lambda saldo=saldo: self.db.execute("UPDATE tabungan SET saldo = %s WHERE nomor = %s", (saldo, SALAH_KETIK)))
+            hasil.append((ms, int(self.db.execute("SELECT pg_wal_lsn_diff(pg_current_wal_insert_lsn(), %s)", (sebelum,)).fetchone()[0])))
+        return {"ms": hasil[0][0], "byte": hasil[0][1], "byte_berikutnya": hasil[-1][1]}
 
     def kolom(self) -> dict:
         letak = "SELECT pg_relation_filepath('tabungan')"
@@ -211,7 +214,7 @@ class ClickHouse:
 
     def di_disk(self) -> int:
         """Berkas yang dipakai bersama cuma dihitung sekali."""
-        return int(perintah("CH_UKUR", "docker exec banding-clickhouse du -sk /var/lib/clickhouse/store").split()[0]) * 1024
+        return int(perintah("CH_UKUR", "docker run --rm --volumes-from banding-clickhouse alpine:3.25 du -sk /var/lib/clickhouse/store").split()[0]) * 1024
 
     def satu_nilai(self, sql: str):
         return self.db.query(sql).result_rows[0][0]
