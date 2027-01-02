@@ -1,5 +1,5 @@
 import json, urllib.request, time
-A='http://127.0.0.1:8080'
+A='http://127.0.0.1:18080'
 def post(j,d):
     t=time.time(); r=urllib.request.Request(A+j,json.dumps(d).encode(),{'Content-Type':'application/json'})
     try: o=json.loads(urllib.request.urlopen(r,timeout=300).read())
