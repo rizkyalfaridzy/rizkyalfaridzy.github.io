@@ -10,7 +10,7 @@ import os
 import re
 import time
 from contextlib import asynccontextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Annotated
 from urllib.parse import urlparse
@@ -28,6 +28,7 @@ from .percobaan import MENURUT_KODE, PERCOBAAN
 from .setelan import setelan
 
 log = logging.getLogger("coba")
+WIB = timezone(timedelta(hours=7))
 SPARK = os.environ.get("SPARK", "sc://spark:15002")
 MAKS = 50
 
@@ -119,6 +120,14 @@ def lengkapi(sql: str) -> str:
         if len(baris) < 2:
             raise Salah("Belum ada versi sebelumnya. Jalankan dulu langkah di atasnya.")
         sql = sql.replace("{versi}", str(baris[1][0]))
+    if "{tadi}" in sql:
+        # tiga menit lalu, atau sejak versi pertamanya kalau tabelnya lebih muda dari itu
+        _, baris = lewat_trino(
+            "SELECT date_trunc('second', greatest(min(made_current_at), current_timestamp - INTERVAL '3' MINUTE)) + INTERVAL '1' SECOND "
+            'FROM perunggu."pembayaran$history"')
+        if not baris or not baris[0][0]:
+            raise Salah("Belum ada transaksi yang tercatat. Tunggu sebentar.")
+        sql = sql.replace("{tadi}", f"TIMESTAMP '{baris[0][0].astimezone(WIB):%Y-%m-%d %H:%M:%S} Asia/Jakarta'")
     if "{lokasi}" in sql:
         _, baris = lewat_trino('SELECT file_path FROM coba."saldo$files" LIMIT 1')
         if not baris:

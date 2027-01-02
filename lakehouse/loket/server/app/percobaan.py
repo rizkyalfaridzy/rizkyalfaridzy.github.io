@@ -1,7 +1,7 @@
 """
 Tujuh kelebihan lakehouse, masing-masing beberapa langkah SQL yang benar-benar dijalankan.
 
-Tanda {versi} dan {lokasi} diisi waktu dijalankan, dari catatan tabelnya sendiri.
+Tanda {versi}, {tadi}, dan {lokasi} diisi waktu dijalankan, dari catatan tabelnya sendiri.
 
 author: Rizky Alfaridzy
 """
@@ -32,12 +32,12 @@ ISI = "SELECT count(*) AS nasabah, sum(saldo) AS total FROM coba.saldo"
 PERCOBAAN = [
     Percobaan(
         "waktu", "Kembali ke jam tadi", "time travel",
-        "Auditor bertanya isi tabel tiga menit yang lalu. Transaksinya terus bertambah, tapi isi yang lama tetap bisa dibaca persis.",
+        "Auditor bertanya isi tabel beberapa menit yang lalu. Transaksinya terus bertambah, tapi isi yang lama tetap bisa dibaca persis.",
         [
             Langkah("Isi sekarang", "Trino", "SELECT count(*) AS transaksi, sum(nominal) AS rupiah\nFROM perunggu.pembayaran"),
-            Langkah("Isi tiga menit lalu", "Trino",
+            Langkah("Isi jam tadi", "Trino",
                     "SELECT count(*) AS transaksi, sum(nominal) AS rupiah\nFROM perunggu.pembayaran\n"
-                    "FOR TIMESTAMP AS OF current_timestamp - INTERVAL '3' MINUTE",
+                    "FOR TIMESTAMP AS OF {tadi}",
                     "Angkanya lebih kecil, dan akan tetap segitu kalau ditanya untuk jam yang sama."),
             Langkah("Versi yang tersimpan", "Trino",
                     "SELECT format_datetime(committed_at AT TIME ZONE 'Asia/Jakarta', 'HH:mm:ss') AS jam,\n"
