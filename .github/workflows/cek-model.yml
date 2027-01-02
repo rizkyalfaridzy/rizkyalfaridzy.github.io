@@ -1,0 +1,22 @@
+name: Cek model lokal
+on:
+  push:
+    branches: [codespaces]
+    paths: [.github/workflows/cek-model.yml]
+permissions:
+  contents: read
+jobs:
+  cek:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Cari model kecil yang tersedia
+        run: |
+          for q in gemma-4-E2B-it-GGUF gemma-4-E4B-it-GGUF gemma-4-e2b Sahabat-AI-GGUF sahabatai; do
+            echo "CARI $q: $(curl -s "https://huggingface.co/api/models?search=$q&sort=downloads&direction=-1&limit=6" | jq -r '[.[].id] | join(", ")')"
+          done
+          for r in ggml-org/gemma-4-E2B-it-GGUF ggml-org/gemma-4-E4B-it-GGUF unsloth/gemma-4-E2B-it-GGUF unsloth/gemma-4-E4B-it-GGUF google/gemma-4-E2B-it-qat-q4_0-gguf; do
+            curl -s "https://huggingface.co/api/models/$r?blobs=true" | jq -r --arg r "$r" 'if .siblings then (.siblings[] | select(.rfilename|endswith(".gguf")) | "BERKAS \($r) \(.rfilename) \((.size/1048576)|floor) MB"), "LISENSI \($r) \(.cardData.license) gated=\(.gated)" else "TIDAK ADA \($r) \(.error)" end'
+          done
+          for g in ghcr.io/ggml-org/llama.cpp:server ollama/ollama:latest ghcr.io/mlflow/mlflow:v3.7.0; do docker buildx imagetools inspect "$g" >/dev/null 2>&1 && echo "IMAGE ada $g" || echo "IMAGE tidak ada $g"; done
+          curl -s "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest" | jq -r '"LLAMA \(.tag_name)"'
+          echo "MLFLOW $(curl -s https://pypi.org/pypi/mlflow/json | jq -r .info.version)"
