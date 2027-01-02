@@ -54,6 +54,8 @@ siapkan() {
 ambil() {
   kata "Mengambil image dan membangun yang perlu ditambah isinya"
   dc pull --quiet --ignore-buildable
+  # kalau gagal, diulang sekali lagi dengan catatan lengkap supaya sebabnya kelihatan
+  dc build --quiet 2>/dev/null || dc --progress plain build 2>&1 | grep -vE '^#[0-9]+ (sha256|extracting|CACHED|DONE)' | tail -60
   dc build --quiet
 }
 
