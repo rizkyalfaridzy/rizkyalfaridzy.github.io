@@ -225,6 +225,7 @@ services:
 
   flink-kirim:
     <<: *sekali
+    build: ./flink
     image: rumah/flink
     command: ["/kerja/kirim.sh"]
     environment: *flink-env
