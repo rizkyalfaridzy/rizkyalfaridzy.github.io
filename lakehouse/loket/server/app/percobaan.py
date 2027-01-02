@@ -98,7 +98,8 @@ PERCOBAAN = [
                     "SELECT CASE content WHEN 0 THEN 'data' ELSE 'catatan hapus' END AS jenis,\n"
                     "       count(*) AS berkas, sum(record_count) AS baris, sum(file_size_in_bytes) AS byte\n"
                     "FROM coba.\"saldo$files\" GROUP BY 1",
-                    "Berkas besarnya tidak disentuh. Yang ditambahkan cuma satu baris baru dan satu catatan bahwa baris lamanya sudah tidak berlaku."),
+                    "Berkas besarnya tidak disentuh. Yang ditambahkan cuma satu baris baru "
+                    "dan satu catatan bahwa baris lamanya sudah tidak berlaku."),
         ],
     ),
     Percobaan(

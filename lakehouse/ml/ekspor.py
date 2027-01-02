@@ -12,36 +12,36 @@ import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+import janggal
 import numpy as np
 import pandas as pd
-
-import janggal
 import sawit
 import tunai
 
 
 def pohon(model) -> list:
     """Tiap pohon jadi lima daftar: ciri yang ditanya, batasnya, cabang kiri, cabang kanan, dan nilai daunnya."""
-    hasil = []
-    for t in model.booster_.dump_model()["tree_info"]:
-        f, b, ki, ka, daun = [], [], [], [], []
+    return [satu_pohon(t["tree_structure"]) for t in model.booster_.dump_model()["tree_info"]]
 
-        def telusur(n):
-            if "leaf_value" in n:
-                daun.append(float(f"{n['leaf_value']:.6g}"))
-                return -len(daun)
-            i = len(f)
-            f.append(n["split_feature"])
-            b.append(float(f"{n['threshold']:.9g}"))
-            ki.append(0)
-            ka.append(0)
-            ki[i] = telusur(n["left_child"])
-            ka[i] = telusur(n["right_child"])
-            return i
 
-        telusur(t["tree_structure"])
-        hasil.append([f, b, ki, ka, daun])
-    return hasil
+def satu_pohon(akar: dict) -> list:
+    ciri, batas, kiri, kanan, daun = [], [], [], [], []
+
+    def telusur(n: dict) -> int:
+        if "leaf_value" in n:
+            daun.append(float(f"{n['leaf_value']:.6g}"))
+            return -len(daun)
+        i = len(ciri)
+        ciri.append(n["split_feature"])
+        batas.append(float(f"{n['threshold']:.9g}"))
+        kiri.append(0)
+        kanan.append(0)
+        kiri[i] = telusur(n["left_child"])
+        kanan[i] = telusur(n["right_child"])
+        return i
+
+    telusur(akar)
+    return [ciri, batas, kiri, kanan, daun]
 
 
 def hitung(daftar: list, x: np.ndarray) -> np.ndarray:
@@ -85,7 +85,8 @@ def ekspor_tunai(hari: date) -> dict:
             continue
         lalu = data[(data["kota"] == kota) & (data["tanggal"] < t - pd.Timedelta(days=6)) & (data["tanggal"] >= t - pd.Timedelta(days=41))]
         ronde.append({"tanggal": tanggal, "kota": kota, "mulai": lalu["tanggal"].min().strftime("%Y-%m-%d"), "lalu": lalu["tarikan"].tolist(),
-                      "nyata": b["tarikan"].item(), "model": b["tebakan"].item(), "aman": b["disiapkan"].item(), "minggu_lalu": b["minggu_lalu"].item()})
+                      "nyata": b["tarikan"].item(), "model": b["tebakan"].item(), "aman": b["disiapkan"].item(),
+                      "minggu_lalu": b["minggu_lalu"].item()})
     harian = uji.groupby("tanggal")[["tarikan", "tebakan", "disiapkan", "minggu_lalu"]].sum().tail(91)
     return {"rapor": rapi(tunai.rapor(uji), 4)} | rapi({
         "ronde": ronde,

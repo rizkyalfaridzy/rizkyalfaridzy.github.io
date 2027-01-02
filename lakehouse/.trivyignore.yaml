@@ -1,0 +1,5 @@
+# Temuan yang sengaja dilewati. Tiap baris harus punya alasan.
+misconfigurations:
+  - id: KSV-0056
+    paths: [kubernetes/hak_jenkins.yaml]
+    statement: Jenkins memang harus memasang Service. Aturan jaringannya dipasang klaster.sh, jadi tidak bisa diubah dari jalur naik.

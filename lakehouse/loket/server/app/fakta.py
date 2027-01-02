@@ -5,9 +5,9 @@ author: Rizky Alfaridzy
 """
 
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-BULAN = ("Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember").split()
+BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 SATUAN = {"miliar": "miliar", "juta": "juta"}
 ANGKA = re.compile(r"\d+(?:[.,]\d+)*")
 
@@ -38,7 +38,7 @@ def satuan_dari(judul: str, kolom: str) -> str:
 
 def waktu(nilai) -> datetime | None:
     if isinstance(nilai, int | float) and nilai > 1e11:
-        return datetime.fromtimestamp(nilai / 1000, timezone.utc)
+        return datetime.fromtimestamp(nilai / 1000, UTC)
     if isinstance(nilai, str):
         try:
             return datetime.fromisoformat(nilai.replace("Z", "+00:00"))
@@ -80,7 +80,8 @@ def deret(nama: str, nilai: list, satuan: str) -> list[str]:
     if len(nilai) > 6:
         besar, kecil = max(nilai, key=lambda x: x[1]), min(nilai, key=lambda x: x[1])
         rata = sum(n for _, n in nilai) / len(nilai)
-        hasil += [f"{nama} paling tinggi {tulis(besar[1], satuan)} pada {tanggal(besar[0])}, paling rendah {tulis(kecil[1], satuan)} pada {tanggal(kecil[0])}.",
+        hasil += [f"{nama} paling tinggi {tulis(besar[1], satuan)} pada {tanggal(besar[0])}, "
+                  f"paling rendah {tulis(kecil[1], satuan)} pada {tanggal(kecil[0])}.",
                   f"rata-rata {nama} {tulis(rata, satuan)} selama {len(nilai)} {'menit' if jam else 'hari'}."]
         if "simpanan" in nama:
             hasil.append(f"sejak {tanggal(awal[0])} {nama} {'naik' if akhir[1] >= awal[1] else 'turun'} {tulis(abs(akhir[1] - awal[1]), satuan)}.")

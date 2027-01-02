@@ -13,8 +13,6 @@ metadata:
 spec:
   replicas: 2
   revisionHistoryLimit: 5
-  # dinyatakan gagal kalau dua menit belum sehat, lalu Jenkins mengembalikannya ke versi lama
-  progressDeadlineSeconds: 120
   strategy:
     # satu yang baru harus sehat dulu, baru satu yang lama dimatikan
     rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
@@ -32,6 +30,8 @@ spec:
           image: rumah/loket
           envFrom: [{secretRef: {name: sandi-loket}}, {configMapRef: {name: alamat}}]
           ports: [{containerPort: 8000}]
+          # alamatnya dicabut dulu dari daftar, baru programnya dimatikan
+          lifecycle: {preStop: {sleep: {seconds: 5}}}
           startupProbe: {httpGet: {path: /sehat, port: 8000}, periodSeconds: 2, failureThreshold: 45}
           readinessProbe: {httpGet: {path: /sehat, port: 8000}, periodSeconds: 5, timeoutSeconds: 3}
           livenessProbe: {httpGet: {path: /sehat, port: 8000}, periodSeconds: 20, timeoutSeconds: 5}

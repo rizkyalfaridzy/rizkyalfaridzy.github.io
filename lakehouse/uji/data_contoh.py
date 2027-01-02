@@ -30,7 +30,8 @@ def main() -> int:
     db.execute("""CREATE TABLE perunggu.pembayaran (id varchar, waktu timestamptz, nasabah varchar, kota varchar, kanal varchar, arah varchar,
                   nominal bigint, keterangan varchar, asal varchar, partisi integer, urutan bigint, diterima timestamptz)""")
     db.executemany("INSERT INTO perunggu.pembayaran VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, now())",
-                   [(t["id"], t["waktu"] + "+07", t["nasabah"], t["kota"], t["kanal"], t["arah"], t["nominal"], t["keterangan"], t["asal"]) for t in isi])
+                   [(t["id"], t["waktu"] + "+07", t["nasabah"], t["kota"], t["kanal"], t["arah"],
+                     t["nominal"], t["keterangan"], t["asal"]) for t in isi])
     print(f"{len(orang)} nasabah dan {len(isi)} transaksi contoh")
     return 0
 

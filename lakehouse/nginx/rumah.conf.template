@@ -195,5 +195,13 @@ server {
     return 403 '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tidak boleh masuk</title><body style="font:18px/1.6 system-ui;margin:20vh auto;max-width:30em;padding:0 24px"><h1 style="font-size:28px">Ruangan ini untuk admin data.</h1><p>Akun Anda dikenal, tapi perannya tidak punya kunci ke sini. <a href="/">Kembali ke depan</a>, atau <a href="/oauth2/sign_out?rd=/">masuk dengan akun lain</a>.</p>';
   }
 
+  # dipakai Kubernetes, Jenkins, dan pemantau
+  location = /sehat/loket {
+    access_log off;
+    set $tujuan http://loket${BELAKANG_NAMA}:8000;
+    rewrite ^ /sehat break;
+    proxy_pass $tujuan;
+    proxy_connect_timeout 2s;
+  }
   location = /sehat { access_log off; default_type text/plain; return 200 "sehat\n"; }
 }

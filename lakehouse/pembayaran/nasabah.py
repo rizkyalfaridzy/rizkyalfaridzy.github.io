@@ -7,7 +7,7 @@ author: Rizky Alfaridzy
 
 import random
 from datetime import date, timedelta
-from functools import lru_cache
+from functools import cache
 
 AWAL = 1_000_001
 JUMLAH = 20_000
@@ -29,7 +29,7 @@ BELAKANG = (
 ).split()
 
 
-@lru_cache(maxsize=None)
+@cache
 def nasabah(nomor: int) -> dict:
     """Satu orang lengkap dengan kota, tanggal buka rekening, dan saldo awalnya."""
     acak = random.Random(nomor)

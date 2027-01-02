@@ -14,7 +14,6 @@ import time
 from datetime import datetime
 
 from confluent_kafka import Producer
-
 from transaksi import WIB, ramai, transaksi
 
 TOPIK = os.environ.get("TOPIK", "pembayaran")

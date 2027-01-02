@@ -8,3 +8,5 @@ __pycache__/
 target/
 logs/
 ca.crt
+.pasang/
+.perintah

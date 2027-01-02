@@ -7,4 +7,5 @@ RUN /opt/keycloak/bin/kc.sh build
 FROM quay.io/keycloak/keycloak:26.8.4
 COPY --from=rakit /opt/keycloak/ /opt/keycloak/
 COPY rumah.json /opt/keycloak/data/import/rumah.json
+USER 1000
 CMD ["start", "--optimized", "--import-realm"]

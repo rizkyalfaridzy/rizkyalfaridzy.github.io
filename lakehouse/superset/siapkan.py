@@ -41,7 +41,6 @@ def tunggu_laporan(alamat: str, menit: int = 15) -> None:
 def main() -> None:
     from papan import ETALASE, GRAFIK, PAPAN, RAK, TABEL
     from sqlalchemy import text
-
     from superset import db, security_manager
     from superset.connectors.sqla.models import RowLevelSecurityFilter, SqlaTable, SqlMetric
     from superset.models.core import Database

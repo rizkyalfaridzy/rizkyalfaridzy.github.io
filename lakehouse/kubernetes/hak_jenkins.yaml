@@ -1,0 +1,36 @@
+# Yang boleh dilakukan Jenkins di satu ruang: memasang dan mengembalikan versi.
+# Tidak bisa masuk ke dalam pod, mengubah aturan jaringan, atau menyentuh ruang lain.
+#
+# author: Rizky Alfaridzy
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: pemasang}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets]
+    verbs: [get, list, watch, create, patch]
+  - apiGroups: [apps]
+    resources: [replicasets, controllerrevisions]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [services, configmaps]
+    verbs: [get, list, watch, create, patch]
+  # sandi cuma dibuat sekali, tidak bisa diubah dari sini
+  - apiGroups: [""]
+    resources: [secrets]
+    verbs: [get, create]
+  - apiGroups: [policy]
+    resources: [poddisruptionbudgets]
+    verbs: [get, list, watch, create, patch]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [get, list, watch, create, patch]
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: jenkins-memasang}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: pemasang}
+subjects: [{kind: ServiceAccount, name: naik, namespace: bengkel}]

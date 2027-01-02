@@ -36,8 +36,8 @@ def main() -> int:
         j = tanya(sari, kalimat)
         if "jawab" in j:
             jadi += 1
-            print(f"\n  T: {kalimat}\n  J: {j['jawab']['isi']}\n     {j['jawab']['detik']} detik, {j['jawab']['laju']} kata-potong per detik, grafik: {j['pilih']['isi']}"
-                  + (f", dibuang sekali karena {j['buang']['asing']}" if "buang" in j else ""))
+            print(f"\n  T: {kalimat}\n  J: {j['jawab']['isi']}\n     {j['jawab']['detik']} detik, {j['jawab']['laju']} kata-potong per detik, "
+                  f"grafik: {j['pilih']['isi']}" + (f", dibuang sekali karena {j['buang']['asing']}" if "buang" in j else ""))
         else:
             print(f"\n  T: {kalimat}\n  tidak jadi: {json.dumps(j, ensure_ascii=False)[:600]}")
     print()

@@ -4,7 +4,7 @@
 #
 # author: Rizky Alfaridzy
 set -uo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit
 
 lulus=0
 gagal=0

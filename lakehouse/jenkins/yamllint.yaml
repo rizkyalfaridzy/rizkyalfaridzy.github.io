@@ -1,0 +1,11 @@
+extends: default
+ignore: |
+  **/node_modules/
+  **/dist/
+rules:
+  line-length: disable
+  document-start: disable
+  braces: {max-spaces-inside: 0}
+  comments: {min-spaces-from-content: 1}
+  truthy: {check-keys: false}
+  indentation: {indent-sequences: consistent}

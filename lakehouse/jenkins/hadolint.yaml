@@ -1,0 +1,4 @@
+# DL3008: paket sistem mengikuti image dasarnya yang versinya sudah dikunci
+# DL3018: sama, untuk Alpine
+ignored: [DL3008, DL3018]
+failure-threshold: warning

@@ -23,9 +23,15 @@ CIRI = ["jam", "kali_biasa", "bagian_saldo", "kecepatan", "jeda_menit", "sepuluh
 
 def alasan(ciri: str, b) -> str:
     """Kalimat yang dibaca petugas, mengikuti nilai sebenarnya di transaksi itu."""
+    if b.kali_biasa < 0.5:
+        besarnya = "jauh lebih kecil dari biasanya, seperti sedang mencoba"
+    elif b.kali_biasa >= 2:
+        besarnya = f"{b.kali_biasa:.0f} kali lipat dari biasanya"
+    else:
+        besarnya = "besarnya tidak biasa"
     return {
         "jam": "jamnya tidak biasa untuk orang ini",
-        "kali_biasa": "jauh lebih kecil dari biasanya, seperti sedang mencoba" if b.kali_biasa < 0.5 else f"{b.kali_biasa:.0f} kali lipat dari biasanya" if b.kali_biasa >= 2 else "besarnya tidak biasa",
+        "kali_biasa": besarnya,
         "bagian_saldo": f"menghabiskan {b.bagian_saldo:.0%} saldonya",
         "kecepatan": "kotanya pindah lebih cepat dari pesawat" if b.kecepatan > 250 else "sedang di kota lain",
         "jeda_menit": f"cuma berjarak {max(1, round(b.jeda_menit))} menit dari transaksi sebelumnya" if b.jeda_menit < 30 else "jedanya tidak biasa",

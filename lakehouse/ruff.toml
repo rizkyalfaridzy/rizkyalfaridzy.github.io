@@ -8,8 +8,13 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
 # S104: memang mendengarkan semua alamat di dalam container
 # S311: angka acak di sini untuk data karangan, bukan untuk kunci
 # S608: nama tabelnya tetap, bukan dari masukan orang
-ignore = ["S104", "S311", "S608", "B008"]
+# SIM905: daftar nama lebih enak dibaca sebagai satu kalimat
+ignore = ["S104", "S311", "S608", "B008", "SIM905"]
 
 [lint.per-file-ignores]
 "uji/**" = ["S101", "S310", "S323", "S603", "S607"]
 "ml/**" = ["S101"]
+
+[lint.isort]
+# nama foldernya sama dengan nama pustakanya
+known-third-party = ["airflow", "superset", "trino"]

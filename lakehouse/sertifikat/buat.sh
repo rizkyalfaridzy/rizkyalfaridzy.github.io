@@ -36,6 +36,6 @@ mv "$HASIL/rumah.key.baru" "$HASIL/rumah.key"
 mv "$HASIL/rumah.crt.baru" "$HASIL/rumah.crt"
 cp "$CA/ca.crt" "$HASIL/ca.crt"
 chmod 444 "$HASIL/rumah.crt" "$HASIL/ca.crt"
-# 101 itu nomor pengguna Nginx
-chown 101:101 "$HASIL/rumah.key" && chmod 400 "$HASIL/rumah.key"
+# dibaca Nginx lewat grupnya, yang lain tidak bisa
+chmod 440 "$HASIL/rumah.key"
 echo "sertifikat baru berlaku setahun"

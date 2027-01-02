@@ -30,6 +30,8 @@ spec:
             - {name: MODE_TLS, value: ssl}
             - {name: NGINX_ENVSUBST_FILTER, value: "^(MODE_TLS|HOST_LUAR|PENUNJUK_ALAMAT|BELAKANG_NAMA)$$"}
           ports: [{containerPort: 8443}]
+          # alamatnya dicabut dulu dari daftar, baru programnya dimatikan
+          lifecycle: {preStop: {sleep: {seconds: 5}}}
           readinessProbe: {httpGet: {path: /sehat, port: 8443, scheme: HTTPS}, periodSeconds: 5}
           livenessProbe: {httpGet: {path: /sehat, port: 8443, scheme: HTTPS}, periodSeconds: 20}
           resources: {requests: {cpu: 20m, memory: 32Mi}, limits: {cpu: 500m, memory: 128Mi}}

@@ -9,7 +9,6 @@ author: Rizky Alfaridzy
 """
 
 from fastmcp.server.dependencies import get_access_token
-
 from superset.mcp_service import auth
 from superset.mcp_service.server import run_server
 

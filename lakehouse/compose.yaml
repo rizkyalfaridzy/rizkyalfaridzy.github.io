@@ -614,6 +614,9 @@ services:
     environment:
       ALAMAT: ${ALAMAT}
       KLIEN_JENKINS: ${KLIEN_JENKINS}
+      CABANG: ${CABANG:-main}
+      ALAMAT_KUBE: ${ALAMAT_KUBE:-}
+      # diisi kalau pekerjaannya mau langsung dijalankan begitu Jenkins menyala
       LANGSUNG: ${LANGSUNG:-}
     group_add: ["${GID_DOCKER:-999}"]
     volumes:

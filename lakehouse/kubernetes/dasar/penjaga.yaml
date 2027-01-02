@@ -29,6 +29,8 @@ spec:
             - {name: OAUTH2_PROXY_LOGIN_URL, value: "$(ALAMAT)/masuk/realms/rumah/protocol/openid-connect/auth"}
             - {name: OAUTH2_PROXY_REDIRECT_URL, value: "$(ALAMAT)/oauth2/callback"}
           ports: [{containerPort: 4180}]
+          # alamatnya dicabut dulu dari daftar, baru programnya dimatikan
+          lifecycle: {preStop: {sleep: {seconds: 5}}}
           readinessProbe: {httpGet: {path: /ready, port: 4180}, periodSeconds: 5}
           livenessProbe: {httpGet: {path: /ping, port: 4180}, periodSeconds: 20}
           resources: {requests: {cpu: 20m, memory: 32Mi}, limits: {cpu: 250m, memory: 64Mi}}

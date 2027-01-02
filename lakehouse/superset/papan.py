@@ -113,7 +113,8 @@ CARA_HITUNG = """### Cara menghitungnya
 
 **Uang masuk dan keluar** = jumlah nominal transaksi hari itu. Hari ini tidak ikut digambar karena masih berjalan.
 
-Angkanya dihitung dbt tiap 15 menit. Sebelum tampil di sini, totalnya dicocokkan dulu dengan data mentah. Kalau selisih satu rupiah saja, angka lama yang dipakai.
+Angkanya dihitung dbt tiap 15 menit. Sebelum tampil di sini, totalnya dicocokkan dulu dengan data mentah.
+Kalau selisih satu rupiah saja, angka lama yang dipakai.
 
 Semua datanya karangan."""
 

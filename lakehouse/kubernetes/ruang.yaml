@@ -1,0 +1,28 @@
+# Tiga ruang di dalam cluster. Yang mengatur ruangnya klaster.sh, bukan Jenkins.
+#
+# author: Rizky Alfaridzy
+apiVersion: v1
+kind: Namespace
+metadata: {name: bengkel}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rumah-uji
+  labels:
+    # pod yang minta jadi root atau minta hak lebih, langsung ditolak
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rumah-produksi
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: naik, namespace: bengkel}
+automountServiceAccountToken: false

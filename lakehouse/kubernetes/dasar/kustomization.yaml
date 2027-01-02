@@ -9,7 +9,6 @@ resources:
   - penjaga.yaml
   - loket.yaml
   - pintu.yaml
-  - jaringan.yaml
 labels:
   - pairs: {app.kubernetes.io/part-of: rumah}
 configMapGenerator:

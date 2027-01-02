@@ -1,5 +1,6 @@
 # Yang tidak disebut di sini, ditolak. Aturannya sama dengan tiga halaman di Docker Compose:
 # dari luar cuma sampai Nginx, dari Nginx ke aplikasi, dari aplikasi ke data.
+# Dipasang oleh klaster.sh. Jenkins tidak punya hak mengubahnya.
 #
 # author: Rizky Alfaridzy
 apiVersion: networking.k8s.io/v1

@@ -82,6 +82,23 @@ ai() {
   echo "Buka $ALAMAT/#tanya"
 }
 
+# Jenkins dan cluster Kubernetes kecil, tempat versi baru diuji sebelum dipakai orang.
+bengkel() {
+  kata "Menyiapkan cluster Kubernetes kecil"
+  ./kubernetes/klaster.sh
+  local cabang
+  cabang=$(git rev-parse --abbrev-ref HEAD)
+  export CABANG=$cabang ALAMAT_KUBE GID_DOCKER
+  ALAMAT_KUBE=$(PORT=8445 alamat_luar)
+  GID_DOCKER=$(stat -c %g /var/run/docker.sock)
+  kata "Menyalakan Jenkins"
+  dc --profile bengkel up --detach --quiet-pull jenkins
+  # shellcheck disable=SC1091
+  . ./.env
+  echo "Buka $ALAMAT/jenkins/job/naik/ sebagai dewi, lalu Build with Parameters."
+  echo "Hasilnya dipasang di $ALAMAT_KUBE"
+}
+
 # Rumahnya baru dianggap siap kalau isinya sudah ada, bukan cuma alatnya menyala.
 tunggu_isi() {
   kata "Menunggu data pertama selesai dihitung"
@@ -150,6 +167,7 @@ bantuan() {
 ./jalan.sh cek                memeriksa alurnya dari ujung ke ujung
 ./jalan.sh ganggu             mematikan alatnya satu per satu, lalu memastikan tidak ada uang yang hilang
 ./jalan.sh ai                 menyalakan asisten AI lokal yang membaca dashboard
+./jalan.sh bengkel            menyalakan Jenkins dan Kubernetes, tempat versi baru diuji
 ./jalan.sh sql trino          bertanya langsung (trino, clickhouse, spark, postgres)
 ./jalan.sh catatan flink-jobmanager   melihat catatan satu alat
 ./jalan.sh padam              mematikan, datanya tetap ada
@@ -162,14 +180,19 @@ case "${1:-bantuan}" in
   ambil) siapkan; ambil ;;
   nyala) nyala ;;
   ai) ai ;;
+  bengkel) siapkan; bengkel ;;
   akun) akun ;;
   cek) ./uji/cek.sh && python3 uji/masuk.py ;;
   ganggu) ./uji/ganggu.sh ;;
   sql) shift; sql "$@" ;;
   catatan) dc logs --tail 100 --follow "${2:?sebutkan nama alatnya}" ;;
-  padam) dc --profile ai down ;;
+  padam)
+    dc --profile ai --profile bengkel stop
+    docker stop rumah-control-plane rumah-registri 2>/dev/null || true
+    ;;
   hapus)
-    dc --profile ai down --volumes --remove-orphans
+    dc --profile ai --profile bengkel down --volumes --remove-orphans
+    docker rm --force --volumes rumah-control-plane rumah-registri 2>/dev/null || true
     docker run --rm -v "$PWD/nas:/nas" alpine:3.23 sh -c 'rm -rf /nas/* /nas/.[!.]*'
     rm -rf .env rahasia
     ;;
