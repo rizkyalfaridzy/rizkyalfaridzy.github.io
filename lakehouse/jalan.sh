@@ -111,7 +111,7 @@ belajar() {
   dc exec -T airflow-api airflow dags unpause --yes belajar > /dev/null
   dc exec -T airflow-api airflow dags trigger belajar --run-id "$jalan" ${1:+--conf "$1"} > /dev/null
   for i in $(seq 1 120); do
-    isi=$(dc exec -T airflow-api airflow dags state belajar --run-id "$jalan" 2>/dev/null | tail -1 || true)
+    isi=$(dc exec -T airflow-api airflow dags state belajar "$jalan" 2>/dev/null | tail -1 || true)
     case "$isi" in *success*) break ;; *failed*) echo "Ada yang gagal. Lihat DAG belajar di Airflow."; return 1 ;; esac
     sleep 5
   done
