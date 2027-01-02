@@ -1,0 +1,31 @@
+name: Situs
+on:
+  push:
+    branches: [main]
+    paths: ["index.html", "gaya.css", "mesin/**", "meja/**", "ramal/**", "gambar/**", "uji/situs.py", ".github/workflows/situs.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  buka:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Tunggu versi ini tayang
+        run: |
+          for i in $(seq 1 40); do
+            curl -fsS "https://rizkyalfaridzy.github.io/mesin/meja.js?$RANDOM" | cmp -s - mesin/meja.js && curl -fsS "https://rizkyalfaridzy.github.io/index.html?$RANDOM" | cmp -s - index.html && exit 0
+            sleep 10
+          done
+          echo "belum tayang setelah $((i * 10)) detik"; exit 1
+      - name: Buka seperti pengunjung
+        run: |
+          pip install --quiet playwright==1.58.0
+          python3 uji/situs.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: potret
+          path: potret/
+          retention-days: 3
