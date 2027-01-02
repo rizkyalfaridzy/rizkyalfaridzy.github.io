@@ -5,6 +5,7 @@ author: Rizky Alfaridzy
 """
 
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -101,6 +102,12 @@ with sync_playwright() as p:
         if tombol.get_attribute("aria-selected") != "true":
             tombol.click()
         h.wait_for_selector("#ai-jalan", timeout=30000)
+        if pilihan == "antrean":
+            h.click("#tiap-jam tr:nth-child(4) button")
+            h.wait_for_function("document.querySelector('#layar-antrean .papan').innerText.startsWith('jam 11')", timeout=30000)
+            hasil(True, h.inner_text("#layar-antrean .papan").replace("\n", ", "))
+            sebelum_buka, sesudah_buka = re.findall(r"\d+", h.inner_text("#akibat dd"))[:2]
+            hasil(int(sesudah_buka) < int(sebelum_buka), f"teller 3 memendekkan antrean dari {sebelum_buka} jadi {sesudah_buka} orang")
         h.click("#ai-jalan")
         h.wait_for_function("/^Selesai|belum bisa/.test(document.querySelector('#ai-kabar').textContent)", timeout=300000)
         kata = h.inner_text("#ai-kabar")

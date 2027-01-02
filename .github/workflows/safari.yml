@@ -2,13 +2,20 @@ name: Coba Safari
 on: {push: {branches: [coba-safari]}}
 permissions: {contents: write}
 jobs:
-  lompat:
+  buka:
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with: {python-version: "3.13"}
       - run: |
           mkdir -p potret; pip install --quiet playwright==1.58.0; python -m playwright install webkit > /dev/null 2>&1
-          python uji/lompat.py; echo ===== MENUNGGU DULU; python uji/lompat.py 4000
+          python -u uji/lompat.py || true; echo ===== MENUNGGU DULU; python -u uji/lompat.py 4000 || true
+          echo ===== LAPTOP; PERAMBAN=webkit python -u uji/situs.py || true; mv potret potret-laptop
+          echo ===== HP; HP=1 PERAMBAN=webkit python -u uji/situs.py || true; mv potret-laptop potret/laptop
+      - if: always()
+        run: |
+          cd potret && git init -q && git config user.name potret && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git checkout -q -b hasil-safari && git add -A && git commit -qm potret
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" hasil-safari
