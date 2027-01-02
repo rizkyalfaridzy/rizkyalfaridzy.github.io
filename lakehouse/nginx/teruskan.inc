@@ -1,0 +1,13 @@
+proxy_http_version 1.1;
+proxy_set_header Host $host_luar;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Proto https;
+proxy_set_header X-Forwarded-Host $host_luar;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection $sambungan;
+proxy_hide_header X-Powered-By;
+proxy_hide_header Server;
+proxy_buffer_size 32k;
+proxy_buffers 8 32k;
+proxy_busy_buffers_size 64k;

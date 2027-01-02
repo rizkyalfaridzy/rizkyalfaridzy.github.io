@@ -1,0 +1,21 @@
+# author: Rizky Alfaridzy
+rumah:
+  target: "{{ env_var('DBT_TARGET', 'rumah') }}"
+  outputs:
+    rumah:
+      type: trino
+      method: none
+      user: dbt
+      host: "{{ env_var('TRINO_HOST', 'trino') }}"
+      port: "{{ env_var('TRINO_PORT', '8080') | int }}"
+      http_scheme: http
+      database: rumah
+      schema: emas
+      threads: 3
+      timezone: Asia/Jakarta
+    # dipakai Jenkins: rumus yang sama dijalankan di data contoh, tanpa menyentuh rumah aslinya
+    uji:
+      type: duckdb
+      path: "{{ env_var('DUCKDB', '/tmp/uji.duckdb') }}"
+      schema: emas
+      threads: 2

@@ -1,0 +1,5 @@
+# DL3008: paket sistem mengikuti image dasarnya yang versinya sudah dikunci
+# DL3018: sama, untuk Alpine
+# DL3022: maven itu folder yang dititipkan lewat compose.yaml, bukan tahap di Dockerfile-nya
+ignored: [DL3008, DL3018, DL3022]
+failure-threshold: warning

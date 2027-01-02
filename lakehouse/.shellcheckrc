@@ -1,0 +1,3 @@
+# SC2016: tanda kutip satu memang disengaja, isinya dibaca di dalam container
+# SC2319: $? dari pemeriksaan di baris sebelumnya memang yang dicatat
+disable=SC2016,SC2319

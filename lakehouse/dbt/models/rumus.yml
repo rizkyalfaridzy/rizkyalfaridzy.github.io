@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: transaksi
+    description: Transaksi yang sudah bersih. Satu transaksi satu baris.
+    columns:
+      - name: id
+        data_tests: [not_null, unique]
+      - name: kanal
+        data_tests:
+          - accepted_values:
+              arguments: {values: [mobile, qris, atm, teller, transfer]}
+      - name: arah
+        data_tests:
+          - accepted_values:
+              arguments: {values: [masuk, keluar]}
+
+  - name: nasabah
+    description: Daftar nasabah. Satu orang satu baris.
+    columns:
+      - name: nomor
+        data_tests: [not_null, unique]
+      - name: kota
+        data_tests: [not_null]
+
+  - name: saldo_nasabah
+    description: Saldo tiap nasabah pada tutup buku terakhir.
+    columns:
+      - name: nomor
+        data_tests: [not_null, unique]
+      - name: saldo
+        data_tests: [not_null]
+
+  - name: saldo_harian
+    description: Saldo akhir tiap hari di tiap kota.
+    columns:
+      - name: saldo
+        data_tests: [not_null]
+
+  - name: arus_kanal
+    description: Uang masuk dan keluar tiap jam per kanal.
+    columns:
+      - name: jam
+        data_tests: [not_null]
+
+unit_tests:
+  - name: saldo_dihitung_benar
+    description: Saldo awal ditambah uang masuk, dikurangi uang keluar.
+    model: saldo_nasabah
+    given:
+      - input: ref('nasabah')
+        rows:
+          - {nomor: "1", nama: Sari, kota: Bandung, saldo_awal: 1000}
+          - {nomor: "2", nama: Budi, kota: Jakarta, saldo_awal: 500}
+      - input: ref('transaksi')
+        rows:
+          - {id: a, nasabah: "1", arah: masuk, nominal: 300}
+          - {id: b, nasabah: "1", arah: keluar, nominal: 50}
+    expect:
+      rows:
+        - {nomor: "1", masuk: 300, keluar: 50, saldo: 1250, transaksi: 2}
+        - {nomor: "2", masuk: 0, keluar: 0, saldo: 500, transaksi: 0}

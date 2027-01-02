@@ -1,0 +1,250 @@
+{
+  "realm": "rumah",
+  "enabled": true,
+  "displayName": "Rumah data",
+  "loginTheme": "rumah",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "rememberMe": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "id"
+  ],
+  "defaultLocale": "id",
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 7200,
+  "ssoSessionMaxLifespan": 36000,
+  "eventsEnabled": true,
+  "eventsExpiration": 604800,
+  "adminEventsEnabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "teller",
+        "description": "Mencari saldo satu nasabah dan menerima setoran"
+      },
+      {
+        "name": "analis",
+        "description": "Melihat total dan membuat dashboard, nama nasabah disamarkan"
+      },
+      {
+        "name": "admin-data",
+        "description": "Membuka semua alat, menjalankan ulang, dan mengembalikan versi tabel"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "loket",
+      "name": "Loket",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${KLIEN_LOKET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${ALAMAT}/oauth2/callback"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "post.logout.redirect.uris": "${ALAMAT}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "peran",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "groups",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "untuk loket-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "loket-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ],
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "airflow",
+      "name": "Airflow",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${KLIEN_AIRFLOW}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${ALAMAT}/airflow/auth/oauth-authorized/keycloak"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "post.logout.redirect.uris": "${ALAMAT}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "peran",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "groups",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ],
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "superset",
+      "name": "Superset",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${KLIEN_SUPERSET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${ALAMAT}/dasbor/oauth-authorized/keycloak"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "post.logout.redirect.uris": "${ALAMAT}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "peran",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "groups",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ],
+      "fullScopeAllowed": true
+    },
+    {
+      "clientId": "jenkins",
+      "name": "Jenkins",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${KLIEN_JENKINS}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "${ALAMAT}/jenkins/securityRealm/finishLogin"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "post.logout.redirect.uris": "${ALAMAT}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "peran",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "groups",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ],
+      "fullScopeAllowed": true
+    }
+  ],
+  "users": [
+    {
+      "username": "budi",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "budi@rumah.test",
+      "firstName": "Budi",
+      "lastName": "Santoso",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SANDI_DEMO}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "teller"
+      ]
+    },
+    {
+      "username": "sari",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "sari@rumah.test",
+      "firstName": "Sari",
+      "lastName": "Utami",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SANDI_DEMO}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "analis"
+      ]
+    },
+    {
+      "username": "dewi",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "dewi@rumah.test",
+      "firstName": "Dewi",
+      "lastName": "Lestari",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SANDI_DEMO}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "admin-data"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+<!-- Tiap aplikasi punya pengguna sendiri dan cuma boleh membaca. -->
+<clickhouse>
+    <profiles>
+        <pembaca>
+            <readonly>2</readonly>
+            <max_execution_time>20</max_execution_time>
+            <max_memory_usage>400000000</max_memory_usage>
+            <final>1</final>
+        </pembaca>
+        <!-- Jam di tabel untuk Superset sudah ditulis sebagai jam WIB, jadi saringan jamnya tidak boleh digeser lagi -->
+        <papan>
+            <profile>pembaca</profile>
+            <session_timezone>UTC</session_timezone>
+        </papan>
+    </profiles>
+    <users>
+        <superset>
+            <password from_env="SANDI_CH_SUPERSET"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>papan</profile>
+            <quota>default</quota>
+            <grants><query>GRANT SELECT ON etalase.*</query></grants>
+        </superset>
+        <trino>
+            <password from_env="SANDI_CH_TRINO"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>pembaca</profile>
+            <quota>default</quota>
+            <grants><query>GRANT SELECT ON etalase.*</query></grants>
+        </trino>
+        <loket>
+            <password from_env="SANDI_CH_LOKET"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>pembaca</profile>
+            <quota>default</quota>
+            <grants><query>GRANT SELECT ON etalase.*</query></grants>
+        </loket>
+        <!-- halaman uji coba boleh membaca berkas Iceberg di NAS -->
+        <coba>
+            <password from_env="SANDI_CH_COBA"/>
+            <networks><ip>::/0</ip></networks>
+            <profile>pembaca</profile>
+            <quota>default</quota>
+            <grants>
+                <query>GRANT SELECT ON etalase.*</query>
+                <query>GRANT CREATE TEMPORARY TABLE ON *.*</query>
+                <query>GRANT READ ON FILE</query>
+            </grants>
+        </coba>
+    </users>
+</clickhouse>

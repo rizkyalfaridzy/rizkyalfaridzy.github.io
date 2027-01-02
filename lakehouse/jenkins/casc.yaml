@@ -1,0 +1,60 @@
+# Jenkins disusun dari berkas ini. Tidak ada yang diklik dengan tangan,
+# jadi kalau mesinnya hilang, yang baru persis sama.
+#
+# author: Rizky Alfaridzy
+jenkins:
+  systemMessage: "Buka pekerjaan rilis, klik Build with Parameters, lalu pilih satu kesalahan. Lihat di tahap mana kesalahannya ketahuan."
+  numExecutors: 1
+  quietPeriod: 0
+  securityRealm:
+    oic:
+      clientId: jenkins
+      clientSecret: "${KLIEN_JENKINS}"
+      userNameField: preferred_username
+      fullNameFieldName: name
+      emailFieldName: email
+      groupsFieldName: groups
+      logoutFromOpenidProvider: true
+      serverConfiguration:
+        manual:
+          issuer: "${ALAMAT}/masuk/realms/rumah"
+          authorizationServerUrl: "${ALAMAT}/masuk/realms/rumah/protocol/openid-connect/auth"
+          endSessionUrl: "${ALAMAT}/masuk/realms/rumah/protocol/openid-connect/logout"
+          tokenServerUrl: "http://keycloak:8080/masuk/realms/rumah/protocol/openid-connect/token"
+          userInfoServerUrl: "http://keycloak:8080/masuk/realms/rumah/protocol/openid-connect/userinfo"
+          jwksServerUrl: "http://keycloak:8080/masuk/realms/rumah/protocol/openid-connect/certs"
+          scopes: "openid email profile"
+  authorizationStrategy:
+    globalMatrix:
+      entries:
+        - group: {name: admin-data, permissions: [Overall/Administer]}
+        - group: {name: authenticated, permissions: [Overall/Read, Job/Read]}
+
+unclassified:
+  location:
+    url: "${ALAMAT}/jenkins/"
+
+jobs:
+  - script: |
+      pipelineJob('rilis') {
+        description('Merilis versi baru aplikasi loket. Kodenya diperiksa, dipasang di tempat uji, dicoba diserang, baru dipakai orang.')
+        parameters {
+          choiceParam('KESALAHAN', ['tidak ada', 'rumus saldo salah', 'paket Python punya celah', 'kunci rahasia di kode', 'pengaman halaman dicopot', 'aplikasi tidak mau menyala'],
+                      'Kesalahan yang sengaja dibuat. Kode aslinya di Git tidak berubah.')
+        }
+        logRotator { numToKeep(20) }
+        properties { disableConcurrentBuilds() }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('file:///sumber') }
+                branch('*/${CABANG}')
+                extensions { cloneOptions { shallow(true); depth(1); noTags(true) } }
+              }
+            }
+            scriptPath('lakehouse/Jenkinsfile')
+            lightweight(false)
+          }
+        }
+      }

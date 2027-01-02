@@ -1,0 +1,26 @@
+# author: Rizky Alfaridzy
+name: rumah
+version: "1.0"
+config-version: 2
+profile: rumah
+
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+
+vars:
+  # diisi Airflow dengan versi tabel yang dikunci. Kalau kosong, dipakai versi terbaru.
+  versi: {}
+
+models:
+  rumah:
+    +materialized: table
+    +on_table_exists: replace
+    perak:
+      +schema: perak
+    emas:
+      +schema: emas
+
+flags:
+  send_anonymous_usage_stats: false
+  use_colors: false

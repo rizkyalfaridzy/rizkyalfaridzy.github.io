@@ -1,0 +1,133 @@
+// Urutan pemeriksaan sebelum versi baru dirilis. Kalau satu tahap gagal, sisanya tidak dijalankan.
+// Image-nya dibangun sekali. Yang dipakai orang adalah image yang sama persis dengan yang tadi diuji.
+//
+// author: Rizky Alfaridzy
+
+// Tiap pemeriksa jalan di container bersih yang dibuang sesudahnya.
+// Yang dilihatnya cuma folder lakehouse, bukan seluruh isi Jenkins.
+def alat(String image, String perintah, String tambahan = '--user 1000:1000 --env HOME=/tmp') {
+  writeFile file: 'lakehouse/.perintah', text: 'set -eu\n' + perintah.stripIndent()
+  sh """docker run --rm ${tambahan} --entrypoint sh --workdir /kerja \
+    --mount type=volume,src=rumah_jenkins,volume-subpath=workspace/${env.JOB_NAME}/lakehouse,dst=/kerja \
+    ${image} .perintah"""
+}
+
+pipeline {
+  agent any
+  options {
+    timestamps()
+    disableConcurrentBuilds()
+    timeout(time: 40, unit: 'MINUTES')
+  }
+  environment {
+    REGISTRI = 'localhost:5001'
+    VERSI = "${env.BUILD_NUMBER}"
+  }
+  stages {
+    stage('Siapkan') {
+      steps {
+        dir('lakehouse') {
+          sh "./jenkins/buat_kesalahan.sh '${params.KESALAHAN ?: 'tidak ada'}'"
+          sh 'docker build --quiet --tag rumah/alat jenkins/alat'
+        }
+      }
+    }
+    stage('Cek kode') {
+      steps {
+        script {
+          alat('rumah/alat', '''
+            ruff check --no-cache .
+            yamllint --strict --config-file jenkins/yamllint.yaml .
+            find . -name Dockerfile -exec hadolint --config jenkins/hadolint.yaml {} +
+            find . -name '*.sh' -exec shellcheck {} +
+            echo 'kodenya rapi'
+          ''')
+        }
+      }
+    }
+    stage('Uji data') {
+      steps {
+        script {
+          alat('rumah/alat', '''
+            export DUCKDB=/tmp/uji.duckdb DBT_TARGET=uji DBT_TARGET_PATH=/tmp/target DBT_LOG_PATH=/tmp/log PYTHONDONTWRITEBYTECODE=1
+            python uji/data_contoh.py "$DUCKDB"
+            cd dbt && dbt build --profiles-dir .
+          ''')
+        }
+      }
+    }
+    stage('pip-audit') {
+      steps {
+        script {
+          alat('rumah/alat', '''
+            for berkas in loket/server/requirements.txt pembayaran/requirements.txt; do
+              echo "== $berkas"
+              pip-audit --requirement "$berkas" --progress-spinner off
+            done
+          ''')
+        }
+      }
+    }
+    stage('Bangun image') {
+      steps {
+        dir('lakehouse') {
+          sh '''
+            docker build --quiet --pull --tag $REGISTRI/loket:$VERSI loket/server
+            docker build --quiet --pull --tag $REGISTRI/nginx:$VERSI --file nginx/Dockerfile .
+            docker build --quiet --pull --tag $REGISTRI/keycloak:$VERSI keycloak
+            for i in loket nginx keycloak; do docker push --quiet $REGISTRI/$i:$VERSI; done
+          '''
+        }
+      }
+    }
+    stage('Trivy') {
+      steps {
+        script {
+          alat('ghcr.io/aquasecurity/trivy:0.77.0', '''
+            echo '== kunci rahasia yang tertinggal di kode'
+            trivy fs --quiet --scanners secret --exit-code 1 .
+            echo '== setelan Kubernetes dan Dockerfile'
+            trivy config --quiet --severity HIGH,CRITICAL --ignorefile .trivyignore.yaml --exit-code 1 .
+            echo '== isi image'
+            for i in loket nginx; do
+              trivy image --quiet --table-mode detailed --image-src remote --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$REGISTRI/$i:$VERSI"
+            done
+          ''', "--network host --volume rumah_trivy:/root/.cache --env REGISTRI --env VERSI")
+        }
+      }
+    }
+    stage('Pasang di tempat uji') {
+      steps {
+        sh 'lakehouse/kubernetes/pasang.sh uji $VERSI'
+      }
+    }
+    stage('OWASP ZAP') {
+      steps {
+        sh '''
+          docker rm --force --volumes zap >/dev/null 2>&1 || true
+          node=$(docker inspect --format '{{.NetworkSettings.Networks.kind.IPAddress}}' rumah-control-plane)
+          docker create --name zap --network kind --add-host "uji.rumah.test:$node" --volume /zap/wrk ghcr.io/zaproxy/zaproxy:2.17.1 \
+            zap-baseline.py -t https://uji.rumah.test:30444/ -c zap.conf -I -m 2 >/dev/null
+          docker cp lakehouse/jenkins/zap.conf zap:/zap/wrk/zap.conf
+          docker start --attach zap
+        '''
+      }
+      post { always { sh 'docker rm --force --volumes zap >/dev/null 2>&1 || true' } }
+    }
+    stage('Rilis') {
+      steps {
+        sh 'lakehouse/kubernetes/pasang.sh produksi $VERSI'
+      }
+    }
+    stage('Cek setelah rilis') {
+      steps {
+        sh 'lakehouse/kubernetes/cek_sehat.sh produksi'
+      }
+    }
+  }
+  post {
+    success { echo "Versi ${env.BUILD_NUMBER} sudah dirilis." }
+    failure { echo 'Berhenti di sini. Yang dipakai orang masih versi sebelumnya.' }
+    cleanup { deleteDir() }
+  }
+}

@@ -1,0 +1,18 @@
+# Bagian depan rumah: pintu, penjaga, loket, dan catatannya.
+# author: Rizky Alfaridzy
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - postgres.yaml
+  - redis.yaml
+  - keycloak.yaml
+  - penjaga.yaml
+  - loket.yaml
+  - pintu.yaml
+labels:
+  - pairs: {app.kubernetes.io/part-of: rumah}
+configMapGenerator:
+  - name: postgres-awal
+    files: [../../postgres/awal.sh]
+  - name: penjaga
+    files: [../../penjaga/oauth2-proxy.cfg]

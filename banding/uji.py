@@ -303,7 +303,7 @@ class ClickHouse:
         sebelum = self.di_disk()
         ms = lama(lambda: self.db.command("CREATE TABLE uji CLONE AS tabungan"))
         byte = self.di_disk() - sebelum
-        self.db.command("UPDATE uji SET saldo = intDiv(saldo * 110, 100) WHERE 1")
+        self.db.command("UPDATE uji SET saldo = saldo - 15000 WHERE 1")
         utama, uji = self.satu_nilai("SELECT sum(saldo) FROM tabungan"), self.satu_nilai("SELECT sum(saldo) FROM uji")
         tukar = lama(lambda: self.db.command("EXCHANGE TABLES tabungan AND uji"))
         hasil = self.satu_nilai("SELECT sum(saldo) FROM tabungan") == uji

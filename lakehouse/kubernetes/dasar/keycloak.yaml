@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+spec:
+  selector: {app: keycloak}
+  ports: [{name: http, port: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: keycloak}}
+  template:
+    metadata:
+      labels: {app: keycloak}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000, fsGroup: 1000, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: keycloak
+          image: rumah/keycloak
+          args: ["start", "--optimized", "--import-realm"]
+          envFrom: [{secretRef: {name: sandi-keycloak}}, {configMapRef: {name: alamat}}]
+          env:
+            - {name: KC_DB_URL, value: "jdbc:postgresql://postgres:5432/keycloak"}
+            - {name: KC_DB_USERNAME, value: keycloak}
+            - {name: KC_HOSTNAME, value: "$(ALAMAT)/masuk"}
+            - {name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC, value: "true"}
+            - {name: KC_HTTP_ENABLED, value: "true"}
+            - {name: KC_PROXY_HEADERS, value: xforwarded}
+            - {name: KC_CACHE, value: local}
+            - {name: JAVA_OPTS_KC_HEAP, value: "-Xms128m -Xmx448m"}
+          ports: [{containerPort: 8080}, {name: pemantau, containerPort: 9000}]
+          startupProbe: {httpGet: {path: /masuk/health/started, port: pemantau}, periodSeconds: 3, failureThreshold: 80}
+          readinessProbe: {httpGet: {path: /masuk/health/ready, port: pemantau}, periodSeconds: 10}
+          livenessProbe: {httpGet: {path: /masuk/health/live, port: pemantau}, periodSeconds: 20}
+          resources: {requests: {cpu: 100m, memory: 512Mi}, limits: {cpu: "2", memory: 900Mi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: sementara, mountPath: /tmp}
+            - {name: kerja, mountPath: /opt/keycloak/data/tmp}
+      volumes: [{name: sementara, emptyDir: {}}, {name: kerja, emptyDir: {}}]

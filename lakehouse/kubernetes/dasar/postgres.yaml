@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  clusterIP: None
+  selector: {app: postgres}
+  ports: [{name: postgres, port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 70, runAsGroup: 70, fsGroup: 70, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: postgres
+          image: postgres:19.0-alpine
+          args: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=150", "-c", "password_encryption=scram-sha-256"]
+          envFrom: [{secretRef: {name: sandi-database}}]
+          env: [{name: PGDATA, value: /var/lib/postgresql/isi}]
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "postgres", "-d", "mlflow"]}
+            periodSeconds: 5
+          livenessProbe:
+            exec: {command: ["pg_isready", "-U", "postgres"]}
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources: {requests: {cpu: 50m, memory: 128Mi}, limits: {cpu: "1", memory: 512Mi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: isi, mountPath: /var/lib/postgresql}
+            - {name: soket, mountPath: /var/run/postgresql}
+            - {name: sementara, mountPath: /tmp}
+            - {name: awal, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+      volumes:
+        - {name: soket, emptyDir: {}}
+        - {name: sementara, emptyDir: {}}
+        - {name: awal, configMap: {name: postgres-awal, defaultMode: 0555}}
+  volumeClaimTemplates:
+    - metadata: {name: isi}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 5Gi}}}

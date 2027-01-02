@@ -1,0 +1,49 @@
+{
+  "name": "Rumah data",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": false
+    }
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "secrets": {
+    "GEMINI_API_KEY": {
+      "description": "Boleh dikosongkan. Kunci gratis dari Google AI Studio, supaya asisten AI-nya memakai Gemini.",
+      "documentationUrl": "https://aistudio.google.com/apikey"
+    }
+  },
+  "onCreateCommand": "lakehouse/jalan.sh ambil",
+  "postStartCommand": "lakehouse/jalan.sh nyala",
+  "forwardPorts": [
+    8443
+  ],
+  "portsAttributes": {
+    "8443": {
+      "label": "Rumah data",
+      "onAutoForward": "openBrowserOnce"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": [
+        "lakehouse/README.md"
+      ]
+    },
+    "vscode": {
+      "settings": {
+        "workbench.editorAssociations": {
+          "*.md": "vscode.markdown.preview.editor"
+        },
+        "terminal.integrated.cwd": "${workspaceFolder}/lakehouse"
+      }
+    }
+  }
+}

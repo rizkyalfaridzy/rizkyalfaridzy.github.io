@@ -1,0 +1,36 @@
+name: Bengkel
+on:
+  push:
+    branches: [codespaces, main]
+    paths:
+      - lakehouse/Jenkinsfile
+      - lakehouse/jenkins/**
+      - lakehouse/kubernetes/**
+      - lakehouse/nginx/**
+      - lakehouse/keycloak/**
+      - lakehouse/loket/**
+      - lakehouse/uji/bengkel.sh
+      - .github/workflows/bengkel.yml
+permissions:
+  contents: read
+concurrency:
+  group: bengkel-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  rilis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: lakehouse
+    steps:
+      - uses: actions/checkout@v6
+      - name: Merilis kode yang benar, lalu lima kali dengan kode yang sengaja salah
+        run: time ./uji/bengkel.sh
+      - name: Catatan kalau ada yang gagal
+        if: failure() || cancelled()
+        run: |
+          docker compose --profile bengkel logs --no-color --tail 80 jenkins
+          for r in uji produksi; do
+            docker exec rumah-control-plane kubectl --kubeconfig /etc/kubernetes/admin.conf get all,events --namespace rumah-$r
+          done

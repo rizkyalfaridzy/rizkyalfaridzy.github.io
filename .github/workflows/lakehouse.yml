@@ -1,0 +1,64 @@
+name: Lakehouse
+on:
+  push:
+    branches: [codespaces, main]
+    paths: ["lakehouse/**", ".github/workflows/lakehouse.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: lakehouse-${{ github.sha }}
+  cancel-in-progress: true
+jobs:
+  nyala:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: lakehouse
+    steps:
+      - uses: actions/checkout@v6
+      - name: Sandi acak dan image
+        run: |
+          docker version --format '{{.Server.Version}}'; docker compose version
+          time ./jalan.sh ambil
+          docker images --format '{{.Size}}\t{{.Repository}}:{{.Tag}}' | sort -h | tail -20
+      - name: Nyalakan
+        id: nyala
+        timeout-minutes: 14
+        run: time ./jalan.sh nyala
+      - name: Periksa dari ujung ke ujung
+        timeout-minutes: 12
+        run: ./jalan.sh cek
+      - name: Terowongan dan pagar
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 5
+        run: ./jalan.sh terowongan
+      - name: Asisten AI lokal
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 20
+        run: |
+          time ./jalan.sh ai lokal
+          python3 uji/asisten.py
+          docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}' | grep -E "NAME|model|mcp|asisten"
+      - name: Asisten dengan model di luar
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 6
+        run: python3 uji/model_luar.py
+      - name: Belajar, lalu coba pasang model yang jelek
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 15
+        run: ./uji/belajar.sh
+      - name: Ganggu, lalu pastikan tidak ada yang hilang
+        if: always() && steps.nyala.outcome == 'success'
+        timeout-minutes: 12
+        run: ./jalan.sh ganggu
+      - name: Pemakaian memori
+        if: always()
+        run: |
+          docker stats --no-stream --format 'table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}'
+          free -m
+      - name: Catatan kalau ada yang gagal
+        if: failure() || cancelled()
+        run: |
+          docker compose ps --all
+          for s in $(docker compose --profile "*" ps --all --services); do echo "::group::$s"; docker compose --profile "*" logs --no-color --tail 60 "$s"; echo "::endgroup::"; done
