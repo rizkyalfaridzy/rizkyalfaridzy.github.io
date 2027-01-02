@@ -1,5 +1,5 @@
 name: Potret layar
-on: {push: {branches: [coba-layar]}}
+on: {push: {branches: [coba-layar2]}}
 permissions: {contents: write}
 jobs:
   potret:
@@ -7,7 +7,7 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      matrix: {bagian: [utama, bengkel]}
+      matrix: {bagian: [utama]}
     steps:
       - uses: actions/checkout@v6
         with: {path: alat}
@@ -30,5 +30,5 @@ jobs:
       - name: Simpan
         run: |
           cd hasil && git init -q && git config user.name potret && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git checkout -q -b layar-${{ matrix.bagian }} && git add -A && git commit -qm potret
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" layar-${{ matrix.bagian }}
+          git checkout -q -b layar-tanya && git add -A && git commit -qm potret
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" layar-tanya

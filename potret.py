@@ -43,11 +43,15 @@ with sync_playwright() as pw:
         jepret(dewi, 'coba', full_page=True); print(dewi.inner_text('main')[:600])
     def catatan(): dewi.goto(A + '/#catatan'); dewi.wait_for_timeout(4000); jepret(dewi, 'catatan')
     def tanya():
-        sari.goto(A + '/#tanya'); t = sari.wait_for_selector('#t:not([disabled])', timeout=60000)
-        for ke, x in enumerate(['Simpanan kita naik atau turun sebulan ini?', 'Orang lebih banyak menarik uang lewat apa?', 'Kota mana yang simpanannya paling besar?']):
-            t.fill(x); sari.keyboard.press('Enter'); sari.wait_for_function(f"document.querySelectorAll('.jawaban').length > {ke} && !document.querySelector('#t').disabled", timeout=170000); sari.wait_for_timeout(1500)
-        sari.reload(); t = sari.wait_for_selector('#t:not([disabled])', timeout=60000); t.fill('Kota mana yang simpanannya paling besar?'); sari.keyboard.press('Enter'); sari.wait_for_selector('.jawaban', timeout=150000); sari.wait_for_timeout(800)
-        r = sari.query_selector('.tautkan'); r and r.click(); sari.wait_for_timeout(800); jepret(sari, 'tanya', full_page=True); print(sari.inner_text('main')[:900])
+        sari.goto(A + '/#tanya'); sari.reload(); sari.wait_for_selector('#t:not([disabled])', timeout=90000)
+        def tanyakan(x, ke):
+            sari.fill('#t', x); sari.keyboard.press('Enter'); t0 = time.time()
+            sari.locator('.jawaban').nth(ke).wait_for(timeout=200000); sari.wait_for_selector('#t:not([disabled])', timeout=200000); print('dijawab', round(time.time() - t0, 1), 'detik', flush=True); sari.wait_for_timeout(1200)
+        for ke, x in enumerate(['Simpanan kita naik atau turun sebulan ini?', 'Orang lebih banyak menarik uang lewat apa?', 'Kota mana yang simpanannya paling besar?', 'Jam berapa antrean teller paling panjang?', 'Pohon sawit mana yang hilang?']): tanyakan(x, ke)
+        print(sari.inner_text('main')[:3000]); jepret(sari, 'tanya_semua', full_page=True)
+        for nama, x in (('tanya', 'Kota mana yang simpanannya paling besar?'), ('tanya_antrean', 'Jam berapa antrean teller paling panjang?')):
+            sari.reload(); sari.wait_for_selector('#t:not([disabled])', timeout=60000); tanyakan(x, 0)
+            r = sari.query_selector('.tautkan'); r and r.click(); sari.wait_for_timeout(800); jepret(sari, nama, full_page=True)
     def video():
         sari.goto(A + '/#video'); sari.wait_for_selector('main tbody tr', timeout=60000); sari.wait_for_timeout(2500)
         sari.click('main tbody tr:nth-child(3) button'); sari.wait_for_timeout(3000); jepret(sari, 'video_kebun', full_page=True); print(sari.inner_text('main')[:400])
@@ -67,5 +71,5 @@ with sync_playwright() as pw:
         for n in (1, 2): dewi.goto(A + f'/jenkins/job/rilis/{n}/'); dewi.wait_for_timeout(6000); jepret(dewi, f'jenkins_{n}'); dewi.goto(A + f'/jenkins/job/rilis/{n}/stages/'); dewi.wait_for_timeout(7000); jepret(dewi, f'jenkins_{n}_tahap')
     def login():
         k = b.new_context(ignore_https_errors=True, viewport={'width': 1440, 'height': 900}, device_scale_factor=1.5); p = k.new_page(); p.goto(A + '/oauth2/start?rd=/'); p.wait_for_timeout(3000); jepret(p, 'keycloak')
-    for f in ([airflow, flink, trino, loket, coba_, catatan, spark, login, mlflow, video, tanya, superset] if sys.argv[1] == 'utama' else [jenkins]): coba(f)
+    for f in ([tanya, superset] if sys.argv[1] == 'utama' else [jenkins]): coba(f)
     b.close()
