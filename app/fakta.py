@@ -152,6 +152,8 @@ def rincian(baris: list[dict], sumbu: list[str], ukuran: list[str], judul: str) 
     """Tabel panjang dengan beberapa keterangan, misalnya per tanggal dan per kota."""
     utama = ukuran[0] if ukuran else None
     satuan = satuan_dari(judul, utama) if utama else ""
+    if {"selisih_persen", "nyata_ton", "ramalan_ton"} <= set(ukuran):
+        return dibanding_perkiraan(baris, sumbu[0])
     hasil = [f"ada {len(baris)} baris."]
     if utama and satuan == "persen":
         urut = sorted((b for b in baris if b[utama] is not None), key=lambda b: b[utama])
@@ -175,6 +177,22 @@ def rincian(baris: list[dict], sumbu: list[str], ukuran: list[str], judul: str) 
         else:
             atas = sorted(jumlah.items(), key=lambda x: -x[1][0])[:4]
             hasil.append(f"paling banyak menurut {s.replace('_', ' ')}: " + "; ".join(f"{k} {v[0]}" for k, v in atas) + ".")
+    return hasil
+
+
+def dibanding_perkiraan(baris: list[dict], siapa: str) -> list[str]:
+    """Panen tiap blok. Ditulis kurang atau lebih, karena tanda minus gampang terbaca terbalik."""
+    urut = sorted((b for b in baris if b["selisih_persen"] is not None), key=lambda b: b["selisih_persen"])
+    kurang, lebih = [b for b in urut if b["selisih_persen"] < 0], [b for b in urut[::-1] if b["selisih_persen"] > 0]
+    hasil = []
+    if kurang:
+        b = kurang[0]
+        hasil.append(f"{siapa} dengan hasil paling jelek {b[siapa]}, panennya {tulis(b['nyata_ton'], 'ton')}, "
+                     f"kurang {tulis(-b['selisih_persen'], 'persen')} dari perkiraan {tulis(b['ramalan_ton'], 'ton')}.")
+        hasil.append("urutan dari yang paling jelek: " + "; ".join(f"{b[siapa]} kurang {tulis(-b['selisih_persen'], 'persen')}" for b in kurang[:5]) + ".")
+    if lebih:
+        hasil.append("urutan dari yang paling bagus: " + "; ".join(f"{b[siapa]} lebih {tulis(b['selisih_persen'], 'persen')}" for b in lebih[:3]) + ".")
+    hasil.append(f"dari {len(urut)} {siapa}, {len(kurang)} panennya di bawah perkiraan.")
     return hasil
 
 

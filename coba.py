@@ -11,6 +11,7 @@ async def utama():
     async with httpx.AsyncClient(base_url=A.MODEL, timeout=240) as k:
         for t in T:
             m = time.time(); d = await A.pilih_grafik(k, t, G); s = time.time() - m
+            if not d: print(f"T: {t}\n   tidak ada yang cocok ({s:.1f} dtk)\n", flush=True); continue
             f = A.bagi_rata([rangkum(g["slice_name"], g["isi"]) for g in d])
             j = await A.tulis(k, A.PERINTAH_TULIS, "FAKTA:\n" + "\n".join(f"- {x}" for x in f) + f"\n\nPERTANYAAN: {t}", 260)
             print(f"T: {t}\n   pilih {[g['slice_name'] for g in d]} ({s:.1f} dtk), {len(f)} fakta\nJ: {j}\n   {time.time() - m:.1f} dtk, asing {angka_asing(j, [t, *f])}\n", flush=True)

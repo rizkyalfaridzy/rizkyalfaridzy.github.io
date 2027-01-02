@@ -52,14 +52,18 @@ async def tolak(_: Request, galat: HTTPException):
     return JSONResponse({"pesan": galat.detail}, galat.status_code)
 
 
-async def tulis(klien: httpx.AsyncClient, perintah: str, isi: str, maks: int, tata: str = "") -> str:
-    """Satu permintaan ke model, dengan bentuk yang dipakai hampir semua penyedia."""
+async def tulis(klien: httpx.AsyncClient, perintah: str, isi: str, maks: int, tata: str = "", jalur: int = 0) -> str:
+    """
+    Satu permintaan ke model, dengan bentuk yang dipakai hampir semua penyedia.
+
+    Jalurnya dipisah supaya daftar grafik yang panjang tetap diingat model lokal, jadi pertanyaan berikutnya lebih cepat.
+    """
     badan = {"messages": [{"role": "system", "content": perintah}, {"role": "user", "content": isi}], "temperature": 0.2}
     if MODEL_LUAR:
         # model di luar berpikir dulu sebelum menulis, dan itu ikut dihitung dalam batas panjangnya
         badan |= {"model": MODEL_LUAR, "max_tokens": 4000, "reasoning_effort": "low"}
     else:
-        badan |= {"max_tokens": maks, "top_p": 0.9, "seed": 7, "cache_prompt": True, "chat_template_kwargs": {"enable_thinking": False}}
+        badan |= {"max_tokens": maks, "top_p": 0.9, "seed": 7, "cache_prompt": True, "id_slot": jalur, "chat_template_kwargs": {"enable_thinking": False}}
         if tata:
             badan["grammar"] = tata
     jawab = await klien.post("/v1/chat/completions", json=badan)
@@ -69,6 +73,7 @@ async def tulis(klien: httpx.AsyncClient, perintah: str, isi: str, maks: int, ta
 
 PERINTAH_PILIH = """Anda memilih grafik yang bisa menjawab pertanyaan.
 Jawab dengan nomornya saja, satu sampai tiga nomor dipisah koma, yang paling tepat di depan.
+Kalau pertanyaannya tidak ada hubungannya dengan grafik mana pun, jawab 0.
 Uang yang ditarik, dibelanjakan, atau dikirim itu uang keluar. Uang yang disetor atau diterima itu uang masuk."""
 
 
@@ -76,8 +81,8 @@ async def pilih_grafik(klien: httpx.AsyncClient, tanya: str, daftar: list[dict])
     menu = "\n".join(f"{i}. {g['slice_name']}. {g.get('description') or ''}".strip() for i, g in enumerate(daftar, 1))
     nomor = " | ".join(f'"{i}"' for i in range(1, len(daftar) + 1))
     # model lokal dipaksa menulis nomor saja, jadi tidak bisa menjawab di luar daftar
-    tata = "root ::= nomor" + ' (", " nomor)?' * (MAKS_GRAFIK - 1) + f"\nnomor ::= {nomor}"
-    jawab = await tulis(klien, PERINTAH_PILIH, f"Grafik yang tersedia:\n{menu}\n\nPertanyaan: {tanya}", 20, tata)
+    tata = 'root ::= "0" | nomor' + ' (", " nomor)?' * (MAKS_GRAFIK - 1) + f"\nnomor ::= {nomor}"
+    jawab = await tulis(klien, PERINTAH_PILIH, f"Grafik yang tersedia:\n{menu}\n\nPertanyaan: {tanya}", 20, tata, jalur=1)
     dipilih = dict.fromkeys(int(n) for n in re.findall(r"\d+", jawab) if 0 < int(n) <= len(daftar))
     return [daftar[n - 1] for n in list(dipilih)[:MAKS_GRAFIK]]
 
@@ -131,6 +136,9 @@ async def jalankan(app: FastAPI, tanya: str, token: str, orang: Orang):
                 return
             yield kirim("daftar", isi=f"{len(daftar)} grafik boleh dilihat {orang.akun}")
             dipilih = await pilih_grafik(klien, tanya, daftar)
+            if not dipilih:
+                yield kirim("gagal", pesan="Itu tidak ada di dashboard ini. Coba tanya soal simpanan, uang masuk dan keluar, uang tunai, atau panen sawit.")
+                return
             yield kirim("pilih", isi=[g["slice_name"] for g in dipilih])
             fakta = await ambil_fakta(superset, dipilih)
             yield kirim("hitung", isi=fakta)
